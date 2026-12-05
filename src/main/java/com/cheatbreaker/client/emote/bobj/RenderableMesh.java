@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.emote.bobj;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.emote.Bone;
 import com.cheatbreaker.client.emote.MeshMaterial;
 import java.nio.Buffer;
@@ -33,8 +35,8 @@ public class RenderableMesh {
     public BobjArmature armature;
 
     public void setTextureFilter(int n) {
-        GL11.glTexParameteri(3553, 10241, n);
-        GL11.glTexParameteri(3553, 10240, n);
+        GLCompat.glTexParameteri(3553, 10241, n);
+        GLCompat.glTexParameteri(3553, 10240, n);
     }
 
     public void updateSkinning() {
@@ -96,14 +98,14 @@ public class RenderableMesh {
     }
 
     public int getTextureMinFilter() {
-        return GL11.glGetTexParameteri(3553, 10241);
+        return GLCompat.glGetTexParameteri(3553, 10241);
     }
 
     public void uploadNormals(float[] floats) {
         ((Buffer)this.normalFloatBuffer).clear();
         ((Buffer)this.normalFloatBuffer.put(floats)).flip();
-        GL15.glBindBuffer(34962, this.normalBufferId);
-        GL15.glBufferData(34962, this.normalFloatBuffer, 35048);
+        GLCompat.glBindBuffer(34962, this.normalBufferId);
+        GLCompat.glBufferData(34962, this.normalFloatBuffer, 35048);
     }
 
     public void render(Minecraft mc, MeshMaterial meshMaterial) {
@@ -115,7 +117,7 @@ public class RenderableMesh {
             float lastBrightnessX = OpenGlHelper.lastBrightnessX;
             float lastBrightnessY = OpenGlHelper.lastBrightnessY;
             if (texture != null) {
-                GL11.glEnable(3553);
+                GLCompat.glEnable(3553);
                 mc.getTextureManager().bindTexture(texture);
                 if (meshMaterial != null) {
                     this.setTextureFilter(meshMaterial.textureFilter);
@@ -123,7 +125,7 @@ public class RenderableMesh {
             }
 
             if (flag && flag2) {
-                GL11.glShadeModel(7425);
+                GLCompat.glShadeModel(7425);
             }
 
             if (!flag2) {
@@ -135,37 +137,37 @@ public class RenderableMesh {
             }
 
             int n = meshMaterial != null ? meshMaterial.color : 16777215;
-            GL11.glColor4f((n >> 16 & 0xFF) / 255.0F, (n >> 8 & 0xFF) / 255.0F, (n & 0xFF) / 255.0F, 1.0F);
-            GL11.glEnable(32826);
-            GL11.glEnable(2977);
-            GL15.glBindBuffer(34962, this.vertexBufferId);
-            GL11.glVertexPointer(4, 5126, 0, 0L);
-            GL15.glBindBuffer(34962, this.normalBufferId);
-            GL11.glNormalPointer(5126, 0, 0L);
-            GL15.glBindBuffer(34962, this.texCoordBufferId);
-            GL11.glTexCoordPointer(2, 5126, 0, 0L);
-            GL11.glEnableClientState(32884);
-            GL11.glEnableClientState(32885);
-            GL11.glEnableClientState(32888);
-            GL15.glBindBuffer(34963, this.indexBufferId);
-            GL11.glDisable(3042);
-            GL11.glEnable(3008);
-            GL11.glAlphaFunc(516, 0.99F);
-            GL11.glDrawElements(4, this.compiledData.indices.length, 5125, 0L);
-            GL11.glEnable(3042);
-            GL14.glBlendFuncSeparate(770, 771, 1, 0);
-            GL11.glAlphaFunc(516, 0.3F);
-            GL11.glDepthMask(false);
-            GL11.glDrawElements(4, this.compiledData.indices.length, 5125, 0L);
-            GL11.glDepthMask(true);
-            GL11.glAlphaFunc(516, 0.1F);
-            GL15.glBindBuffer(34963, 0);
-            GL15.glBindBuffer(34962, 0);
-            GL11.glDisableClientState(32884);
-            GL11.glDisableClientState(32885);
-            GL11.glDisableClientState(32888);
+            GLCompat.glColor4f((n >> 16 & 0xFF) / 255.0F, (n >> 8 & 0xFF) / 255.0F, (n & 0xFF) / 255.0F, 1.0F);
+            GLCompat.glEnable(32826);
+            GLCompat.glEnable(2977);
+            GLCompat.glBindBuffer(34962, this.vertexBufferId);
+            GLCompat.glVertexPointer(4, 5126, 0, 0L);
+            GLCompat.glBindBuffer(34962, this.normalBufferId);
+            GLCompat.glNormalPointer(5126, 0, 0L);
+            GLCompat.glBindBuffer(34962, this.texCoordBufferId);
+            GLCompat.glTexCoordPointer(2, 5126, 0, 0L);
+            GLCompat.glEnableClientState(32884);
+            GLCompat.glEnableClientState(32885);
+            GLCompat.glEnableClientState(32888);
+            GLCompat.glBindBuffer(34963, this.indexBufferId);
+            GLCompat.glDisable(3042);
+            GLCompat.glEnable(3008);
+            GLCompat.glAlphaFunc(516, 0.99F);
+            GLCompat.glDrawElements(4, this.compiledData.indices.length, 5125, 0L);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFuncSeparate(770, 771, 1, 0);
+            GLCompat.glAlphaFunc(516, 0.3F);
+            GLCompat.glDepthMask(false);
+            GLCompat.glDrawElements(4, this.compiledData.indices.length, 5125, 0L);
+            GLCompat.glDepthMask(true);
+            GLCompat.glAlphaFunc(516, 0.1F);
+            GLCompat.glBindBuffer(34963, 0);
+            GLCompat.glBindBuffer(34962, 0);
+            GLCompat.glDisableClientState(32884);
+            GLCompat.glDisableClientState(32885);
+            GLCompat.glDisableClientState(32888);
             if (flag && flag2) {
-                GL11.glShadeModel(7424);
+                GLCompat.glShadeModel(7424);
             }
 
             if (!flag2) {
@@ -176,14 +178,14 @@ public class RenderableMesh {
                 OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastBrightnessX, lastBrightnessY);
             }
 
-            GL11.glDisable(32826);
-            GL11.glDisable(2977);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLCompat.glDisable(32826);
+            GLCompat.glDisable(2977);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFunc(770, 771);
             if (mc.gameSettings.showDebugInfo) {
-                GL11.glDisable(2896);
-                GL11.glDisable(2929);
-                GL11.glDisable(3553);
+                GLCompat.glDisable(2896);
+                GLCompat.glDisable(2929);
+                GLCompat.glDisable(3553);
 
                 for (Bone bone : this.compiledData.mesh.armature.bones) {
                     Vector4f vector4f = new Vector4f(0.0F, 0.0F, 0.0F, 1.0F);
@@ -197,40 +199,40 @@ public class RenderableMesh {
                     worldMatrix.transform(vector4f3);
                     worldMatrix.transform(vector4f4);
                     worldMatrix.transform(vector4f5);
-                    GL11.glPointSize(5.0F);
-                    GL11.glBegin(0);
-                    GL11.glColor3f(1.0F, 1.0F, 1.0F);
-                    GL11.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
-                    GL11.glEnd();
-                    GL11.glLineWidth(1.0F);
-                    GL11.glBegin(1);
-                    GL11.glColor3f(0.9F, 0.9F, 0.9F);
-                    GL11.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
-                    GL11.glVertex3f(vector4f2.x, vector4f2.y, vector4f2.z);
-                    GL11.glEnd();
-                    GL11.glLineWidth(2.0F);
-                    GL11.glBegin(1);
-                    GL11.glColor3f(1.0F, 0.0F, 0.0F);
-                    GL11.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
-                    GL11.glVertex3f(vector4f3.x, vector4f3.y, vector4f3.z);
-                    GL11.glEnd();
-                    GL11.glBegin(1);
-                    GL11.glColor3f(0.0F, 1.0F, 0.0F);
-                    GL11.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
-                    GL11.glVertex3f(vector4f4.x, vector4f4.y, vector4f4.z);
-                    GL11.glEnd();
-                    GL11.glBegin(1);
-                    GL11.glColor3f(0.0F, 0.0F, 1.0F);
-                    GL11.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
-                    GL11.glVertex3f(vector4f5.x, vector4f5.y, vector4f5.z);
-                    GL11.glEnd();
+                    GLCompat.glPointSize(5.0F);
+                    GLCompat.glBegin(0);
+                    GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
+                    GLCompat.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
+                    GLCompat.glEnd();
+                    GLCompat.glLineWidth(1.0F);
+                    GLCompat.glBegin(1);
+                    GLCompat.glColor3f(0.9F, 0.9F, 0.9F);
+                    GLCompat.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
+                    GLCompat.glVertex3f(vector4f2.x, vector4f2.y, vector4f2.z);
+                    GLCompat.glEnd();
+                    GLCompat.glLineWidth(2.0F);
+                    GLCompat.glBegin(1);
+                    GLCompat.glColor3f(1.0F, 0.0F, 0.0F);
+                    GLCompat.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
+                    GLCompat.glVertex3f(vector4f3.x, vector4f3.y, vector4f3.z);
+                    GLCompat.glEnd();
+                    GLCompat.glBegin(1);
+                    GLCompat.glColor3f(0.0F, 1.0F, 0.0F);
+                    GLCompat.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
+                    GLCompat.glVertex3f(vector4f4.x, vector4f4.y, vector4f4.z);
+                    GLCompat.glEnd();
+                    GLCompat.glBegin(1);
+                    GLCompat.glColor3f(0.0F, 0.0F, 1.0F);
+                    GLCompat.glVertex3f(vector4f.x, vector4f.y, vector4f.z);
+                    GLCompat.glVertex3f(vector4f5.x, vector4f5.y, vector4f5.z);
+                    GLCompat.glEnd();
                 }
 
-                GL11.glColor3f(1.0F, 1.0F, 1.0F);
-                GL11.glLineWidth(1.0F);
-                GL11.glEnable(2929);
-                GL11.glEnable(2896);
-                GL11.glEnable(3553);
+                GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
+                GLCompat.glLineWidth(1.0F);
+                GLCompat.glEnable(2929);
+                GLCompat.glEnable(2896);
+                GLCompat.glEnable(3553);
             }
         }
     }
@@ -252,23 +254,23 @@ public class RenderableMesh {
         ((Buffer)this.texCoordFloatBuffer.put(this.compiledData.texCoords)).flip();
         this.indexBuffer = BufferUtils.createIntBuffer(this.compiledData.indices.length);
         ((Buffer)this.indexBuffer.put(this.compiledData.indices)).flip();
-        GL15.glBindBuffer(34962, this.vertexBufferId = GL15.glGenBuffers());
-        GL15.glBufferData(34962, this.vertexFloatBuffer, 35048);
-        GL15.glBindBuffer(34962, this.normalBufferId = GL15.glGenBuffers());
-        GL15.glBufferData(34962, this.normalFloatBuffer, 35044);
-        GL15.glBindBuffer(34962, this.texCoordBufferId = GL15.glGenBuffers());
-        GL15.glBufferData(34962, this.texCoordFloatBuffer, 35044);
-        GL15.glBindBuffer(34963, this.indexBufferId = GL15.glGenBuffers());
-        GL15.glBufferData(34963, this.indexBuffer, 35044);
-        GL15.glBindBuffer(34962, 0);
-        GL15.glBindBuffer(34963, 0);
+        GLCompat.glBindBuffer(34962, this.vertexBufferId = GLCompat.glGenBuffers());
+        GLCompat.glBufferData(34962, this.vertexFloatBuffer, 35048);
+        GLCompat.glBindBuffer(34962, this.normalBufferId = GLCompat.glGenBuffers());
+        GLCompat.glBufferData(34962, this.normalFloatBuffer, 35044);
+        GLCompat.glBindBuffer(34962, this.texCoordBufferId = GLCompat.glGenBuffers());
+        GLCompat.glBufferData(34962, this.texCoordFloatBuffer, 35044);
+        GLCompat.glBindBuffer(34963, this.indexBufferId = GLCompat.glGenBuffers());
+        GLCompat.glBufferData(34963, this.indexBuffer, 35044);
+        GLCompat.glBindBuffer(34962, 0);
+        GLCompat.glBindBuffer(34963, 0);
     }
 
     public void deleteBuffers() {
-        GL15.glDeleteBuffers(this.vertexBufferId);
-        GL15.glDeleteBuffers(this.normalBufferId);
-        GL15.glDeleteBuffers(this.texCoordBufferId);
-        GL15.glDeleteBuffers(this.indexBufferId);
+        GLCompat.glDeleteBuffers(this.vertexBufferId);
+        GLCompat.glDeleteBuffers(this.normalBufferId);
+        GLCompat.glDeleteBuffers(this.texCoordBufferId);
+        GLCompat.glDeleteBuffers(this.indexBufferId);
         this.vertexFloatBuffer = null;
         this.normalFloatBuffer = null;
         this.texCoordFloatBuffer = null;
@@ -278,7 +280,7 @@ public class RenderableMesh {
     public void uploadVertices(float[] floats) {
         ((Buffer)this.vertexFloatBuffer).clear();
         ((Buffer)this.vertexFloatBuffer.put(floats)).flip();
-        GL15.glBindBuffer(34962, this.vertexBufferId);
-        GL15.glBufferData(34962, this.vertexFloatBuffer, 35048);
+        GLCompat.glBindBuffer(34962, this.vertexBufferId);
+        GLCompat.glBufferData(34962, this.vertexFloatBuffer, 35048);
     }
 }

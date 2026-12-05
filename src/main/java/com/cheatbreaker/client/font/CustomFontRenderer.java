@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.font;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -41,13 +43,13 @@ public class CustomFontRenderer extends AbstractFontRenderer {
     }
 
     public void drawLine(double d, double d2, double d3, double d4, float f) {
-        GL11.glDisable(3553);
-        GL11.glLineWidth(f);
-        GL11.glBegin(1);
-        GL11.glVertex2d(d, d2);
-        GL11.glVertex2d(d3, d4);
-        GL11.glEnd();
-        GL11.glEnable(3553);
+        GLCompat.glDisable(3553);
+        GLCompat.glLineWidth(f);
+        GLCompat.glBegin(1);
+        GLCompat.glVertex2d(d, d2);
+        GLCompat.glVertex2d(d3, d4);
+        GLCompat.glEnd();
+        GLCompat.glEnable(3553);
     }
 
     @Override
@@ -331,13 +333,13 @@ public class CustomFontRenderer extends AbstractFontRenderer {
         d2 = (d2 - 3.0) * 2.0;
         if (flag7) {
             GlStateManager.pushMatrix();
-            GL11.glScaled(0.5, 0.5, 0.5);
+            GLCompat.glScaled(0.5, 0.5, 0.5);
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(770, 771);
             GlStateManager.color((n >> 16 & 0xFF) / 255.0F, (n >> 8 & 0xFF) / 255.0F, (n & 0xFF) / 255.0F, f);
             int n2 = str.length();
-            GL11.glEnable(3553);
-            GL11.glBindTexture(3553, this.dynamicTexture.getGlTextureId());
+            GLCompat.glEnable(3553);
+            GLCompat.glBindTexture(3553, this.dynamicTexture.getGlTextureId());
 
             // 整串字形合并到一次 glBegin(GL_TRIANGLES) 提交。
             // 每个字形是 6 个顶点（2 个三角形），按序追加，光栅化结果与逐字 glBegin/glEnd 完全一致。
@@ -348,7 +350,7 @@ public class CustomFontRenderer extends AbstractFontRenderer {
                 char charAt = str.charAt(i);
                 if (charAt == 167 && i < n2) {
                     if (batchOpen) {
-                        GL11.glEnd();
+                        GLCompat.glEnd();
                         batchOpen = false;
                     }
 
@@ -366,10 +368,10 @@ public class CustomFontRenderer extends AbstractFontRenderer {
                         } else if (n3 == 17) {
                             flag3 = true;
                             if (flag4) {
-                                GL11.glBindTexture(3553, this.boldItalicTexture.getGlTextureId());
+                                GLCompat.glBindTexture(3553, this.boldItalicTexture.getGlTextureId());
                                 glyphs = this.boldItalicGlyphs;
                             } else {
-                                GL11.glBindTexture(3553, this.boldTexture.getGlTextureId());
+                                GLCompat.glBindTexture(3553, this.boldTexture.getGlTextureId());
                                 glyphs = this.boldGlyphs;
                             }
                         } else if (n3 == 18) {
@@ -379,10 +381,10 @@ public class CustomFontRenderer extends AbstractFontRenderer {
                         } else if (n3 == 20) {
                             flag4 = true;
                             if (flag3) {
-                                GL11.glBindTexture(3553, this.boldItalicTexture.getGlTextureId());
+                                GLCompat.glBindTexture(3553, this.boldItalicTexture.getGlTextureId());
                                 glyphs = this.boldItalicGlyphs;
                             } else {
-                                GL11.glBindTexture(3553, this.italicTexture.getGlTextureId());
+                                GLCompat.glBindTexture(3553, this.italicTexture.getGlTextureId());
                                 glyphs = this.italicGlyphs;
                             }
                         } else if (n3 == 21) {
@@ -392,7 +394,7 @@ public class CustomFontRenderer extends AbstractFontRenderer {
                             flag6 = false;
                             flag5 = false;
                             GlStateManager.color((n >> 16 & 0xFF) / 255.0F, (n >> 8 & 0xFF) / 255.0F, (n & 0xFF) / 255.0F, f);
-                            GL11.glBindTexture(3553, this.dynamicTexture.getGlTextureId());
+                            GLCompat.glBindTexture(3553, this.dynamicTexture.getGlTextureId());
                             glyphs = this.glyphs;
                         }
                     } else {
@@ -401,7 +403,7 @@ public class CustomFontRenderer extends AbstractFontRenderer {
                         flag2 = false;
                         flag6 = false;
                         flag5 = false;
-                        GL11.glBindTexture(3553, this.dynamicTexture.getGlTextureId());
+                        GLCompat.glBindTexture(3553, this.dynamicTexture.getGlTextureId());
                         glyphs = this.glyphs;
                         if (n3 < 0 || n3 > 15) {
                             n3 = 15;
@@ -418,21 +420,21 @@ public class CustomFontRenderer extends AbstractFontRenderer {
                     i++;
                 } else if (charAt < glyphs.length && charAt >= 0) {
                     if (!batchOpen) {
-                        GL11.glBegin(4);
+                        GLCompat.glBegin(4);
                         batchOpen = true;
                     }
 
                     this.drawGlyph(glyphs, charAt, (float)d, (float)d2 + 6.0F);
 
                     if (flag5) {
-                        GL11.glEnd();
+                        GLCompat.glEnd();
                         batchOpen = false;
                         this.drawLine(d, d2 + glyphs[charAt].height / 2, d + glyphs[charAt].width - 8.0, d2 + glyphs[charAt].height / 2, 1.0F);
                     }
 
                     if (flag6) {
                         if (batchOpen) {
-                            GL11.glEnd();
+                            GLCompat.glEnd();
                             batchOpen = false;
                         }
 
@@ -444,11 +446,11 @@ public class CustomFontRenderer extends AbstractFontRenderer {
             }
 
             if (batchOpen) {
-                GL11.glEnd();
+                GLCompat.glEnd();
                 batchOpen = false;
             }
 
-            GL11.glHint(3155, 4352);
+            GLCompat.glHint(3155, 4352);
             GlStateManager.popMatrix();
         }
 

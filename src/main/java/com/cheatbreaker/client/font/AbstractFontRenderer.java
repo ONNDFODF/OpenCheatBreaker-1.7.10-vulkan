@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.font;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -64,18 +66,18 @@ public class AbstractFontRenderer {
         float f10 = f6 / 1048.0F;
         float f11 = f7 / 1048.0F;
         float f12 = f8 / 1048.0F;
-        GL11.glTexCoord2f(f9 + f11, f10);
-        GL11.glVertex2d(f + f3, f2);
-        GL11.glTexCoord2f(f9, f10);
-        GL11.glVertex2d(f, f2);
-        GL11.glTexCoord2f(f9, f10 + f12);
-        GL11.glVertex2d(f, f2 + f4);
-        GL11.glTexCoord2f(f9, f10 + f12);
-        GL11.glVertex2d(f, f2 + f4);
-        GL11.glTexCoord2f(f9 + f11, f10 + f12);
-        GL11.glVertex2d(f + f3, f2 + f4);
-        GL11.glTexCoord2f(f9 + f11, f10);
-        GL11.glVertex2d(f + f3, f2);
+        GLCompat.glTexCoord2f(f9 + f11, f10);
+        GLCompat.glVertex2d(f + f3, f2);
+        GLCompat.glTexCoord2f(f9, f10);
+        GLCompat.glVertex2d(f, f2);
+        GLCompat.glTexCoord2f(f9, f10 + f12);
+        GLCompat.glVertex2d(f, f2 + f4);
+        GLCompat.glTexCoord2f(f9, f10 + f12);
+        GLCompat.glVertex2d(f, f2 + f4);
+        GLCompat.glTexCoord2f(f9 + f11, f10 + f12);
+        GLCompat.glVertex2d(f + f3, f2 + f4);
+        GLCompat.glTexCoord2f(f9 + f11, f10);
+        GLCompat.glVertex2d(f + f3, f2);
     }
 
     public int getLineHeight() {

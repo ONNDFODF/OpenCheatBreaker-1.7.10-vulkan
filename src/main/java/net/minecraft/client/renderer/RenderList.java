@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.Buffer;
 import java.nio.IntBuffer;
 import org.lwjgl.opengl.GL11;
@@ -45,10 +47,10 @@ public class RenderList {
             }
 
             if (this.glLists.remaining() > 0) {
-                GL11.glPushMatrix();
-                GL11.glTranslatef((float)(this.renderChunkX - this.cameraX), (float)(this.renderChunkY - this.cameraY), (float)(this.renderChunkZ - this.cameraZ));
-                GL11.glCallLists(this.glLists);
-                GL11.glPopMatrix();
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslatef((float)(this.renderChunkX - this.cameraX), (float)(this.renderChunkY - this.cameraY), (float)(this.renderChunkZ - this.cameraZ));
+                GLCompat.glCallLists(this.glLists);
+                GLCompat.glPopMatrix();
             }
         }
     }

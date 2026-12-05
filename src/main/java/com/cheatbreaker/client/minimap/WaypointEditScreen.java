@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.util.Translations;
 import java.util.Random;
@@ -266,12 +268,12 @@ public class WaypointEditScreen extends AbstractMinimapScreen {
         this.xField.drawTextBox();
         this.zField.drawTextBox();
         this.yField.drawTextBox();
-        GL11.glColor4f(this.waypoint.red, this.waypoint.green, this.waypoint.blue, 1.0F);
+        GLCompat.glColor4f(this.waypoint.red, this.waypoint.green, this.waypoint.blue, 1.0F);
         GlUtils.bindTextureId(-1);
         drawTexturedRect(this.getWidth() / 2 + 85, this.getHeight() / 6 + 82 + 11, 0.0F, 0.0F, 16, 10);
         super.drawScreen(n, n2, f);
         if (this.flag) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/images/colorPicker.png"));
             drawTexturedRect(this.getWidth() / 2 - 128, this.getHeight() / 2 - 128, 0.0F, 0.0F, 256, 256);
         }

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.AbstractMod;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -85,7 +87,7 @@ public class ModSettingsScreen extends GuiScreen {
         this.abstractMod.applyHudTransformForSize(scaledResolution);
         RenderUtils.drawRoundedRectFilledPrecise(-2.0, -2.0, this.abstractMod.hudWidth + 2.0F, this.abstractMod.hudHeight + 2.0F, 4.0, 551805923);
         GlStateManager.pushMatrix();
-        GL11.glScalef(f2, f2, f2);
+        GLCompat.glScalef(f2, f2, f2);
         if ((Boolean)CheatBreaker.getInstance().getKeybindSettings().showModNameGui.getValue()) {
             float f5 = n2 < 9 ? this.abstractMod.hudHeight / f2 : -CheatBreaker.getInstance().getFontManager().ubuntuM16.getLineHeight() - 4;
             switch (this.abstractMod.getHudAlignment()) {

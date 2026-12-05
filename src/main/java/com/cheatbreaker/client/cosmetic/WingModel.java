@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.cosmetic;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.FastTrig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
@@ -36,9 +38,9 @@ public class WingModel extends ModelBase {
         if (entity instanceof EntityPlayer) {
             Minecraft.getMinecraft().getTextureManager().bindTexture(resourceLocation);
             GlStateManager.pushMatrix();
-            GL11.glScaled(f2, f2, f2);
+            GLCompat.glScaled(f2, f2, f2);
             GlStateManager.rotate(15.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glTranslatef(0.0F, 0.5F, 0.25F);
+            GLCompat.glTranslatef(0.0F, 0.5F, 0.25F);
             long currentTimeMillis = System.currentTimeMillis();
             if (!Minecraft.getMinecraft().isGamePaused()) {
                 elapsedMillis = elapsedMillis + (currentTimeMillis - lastUpdateMillis);
@@ -48,21 +50,21 @@ public class WingModel extends ModelBase {
             float f3 = (float)(elapsedMillis % 2000L) / 2000.0F * (float) Math.PI * 2.0F;
 
             for (int i = 0; i < 2; i++) {
-                GL11.glEnable(2884);
+                GLCompat.glEnable(2884);
                 this.wing.rotateAngleX = -0.125F - (float)FastTrig.cos(f3) * 0.2F;
                 this.wing.rotateAngleY = 0.75F;
                 this.wing.rotateAngleZ = (float)(FastTrig.sin(f3) + 0.125) * 0.8F;
                 this.wingtip.rotateAngleZ = (float)(FastTrig.sin(f3 + 2.0F) + 0.5) * 0.75F;
                 this.wing.render(f);
-                GL11.glScalef(-1.0F, 1.0F, 1.0F);
+                GLCompat.glScalef(-1.0F, 1.0F, 1.0F);
                 if (i == 0) {
-                    GL11.glCullFace(1028);
+                    GLCompat.glCullFace(1028);
                 }
             }
 
             GlStateManager.popMatrix();
-            GL11.glCullFace(1029);
-            GL11.glDisable(2884);
+            GLCompat.glCullFace(1029);
+            GLCompat.glDisable(2884);
         }
     }
 }

@@ -1,5 +1,7 @@
 package net.minecraft.client.particle;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.impl.ParticlesMod;
 import java.util.ArrayList;
@@ -113,11 +115,11 @@ public class EffectRenderer {
                         this.renderer.bindTexture(TextureMap.locationItemsTexture);
                 }
 
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glDepthMask(false);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
-                GL11.glAlphaFunc(516, 0.003921569F);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glDepthMask(false);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(770, 771);
+                GLCompat.glAlphaFunc(516, 0.003921569F);
                 Tessellator instance = Tessellator.instance;
                 instance.startDrawingQuads();
 
@@ -152,9 +154,9 @@ public class EffectRenderer {
                 }
 
                 instance.draw();
-                GL11.glDisable(3042);
-                GL11.glDepthMask(true);
-                GL11.glAlphaFunc(516, 0.1F);
+                GLCompat.glDisable(3042);
+                GLCompat.glDepthMask(true);
+                GLCompat.glAlphaFunc(516, 0.1F);
             }
         }
     }

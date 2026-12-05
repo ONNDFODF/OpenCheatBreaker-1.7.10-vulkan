@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
 
@@ -20,26 +22,26 @@ public class ModelEnderCrystal extends ModelBase {
 
     @Override
     public void render(Entity entity, float f, float f2, float f3, float f4, float f5, float f6) {
-        GL11.glPushMatrix();
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
-        GL11.glTranslatef(0.0F, -0.5F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(2.0F, 2.0F, 2.0F);
+        GLCompat.glTranslatef(0.0F, -0.5F, 0.0F);
         if (this.base != null) {
             this.base.render(f6);
         }
 
-        GL11.glRotatef(f2, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(0.0F, 0.8F + f3, 0.0F);
-        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
+        GLCompat.glRotatef(f2, 0.0F, 1.0F, 0.0F);
+        GLCompat.glTranslatef(0.0F, 0.8F + f3, 0.0F);
+        GLCompat.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
         this.glass.render(f6);
         float f7 = 0.875F;
-        GL11.glScalef(f7, f7, f7);
-        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
-        GL11.glRotatef(f2, 0.0F, 1.0F, 0.0F);
+        GLCompat.glScalef(f7, f7, f7);
+        GLCompat.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
+        GLCompat.glRotatef(f2, 0.0F, 1.0F, 0.0F);
         this.glass.render(f6);
-        GL11.glScalef(f7, f7, f7);
-        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
-        GL11.glRotatef(f2, 0.0F, 1.0F, 0.0F);
+        GLCompat.glScalef(f7, f7, f7);
+        GLCompat.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
+        GLCompat.glRotatef(f2, 0.0F, 1.0F, 0.0F);
         this.cube.render(f6);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 }

@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.inventory;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.IntEvent1;
 import com.cheatbreaker.client.util.TooltipCopyHelper;
@@ -70,36 +72,36 @@ public abstract class GuiContainer extends GuiScreen {
         int guiLeft = this.guiLeft;
         int guiTop = this.guiTop;
         this.drawGuiContainerBackgroundLayer(partialTicks, mouseX, mouseY);
-        GL11.glDisable(32826);
+        GLCompat.glDisable(32826);
         RenderHelper.disableStandardItemLighting();
-        GL11.glDisable(2896);
-        GL11.glDisable(2929);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(2929);
         super.drawScreen(mouseX, mouseY, partialTicks);
         RenderHelper.enableGUIStandardItemLighting();
-        GL11.glPushMatrix();
-        GL11.glTranslatef(guiLeft, guiTop, 0.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glEnable(32826);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(guiLeft, guiTop, 0.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glEnable(32826);
         this.theSlot = null;
         short s = 240;
         short s2 = 240;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, s / 1.0F, s2 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int i = 0; i < this.inventorySlots.inventorySlots.size(); i++) {
             Slot slot = (Slot)this.inventorySlots.inventorySlots.get(i);
             this.drawSlot(slot);
             if (this.isMouseOverSlot(slot, mouseX, mouseY) && slot.canBeHovered()) {
                 this.theSlot = slot;
-                GL11.glDisable(2896);
-                GL11.glDisable(2929);
+                GLCompat.glDisable(2896);
+                GLCompat.glDisable(2929);
                 int xDisplayPosition = slot.xDisplayPosition;
                 int yDisplayPosition = slot.yDisplayPosition;
-                GL11.glColorMask(true, true, true, false);
+                GLCompat.glColorMask(true, true, true, false);
                 drawVerticalGradient(xDisplayPosition, yDisplayPosition, xDisplayPosition + 16, yDisplayPosition + 16, -2130706433, -2130706433);
-                GL11.glColorMask(true, true, true, true);
-                GL11.glEnable(2896);
-                GL11.glEnable(2929);
+                GLCompat.glColorMask(true, true, true, true);
+                GLCompat.glEnable(2896);
+                GLCompat.glEnable(2929);
             }
         }
 
@@ -138,7 +140,7 @@ public abstract class GuiContainer extends GuiScreen {
             this.drawItemStack(this.returningStack, n3, n4, null);
         }
 
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         if ((
                 !CheatBreaker.getInstance().getModManager().packTweaksMod.isEnabled()
                     || (Boolean)CheatBreaker.getInstance().getModManager().packTweaksMod.showInventoryTooltips.getValue()
@@ -150,13 +152,13 @@ public abstract class GuiContainer extends GuiScreen {
             this.renderToolTip(stack, mouseX, mouseY);
         }
 
-        GL11.glEnable(2896);
-        GL11.glEnable(2929);
+        GLCompat.glEnable(2896);
+        GLCompat.glEnable(2929);
         RenderHelper.enableStandardItemLighting();
     }
 
     public void drawItemStack(ItemStack stack, int x, int y, String altText) {
-        GL11.glTranslatef(0.0F, 0.0F, 32.0F);
+        GLCompat.glTranslatef(0.0F, 0.0F, 32.0F);
         floatValue = 200.0F;
         itemRender.zLevel = 200.0F;
         itemRender.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), stack, x, y);
@@ -210,10 +212,10 @@ public abstract class GuiContainer extends GuiScreen {
         if (stack == null) {
             IIcon backgroundIconIndex = slotIn.getBackgroundIconIndex();
             if (backgroundIconIndex != null) {
-                GL11.glDisable(2896);
+                GLCompat.glDisable(2896);
                 this.mc.getTextureManager().bindTexture(TextureMap.locationItemsTexture);
                 this.drawTexturedModelRectFromIcon(xDisplayPosition, yDisplayPosition, backgroundIconIndex, 16, 16);
-                GL11.glEnable(2896);
+                GLCompat.glEnable(2896);
                 flag2 = true;
             }
         }
@@ -223,7 +225,7 @@ public abstract class GuiContainer extends GuiScreen {
                 drawRect(xDisplayPosition, yDisplayPosition, xDisplayPosition + 16, yDisplayPosition + 16, -2130706433);
             }
 
-            GL11.glEnable(2929);
+            GLCompat.glEnable(2929);
             itemRender.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), stack, xDisplayPosition, yDisplayPosition);
             itemRender.renderItemOverlayIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), stack, xDisplayPosition, yDisplayPosition, str);
         }

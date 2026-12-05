@@ -1,5 +1,9 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GluCompat;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.event.SimpleEvent3;
@@ -20,7 +24,6 @@ import net.minecraft.util.Vec3;
 import net.optifine.GlStateManager;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.GLU;
 
 public class TeamManager {
     public int[] intArray = new int[]{-15007996, -43234, -3603713, -16580641, -8912129, -16601345, -2786, -64828, -15629042, -10744187};
@@ -55,7 +58,7 @@ public class TeamManager {
         }
 
         FloatBuffer createFloatBuffer = BufferUtils.createFloatBuffer(3);
-        GLU.gluProject(f, f2, f3, this.modelViewMatrix, this.projectionMatrix, intBuffer, createFloatBuffer);
+        GluCompat.gluProject(f, f2, f3, this.modelViewMatrix, this.projectionMatrix, intBuffer, createFloatBuffer);
         float f4 = createFloatBuffer.get(0) / scaledResolution.getScaleFactor();
         float f5 = createFloatBuffer.get(1) / scaledResolution.getScaleFactor();
         Side side = null;
@@ -80,7 +83,7 @@ public class TeamManager {
         }
 
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(f4, scaledResolution.getScaledHeight() - f5, 0.0F);
+        GLCompat.glTranslatef(f4, scaledResolution.getScaledHeight() - f5, 0.0F);
         if (side != null) {
             if (CheatBreaker.getInstance().getKeybindSettings().showOffScreenMarker.getBooleanValue()) {
                 this.render(teamMember, side, 0.0F, 0.0F);
@@ -98,7 +101,7 @@ public class TeamManager {
     public void onScaledResolutionEvent3(ScaledResolutionEvent3 scaledResolutionEvent3) {
         if (!this.teamMemberList.isEmpty()) {
             IntBuffer createIntBuffer = BufferUtils.createIntBuffer(16);
-            GL11.glGetInteger(2978, createIntBuffer);
+            GLCompat.glGetInteger(2978, createIntBuffer);
             float renderPartialTicks = this.mc.timer.renderPartialTicks;
             float f = (float)(this.mc.thePlayer.lastTickPosX + (this.mc.thePlayer.posX - this.mc.thePlayer.lastTickPosX) * renderPartialTicks);
             float f2 = (float)(this.mc.thePlayer.lastTickPosY + (this.mc.thePlayer.posY - this.mc.thePlayer.lastTickPosY) * renderPartialTicks);
@@ -141,7 +144,7 @@ public class TeamManager {
     public void render(TeamMember teamMember, float f, float f2, float f3) {
         Tessellator instance = Tessellator.instance;
         GlStateManager.enableBlend();
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         if (teamMember.isLeader()) {
             GlStateManager.color(0.0F, 0.0F, 1.0F, 0.66F);
@@ -151,9 +154,9 @@ public class TeamManager {
         }
 
         GlStateManager.pushMatrix();
-        GL11.glScalef(0.6F, 0.6F, 0.6F);
+        GLCompat.glScalef(0.6F, 0.6F, 0.6F);
         GlStateManager.rotate(45.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(f * 2.0F, 0.0F, 0.0F);
+        GLCompat.glTranslatef(f * 2.0F, 0.0F, 0.0F);
         GlStateManager.rotate(90.0F, 0.0F, 0.0F, -1.0F);
         instance.startDrawingQuads();
         instance.addVertex(-f, f2, 0.0);
@@ -162,7 +165,7 @@ public class TeamManager {
         instance.addVertex(f, f2, 0.0);
         instance.draw();
         GlStateManager.rotate(90.0F, 0.0F, 0.0F, -1.0F);
-        GL11.glTranslatef(f * 2.0F + 1.0F, f3 / 2.0F + 1.0F, 0.0F);
+        GLCompat.glTranslatef(f * 2.0F + 1.0F, f3 / 2.0F + 1.0F, 0.0F);
         instance.startDrawingQuads();
         instance.addVertex(-f / 2.0F + 1.0F, f2, 0.0);
         instance.addVertex(-f / 2.0F + 1.0F, f2 + f3 / 2.0F, 0.0);
@@ -170,7 +173,7 @@ public class TeamManager {
         instance.addVertex(f, f2, 0.0);
         instance.draw();
         GlStateManager.popMatrix();
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
         GlStateManager.disableBlend();
     }
 
@@ -201,7 +204,7 @@ public class TeamManager {
     public void render(TeamMember teamMember, Side side, float f, float f2) {
         Tessellator instance = Tessellator.instance;
         GlStateManager.enableBlend();
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         if (teamMember.isLeader()) {
             GlStateManager.color(0.0F, 0.0F, 1.0F, 0.66F);
@@ -213,7 +216,7 @@ public class TeamManager {
         float f3 = 8.0F;
         float f4 = 10.0F;
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(f, f2, 0.0F);
+        GLCompat.glTranslatef(f, f2, 0.0F);
         switch (side) {
             case TOP:
                 instance.startDrawingQuads();
@@ -249,7 +252,7 @@ public class TeamManager {
         }
 
         GlStateManager.popMatrix();
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
         GlStateManager.disableBlend();
     }
 

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.impl.AutoTextMod;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -200,7 +202,7 @@ public class ThemeEntryComponent extends SettingComponent {
         float green = RenderUtils.toColor(this.theme.getPrimaryTextColorValue()).getGreen();
         float blue = RenderUtils.toColor(this.theme.getPrimaryTextColorValue()).getBlue();
         CheatBreaker.getInstance().getModManager().setIntValue2(this.panel.scrollOffset);
-        GL11.glColor4f(red, green, blue, 0.35F);
+        GLCompat.glColor4f(red, green, blue, 0.35F);
         float f2 = 2.5F;
         if (!this.entryTheme.isBuiltIn()) {
             boolean flag4 = false;
@@ -208,29 +210,29 @@ public class ThemeEntryComponent extends SettingComponent {
             ThemeManagerPanel panel = (ThemeManagerPanel)this.panel;
             if (panel.themeEntryComponentList.indexOf(this) != 0 && panel.themeEntryComponentList.indexOf(this) > 2) {
                 flag4 = true;
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 if (flag2) {
-                    GL11.glColor4f(red, green, blue, 0.65F);
+                    GLCompat.glColor4f(red, green, blue, 0.65F);
                 }
 
-                GL11.glTranslatef(this.x + 6 - f2, this.y + 7.0F, 0.0F);
-                GL11.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(this.x + 6 - f2, this.y + 7.0F, 0.0F);
+                GLCompat.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
                 RenderUtils.drawSquareTextureViaRenderEngine(this.rightPng, f2, -1.0F, 0.0F);
-                GL11.glPopMatrix();
-                GL11.glColor4f(red, green, blue, 0.35F);
+                GLCompat.glPopMatrix();
+                GLCompat.glColor4f(red, green, blue, 0.35F);
             }
 
             if (panel.themeEntryComponentList.indexOf(this) != panel.themeEntryComponentList.size() - 1) {
                 flag5 = true;
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 if (flag3) {
-                    GL11.glColor4f(red, green, blue, 0.65F);
+                    GLCompat.glColor4f(red, green, blue, 0.65F);
                 }
 
-                GL11.glTranslatef(this.x + 6 + f2, this.y + 7.0F, 0.0F);
-                GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(this.x + 6 + f2, this.y + 7.0F, 0.0F);
+                GLCompat.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
                 RenderUtils.drawSquareTextureViaRenderEngine(this.rightPng, f2, 2.0F, 0.0F);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
 
             if (!flag4 && !flag5) {

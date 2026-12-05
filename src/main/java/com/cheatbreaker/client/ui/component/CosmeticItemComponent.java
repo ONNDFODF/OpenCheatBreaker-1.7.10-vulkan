@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.animation.ColorAnimation;
 import com.cheatbreaker.client.cosmetic.Cosmetic;
@@ -137,8 +139,8 @@ public class CosmeticItemComponent extends SettingComponent {
         if (this.cosmetic.getCosmeticType() == CosmeticType.CAPE) {
             Minecraft.getMinecraft().renderEngine.bindTexture(this.cosmetic.getTexture());
             GlStateManager.pushMatrix();
-            GL11.glTranslatef(this.x + 20, this.y + 7, 0.0F);
-            GL11.glScalef(0.25F, 0.13F, 0.25F);
+            GLCompat.glTranslatef(this.x + 20, this.y + 7, 0.0F);
+            GLCompat.glScalef(0.25F, 0.13F, 0.25F);
             RenderUtils.drawTexturedRect(0.0F, 0.0F, 2.0F, 7.0F, 44, 120);
             GlStateManager.popMatrix();
         } else {

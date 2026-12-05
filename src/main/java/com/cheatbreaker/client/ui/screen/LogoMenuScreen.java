@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.animation.CosineAnimation;
 import com.cheatbreaker.client.animation.EaseInOutAnimation;
@@ -106,10 +108,10 @@ public class LogoMenuScreen extends MenuScreen {
         double d4 = d2 / 2.0 - f2 - 35.0F * f;
         GlStateManager.pushMatrix();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glTranslatef((float)d3, (float)d4, 1.0F);
-        GL11.glTranslatef(f2, f2, f2);
+        GLCompat.glTranslatef((float)d3, (float)d4, 1.0F);
+        GLCompat.glTranslatef(f2, f2, f2);
         GlStateManager.rotate(180.0F * this.cosineAnimation.getProgress(), 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(-f2, -f2, -f2);
+        GLCompat.glTranslatef(-f2, -f2, -f2);
         RenderUtils.drawSquareTexture(this.logo255OuterPng, f2, 0.0F, 0.0F);
         GlStateManager.popMatrix();
         RenderUtils.drawSquareTexture(this.logo108InnerPng, f2, (float)d3, (float)d4);

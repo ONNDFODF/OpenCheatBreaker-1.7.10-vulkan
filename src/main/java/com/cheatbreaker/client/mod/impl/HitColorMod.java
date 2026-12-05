@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.EntityLivingBaseRendererLivingEntityDoubleFloatIntEvent;
 import com.cheatbreaker.client.mod.AbstractMod;
 import com.cheatbreaker.client.mod.ModCategory;
@@ -37,11 +39,11 @@ public class HitColorMod extends AbstractMod {
             float floatValue7 = entityLivingBaseRendererLivingEntityDoubleFloatIntEvent.getFloatValue7();
             float floatValue8 = entityLivingBaseRendererLivingEntityDoubleFloatIntEvent.getFloatValue8();
             float floatValue9 = entityLivingBaseRendererLivingEntityDoubleFloatIntEvent.getFloatValue9();
-            GL11.glDisable(3553);
-            GL11.glDisable(3008);
+            GLCompat.glDisable(3553);
+            GLCompat.glDisable(3008);
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(770, 771);
-            GL11.glDepthFunc(514);
+            GLCompat.glDepthFunc(514);
             float f;
             if ((Boolean)this.affectedByBrightness.getValue()) {
                 f = entityLivingBase.getBrightness(partialTicks);

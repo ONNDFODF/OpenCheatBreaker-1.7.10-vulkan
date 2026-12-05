@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.culling;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.minecraft.client.renderer.GLAllocation;
@@ -29,8 +31,8 @@ public class ClippingHelperImpl extends ClippingHelper {
         ((Buffer)this.projectionMatrixBuffer).clear();
         ((Buffer)this.modelviewMatrixBuffer).clear();
         ((Buffer)this.floatBuffer).clear();
-        GL11.glGetFloat(2983, this.projectionMatrixBuffer);
-        GL11.glGetFloat(2982, this.modelviewMatrixBuffer);
+        GLCompat.glGetFloat(2983, this.projectionMatrixBuffer);
+        GLCompat.glGetFloat(2982, this.modelviewMatrixBuffer);
         ((Buffer)this.projectionMatrixBuffer).flip().limit(16);
         this.projectionMatrixBuffer.get(this.projectionMatrix);
         ((Buffer)this.modelviewMatrixBuffer).flip().limit(16);

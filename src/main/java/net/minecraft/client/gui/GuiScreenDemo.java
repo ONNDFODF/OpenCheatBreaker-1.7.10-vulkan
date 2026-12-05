@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.net.URI;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
@@ -48,7 +50,7 @@ public class GuiScreenDemo extends GuiScreen {
     @Override
     public void drawDefaultBackground() {
         super.drawDefaultBackground();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(BACKGROUND_TEXTURE);
         int n = (this.width - 248) / 2;
         int n2 = (this.height - 166) / 2;

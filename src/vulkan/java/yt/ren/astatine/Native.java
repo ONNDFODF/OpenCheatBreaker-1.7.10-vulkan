@@ -1,4 +1,4 @@
-﻿package yt.ren.astatine;
+package yt.ren.astatine;
 
 // 由 Native.kt 机械转换而来。上游是 Kotlin object + external fun，
 // 这里等价展开成 static native 方法：符号名 Java_yt_ren_astatine_Native_<name> 与 native 侧一致。

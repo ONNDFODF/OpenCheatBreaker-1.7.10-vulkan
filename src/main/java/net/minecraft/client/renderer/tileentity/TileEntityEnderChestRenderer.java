@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelChest;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityEnderChest;
@@ -17,12 +19,12 @@ public class TileEntityEnderChestRenderer extends TileEntitySpecialRenderer {
         }
 
         this.bindTexture(TEXTURE);
-        GL11.glPushMatrix();
-        GL11.glEnable(32826);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glTranslatef((float)d, (float)d2 + 1.0F, (float)d3 + 1.0F);
-        GL11.glScalef(1.0F, -1.0F, -1.0F);
-        GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+        GLCompat.glPushMatrix();
+        GLCompat.glEnable(32826);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glTranslatef((float)d, (float)d2 + 1.0F, (float)d3 + 1.0F);
+        GLCompat.glScalef(1.0F, -1.0F, -1.0F);
+        GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
         short s = 0;
         if (n == 2) {
             s = 180;
@@ -40,16 +42,16 @@ public class TileEntityEnderChestRenderer extends TileEntitySpecialRenderer {
             s = -90;
         }
 
-        GL11.glRotatef(s, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+        GLCompat.glRotatef(s, 0.0F, 1.0F, 0.0F);
+        GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
         float f2 = tileEntityEnderChest.prevLidAngle + (tileEntityEnderChest.animationProgress - tileEntityEnderChest.prevLidAngle) * f;
         f2 = 1.0F - f2;
         f2 = 1.0F - f2 * f2 * f2;
         this.model.chestLid.rotateAngleX = -(f2 * (float) Math.PI / 2.0F);
         this.model.renderAll();
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(32826);
+        GLCompat.glPopMatrix();
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override

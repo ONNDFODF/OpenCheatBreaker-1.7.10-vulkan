@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.minimap.Waypoint;
@@ -118,13 +120,13 @@ public class DirectionHUDMod extends AbstractHudMod {
             float f7 = (n >> 16 & 0xFF) / 255.0F;
             float f8 = (n >> 8 & 0xFF) / 255.0F;
             float f9 = (n & 0xFF) / 255.0F;
-            GL11.glColor4f(f7, f8, f9, 0.75F);
+            GLCompat.glColor4f(f7, f8, f9, 0.75F);
             GlStateManager.pushMatrix();
-            GL11.glTranslatef(f + f6, 18.0F, 0.0F);
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
-            GL11.glTranslatef(-20.0F, 0.0F, 0.0F);
+            GLCompat.glTranslatef(f + f6, 18.0F, 0.0F);
+            GLCompat.glScalef(0.5F, 0.5F, 0.5F);
+            GLCompat.glTranslatef(-20.0F, 0.0F, 0.0F);
             GlStateManager.rotate(45.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(b * 2, 0.0F, 0.0F);
+            GLCompat.glTranslatef(b * 2, 0.0F, 0.0F);
             GlStateManager.rotate(90.0F, 0.0F, 0.0F, -1.0F);
             GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
             instance.startDrawingQuads();
@@ -134,7 +136,7 @@ public class DirectionHUDMod extends AbstractHudMod {
             instance.addVertex(-b, n2 + b2 / 2.0F, 0.0);
             instance.draw();
             GlStateManager.rotate(90.0F, 0.0F, 0.0F, -1.0F);
-            GL11.glTranslatef(b * 2 + 3.0F, b2 / 2.0F + 2.0F, 0.0F);
+            GLCompat.glTranslatef(b * 2 + 3.0F, b2 / 2.0F + 2.0F, 0.0F);
             instance.startDrawingQuads();
             instance.addVertex(b - 1, n2 + b2 / 2.0F, 0.0);
             instance.addVertex(b - 1, n2, 0.0);

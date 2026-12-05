@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.SimpleEvent11;
 import com.cheatbreaker.client.event.SimpleEvent30;
@@ -68,7 +70,7 @@ public class RenderPlayer extends RendererLivingEntity {
                     float f2 = (color >> 16 & 0xFF) / 255.0F;
                     float f3 = (color >> 8 & 0xFF) / 255.0F;
                     float f4 = (color & 0xFF) / 255.0F;
-                    GL11.glColor3f(f2, f3, f4);
+                    GLCompat.glColor3f(f2, f3, f4);
                     if (armorItemInSlot.isItemEnchanted()) {
                         return 31;
                     }
@@ -76,7 +78,7 @@ public class RenderPlayer extends RendererLivingEntity {
                     return 16;
                 }
 
-                GL11.glColor3f(1.0F, 1.0F, 1.0F);
+                GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
                 if (armorItemInSlot.isItemEnchanted()) {
                     return 15;
                 }
@@ -94,7 +96,7 @@ public class RenderPlayer extends RendererLivingEntity {
             Item item = armorItemInSlot.getItem();
             if (item instanceof ItemArmor) {
                 this.bindTexture(RenderBiped.createResourceLocation((ItemArmor)item, n, "overlay"));
-                GL11.glColor3f(1.0F, 1.0F, 1.0F);
+                GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
             }
         }
     }
@@ -108,9 +110,9 @@ public class RenderPlayer extends RendererLivingEntity {
         SimpleEvent11 simpleEvent11 = new SimpleEvent11(abstractClientPlayer, this, f2, d, d4, d3);
         CheatBreaker.getInstance().getEventBus().handleEvent(simpleEvent11);
         if (!simpleEvent11.isCancelled()) {
-            GL11.glColor3f(1.0F, 1.0F, 1.0F);
-            GL11.glEnable(3042);
-            GL14.glBlendFuncSeparate(770, 771, 1, 0);
+            GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFuncSeparate(770, 771, 1, 0);
             ItemStack currentItem = abstractClientPlayer.inventory.getCurrentItem();
             this.modelArmorChestplate.heldItemRight = this.modelArmor.heldItemRight = this.modelPlayer.heldItemRight = currentItem != null ? 1 : 0;
             if (currentItem != null && abstractClientPlayer.getItemInUseCount() > 0) {
@@ -125,7 +127,7 @@ public class RenderPlayer extends RendererLivingEntity {
             this.modelArmorChestplate.isSneak = this.modelArmor.isSneak = this.modelPlayer.isSneak = abstractClientPlayer.isSneaking();
             this.handleEntityPlayer(abstractClientPlayer);
             super.doRender(abstractClientPlayer, d, d4, d3, f, f2);
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
             this.modelArmorChestplate.aimedBow = this.modelArmor.aimedBow = this.modelPlayer.aimedBow = false;
             this.modelArmorChestplate.isSneak = this.modelArmor.isSneak = this.modelPlayer.isSneak = false;
             this.modelArmorChestplate.heldItemRight = this.modelArmor.heldItemRight = this.modelPlayer.heldItemRight = 0;
@@ -138,25 +140,25 @@ public class RenderPlayer extends RendererLivingEntity {
     }
 
     public void renderEquippedItems(AbstractClientPlayer abstractClientPlayer, float f) {
-        GL11.glColor3f(1.0F, 1.0F, 1.0F);
+        GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
         super.renderEquippedItems(abstractClientPlayer, f);
         super.renderArrowsStuckInEntity(abstractClientPlayer, f);
         ItemStack armorItemInSlot = abstractClientPlayer.inventory.armorItemInSlot(3);
         if (armorItemInSlot != null) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.modelPlayer.bipedHead.postRender(0.0625F);
             if (armorItemInSlot.getItem() instanceof ItemBlock) {
                 if (RenderBlocks.renderItemIn3d(Block.getBlockFromItem(armorItemInSlot.getItem()).getRenderType())) {
                     float f2 = 0.625F;
-                    GL11.glTranslatef(0.0F, -0.25F, 0.0F);
-                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glScalef(f2, -f2, -f2);
+                    GLCompat.glTranslatef(0.0F, -0.25F, 0.0F);
+                    GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glScalef(f2, -f2, -f2);
                 }
 
                 this.renderManager.itemRenderer.renderItem(abstractClientPlayer, armorItemInSlot, 0);
             } else if (armorItemInSlot.getItem() == Items.skull) {
                 float f2 = 1.0625F;
-                GL11.glScalef(f2, -f2, -f2);
+                GLCompat.glScalef(f2, -f2, -f2);
                 GameProfile gameProfile = null;
                 if (armorItemInSlot.hasTagCompound()) {
                     NBTTagCompound tagCompound = armorItemInSlot.getTagCompound();
@@ -170,7 +172,7 @@ public class RenderPlayer extends RendererLivingEntity {
                 TileEntitySkullRenderer.instance.render(-0.5F, 0.0F, -0.5F, 1, 180.0F, armorItemInSlot.getMetadata(), gameProfile);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
         if (abstractClientPlayer.getCommandSenderName().equals("deadmau5") && abstractClientPlayer.hasSkin()) {
@@ -181,26 +183,26 @@ public class RenderPlayer extends RendererLivingEntity {
                     + (abstractClientPlayer.rotationYaw - abstractClientPlayer.prevRotationYaw) * f
                     - (abstractClientPlayer.prevRenderYawOffset + (abstractClientPlayer.renderYawOffset - abstractClientPlayer.prevRenderYawOffset) * f);
                 float f3 = abstractClientPlayer.prevRotationPitch + (abstractClientPlayer.rotationPitch - abstractClientPlayer.prevRotationPitch) * f;
-                GL11.glPushMatrix();
-                GL11.glRotatef(f2, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(f3, 1.0F, 0.0F, 0.0F);
-                GL11.glTranslatef(0.375F * (i * 2 - 1), 0.0F, 0.0F);
-                GL11.glTranslatef(0.0F, -0.375F, 0.0F);
-                GL11.glRotatef(-f3, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(-f2, 0.0F, 1.0F, 0.0F);
+                GLCompat.glPushMatrix();
+                GLCompat.glRotatef(f2, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(f3, 1.0F, 0.0F, 0.0F);
+                GLCompat.glTranslatef(0.375F * (i * 2 - 1), 0.0F, 0.0F);
+                GLCompat.glTranslatef(0.0F, -0.375F, 0.0F);
+                GLCompat.glRotatef(-f3, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(-f2, 0.0F, 1.0F, 0.0F);
                 float f4 = 1.3333334F;
-                GL11.glScalef(f4, f4, f4);
+                GLCompat.glScalef(f4, f4, f4);
                 this.modelPlayer.renderEars(0.0625F);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
         }
 
         this.render(abstractClientPlayer, f);
         ItemStack currentItem = abstractClientPlayer.inventory.getCurrentItem();
         if (currentItem != null) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.modelPlayer.process(0.0625F);
-            GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
+            GLCompat.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
             if (abstractClientPlayer.fishEntity != null) {
                 currentItem = new ItemStack(Items.stick);
             }
@@ -212,43 +214,43 @@ public class RenderPlayer extends RendererLivingEntity {
 
             if (currentItem.getItem() instanceof ItemBlock && RenderBlocks.renderItemIn3d(Block.getBlockFromItem(currentItem.getItem()).getRenderType())) {
                 float f2 = 0.5F;
-                GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
+                GLCompat.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 f2 *= 0.75F;
-                GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(-f2, -f2, f2);
+                GLCompat.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glScalef(-f2, -f2, f2);
             } else if (currentItem.getItem() == Items.bow) {
                 float f2 = 0.625F;
-                GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
-                GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(f2, -f2, f2);
-                GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.125F, 0.3125F);
+                GLCompat.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glScalef(f2, -f2, f2);
+                GLCompat.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else if (currentItem.getItem().isFull3D()) {
                 float f2 = 0.625F;
                 if (currentItem.getItem().shouldRotateAroundWhenRendering()) {
-                    GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                    GL11.glTranslatef(0.0F, -0.125F, 0.0F);
+                    GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
                 if (abstractClientPlayer.getItemInUseCount() > 0 && enumAction == EnumAction.block) {
-                    GL11.glTranslatef(0.05F, 0.0F, -0.1F);
-                    GL11.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-10.0F, 1.0F, 0.0F, 0.0F);
-                    GL11.glRotatef(-60.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glTranslatef(0.05F, 0.0F, -0.1F);
+                    GLCompat.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(-10.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(-60.0F, 0.0F, 0.0F, 1.0F);
                 }
 
-                GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
-                GL11.glScalef(f2, -f2, f2);
-                GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.1875F, 0.0F);
+                GLCompat.glScalef(f2, -f2, f2);
+                GLCompat.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
                 float f2 = 0.375F;
-                GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(f2, f2, f2);
-                GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(0.25F, 0.1875F, -0.1875F);
+                GLCompat.glScalef(f2, f2, f2);
+                GLCompat.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
             if (currentItem.getItem().requiresMultipleRenderPasses()) {
@@ -257,7 +259,7 @@ public class RenderPlayer extends RendererLivingEntity {
                     float f2 = (colorFromItemStack >> 16 & 0xFF) / 255.0F;
                     float f3 = (colorFromItemStack >> 8 & 0xFF) / 255.0F;
                     float f4 = (colorFromItemStack & 0xFF) / 255.0F;
-                    GL11.glColor4f(f2, f3, f4, 1.0F);
+                    GLCompat.glColor4f(f2, f3, f4, 1.0F);
                     this.renderManager.itemRenderer.renderItem(abstractClientPlayer, currentItem, i);
                 }
             } else {
@@ -265,17 +267,17 @@ public class RenderPlayer extends RendererLivingEntity {
                 float f2 = (colorFromItemStack >> 16 & 0xFF) / 255.0F;
                 float f3 = (colorFromItemStack >> 8 & 0xFF) / 255.0F;
                 float f4 = (colorFromItemStack & 0xFF) / 255.0F;
-                GL11.glColor4f(f2, f3, f4, 1.0F);
+                GLCompat.glColor4f(f2, f3, f4, 1.0F);
                 this.renderManager.itemRenderer.renderItem(abstractClientPlayer, currentItem, 0);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 
     public void preRenderCallback(AbstractClientPlayer abstractClientPlayer, float f) {
         float f2 = 0.9375F;
-        GL11.glScalef(f2, f2, f2);
+        GLCompat.glScalef(f2, f2, f2);
     }
 
     public void renderOffsetLivingLabel(AbstractClientPlayer abstractClientPlayer, double d, double d2, double d3, String str, float f, double d4) {
@@ -299,7 +301,7 @@ public class RenderPlayer extends RendererLivingEntity {
 
     public void renderFirstPersonArm(EntityPlayer entityPlayer) {
         float f = 1.0F;
-        GL11.glColor3f(f, f, f);
+        GLCompat.glColor3f(f, f, f);
         this.modelPlayer.swingProgress = 0.0F;
         this.handleEntityPlayer(entityPlayer);
         this.modelPlayer.setRotationAngles(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, entityPlayer);
@@ -317,9 +319,9 @@ public class RenderPlayer extends RendererLivingEntity {
 
     public void rotateCorpse(AbstractClientPlayer abstractClientPlayer, float f, float f2, float f3) {
         if (abstractClientPlayer.isEntityAlive() && abstractClientPlayer.isPlayerSleeping()) {
-            GL11.glRotatef(abstractClientPlayer.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(this.getDeathMaxRotation(abstractClientPlayer), 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(270.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(abstractClientPlayer.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(this.getDeathMaxRotation(abstractClientPlayer), 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(270.0F, 0.0F, 1.0F, 0.0F);
         } else {
             super.rotateCorpse(abstractClientPlayer, f, f2, f3);
         }
@@ -399,8 +401,8 @@ public class RenderPlayer extends RendererLivingEntity {
     public void render(AbstractClientPlayer abstractClientPlayer, float f) {
         if (abstractClientPlayer.hasCape() && !abstractClientPlayer.isInvisible() && !abstractClientPlayer.getHideCape()) {
             this.bindTexture(abstractClientPlayer.getLocationCape());
-            GL11.glPushMatrix();
-            GL11.glTranslatef(0.0F, 0.0F, 0.125F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(0.0F, 0.0F, 0.125F);
             double d = abstractClientPlayer.capeX + (abstractClientPlayer.prevCapeX - abstractClientPlayer.capeX) * f - (abstractClientPlayer.prevPosX + (abstractClientPlayer.posX - abstractClientPlayer.prevPosX) * f);
             double d2 = abstractClientPlayer.capeY + (abstractClientPlayer.prevCapeY - abstractClientPlayer.capeY) * f - (abstractClientPlayer.prevPosY + (abstractClientPlayer.posY - abstractClientPlayer.prevPosY) * f);
             double d3 = abstractClientPlayer.capeZ + (abstractClientPlayer.prevCapeZ - abstractClientPlayer.capeZ) * f - (abstractClientPlayer.prevPosZ + (abstractClientPlayer.posZ - abstractClientPlayer.prevPosZ) * f);
@@ -430,12 +432,12 @@ public class RenderPlayer extends RendererLivingEntity {
                 f3 += 25.0F;
             }
 
-            GL11.glRotatef(6.0F + f4 / 2.0F + f3, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(f5 / 2.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(-f5 / 2.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(6.0F + f4 / 2.0F + f3, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(f5 / 2.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(-f5 / 2.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
             this.modelPlayer.renderCloak(0.0625F);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 }

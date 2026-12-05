@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -107,17 +109,17 @@ public class WorldRenderer {
     }
 
     public void setupGLTranslation() {
-        GL11.glTranslatef(this.posXClip, this.posYClip, this.posZClip);
+        GLCompat.glTranslatef(this.posXClip, this.posYClip, this.posZClip);
     }
 
     public void updateRenderer(EntityLivingBase entityLivingBase) {
         if (this.worldObj != null) {
             if (this.needsBoxUpdate) {
-                GL11.glNewList(this.glRenderList + 2, 4864);
+                GLCompat.glNewList(this.glRenderList + 2, 4864);
                 RenderItem.renderAABB(
                     AxisAlignedBB.getBoundingBox(this.posXClip, this.posYClip, this.posZClip, this.posXClip + 16, this.posYClip + 16, this.posZClip + 16)
                 );
-                GL11.glEndList();
+                GLCompat.glEndList();
                 this.needsBoxUpdate = false;
             }
 
@@ -252,19 +254,19 @@ public class WorldRenderer {
     }
 
     public void preRenderBlocks(int n) {
-        GL11.glNewList(this.glRenderList + n, 4864);
+        GLCompat.glNewList(this.glRenderList + n, 4864);
         this.tessellator.setRenderingChunk(true);
         if (Config.isFastRender()) {
             Reflector.callVoid(Reflector.ForgeHooksClient_onPreRenderWorld, this, n);
             this.tessellator.startDrawingQuads();
             this.tessellator.setTranslation(-globalChunkOffsetX, 0.0, -globalChunkOffsetZ);
         } else {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.setupGLTranslation();
             float f = 1.000001F;
-            GL11.glTranslatef(-8.0F, -8.0F, -8.0F);
-            GL11.glScalef(f, f, f);
-            GL11.glTranslatef(8.0F, 8.0F, 8.0F);
+            GLCompat.glTranslatef(-8.0F, -8.0F, -8.0F);
+            GLCompat.glScalef(f, f, f);
+            GLCompat.glTranslatef(8.0F, 8.0F, 8.0F);
             Reflector.callVoid(Reflector.ForgeHooksClient_onPreRenderWorld, this, n);
             this.tessellator.startDrawingQuads();
             this.tessellator.setTranslation(-this.posX, -this.posY, -this.posZ);
@@ -280,10 +282,10 @@ public class WorldRenderer {
         Reflector.callVoid(Reflector.ForgeHooksClient_onPostRenderWorld, this, n);
         this.tessellator.setRenderingChunk(false);
         if (!Config.isFastRender()) {
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
-        GL11.glEndList();
+        GLCompat.glEndList();
         this.tessellator.setTranslation(0.0, 0.0, 0.0);
     }
 
@@ -333,7 +335,7 @@ public class WorldRenderer {
     }
 
     public void callOcclusionQueryList() {
-        GL11.glCallList(this.glRenderList + 2);
+        GLCompat.glCallList(this.glRenderList + 2);
     }
 
     public boolean skipAllRenderPasses() {

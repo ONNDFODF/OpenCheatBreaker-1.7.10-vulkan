@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.Event;
 import com.cheatbreaker.client.event.IntEvent1;
@@ -299,7 +301,7 @@ public abstract class AbstractMod {
         float f3 = 0.0F;
         float f4 = 0.0F;
         float hudScale = this.getHudScale();
-        GL11.glScalef(hudScale, hudScale, hudScale);
+        GLCompat.glScalef(hudScale, hudScale, hudScale);
         f *= hudScale;
         f2 *= hudScale;
         switch (this.anchorPoint) {
@@ -344,8 +346,8 @@ public abstract class AbstractMod {
                 f4 = scaledResolution.getScaledHeight() - f2;
         }
 
-        GL11.glTranslatef(f3 / hudScale, f4 / hudScale, 0.0F);
-        GL11.glTranslatef(this.translationX / hudScale, this.translationY / hudScale, 0.0F);
+        GLCompat.glTranslatef(f3 / hudScale, f4 / hudScale, 0.0F);
+        GLCompat.glTranslatef(this.translationX / hudScale, this.translationY / hudScale, 0.0F);
     }
 
     public void setAnchorPoint2(AnchorPoint anchorPoint) {

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.font.CustomFontRenderer;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.screen.UIScreen;
@@ -35,15 +37,15 @@ public class InitializationScreen extends UIScreen {
             this.framebuffer.bindFramebuffer(false);
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            GL11.glOrtho((double)0.0, (double)this.scaledResolution.getScaledWidth(), (double)this.scaledResolution.getScaledHeight(), (double)0.0, (double)1000.0, (double)3000.0);
+            GLCompat.glOrtho((double)0.0, (double)this.scaledResolution.getScaledWidth(), (double)this.scaledResolution.getScaledHeight(), (double)0.0, (double)1000.0, (double)3000.0);
             GlStateManager.matrixMode(5888);
             GlStateManager.loadIdentity();
-            GL11.glTranslatef((float)0.0f, (float)0.0f, (float)-2000.0f);
-            GL11.glDisable((int)2896);
-            GL11.glDisable((int)2912);
-            GL11.glDisable((int)2929);
-            GL11.glEnable((int)3553);
-            GL11.glEnable((int)3008);
+            GLCompat.glTranslatef((float)0.0f, (float)0.0f, (float)-2000.0f);
+            GLCompat.glDisable((int)2896);
+            GLCompat.glDisable((int)2912);
+            GLCompat.glDisable((int)2929);
+            GLCompat.glEnable((int)3553);
+            GLCompat.glEnable((int)3008);
         }
         catch (RuntimeException runtimeException) {
             // empty catch block
@@ -71,12 +73,12 @@ public class InitializationScreen extends UIScreen {
 
     public void endFrame() {
         int n = this.scaledResolution.getScaleFactor();
-        GL11.glDisable((int)2896);
-        GL11.glDisable((int)2912);
+        GLCompat.glDisable((int)2896);
+        GLCompat.glDisable((int)2912);
         this.framebuffer.unbindFramebuffer();
         this.framebuffer.framebufferRender(this.scaledResolution.getScaledWidth() * n, this.scaledResolution.getScaledHeight() * n);
-        GL11.glAlphaFunc((int)516, (float)0.1f);
-        GL11.glFlush();
+        GLCompat.glAlphaFunc((int)516, (float)0.1f);
+        GLCompat.glFlush();
     }
 
     @Override
@@ -99,7 +101,7 @@ public class InitializationScreen extends UIScreen {
         float f3 = this.getUiScale();
         float f4 = (float)this.scaledResolution.getScaledWidth() / f3;
         float f5 = (float)this.scaledResolution.getScaledHeight() / f3;
-        GL11.glScaled((double)f3, (double)f3, (double)f3);
+        GLCompat.glScaled((double)f3, (double)f3, (double)f3);
         Gui.drawRect(0.0f, 0.0f, f4, f5, -15987700);
         this.drawLogo(f4, f5);
         float f6 = 160.0f;

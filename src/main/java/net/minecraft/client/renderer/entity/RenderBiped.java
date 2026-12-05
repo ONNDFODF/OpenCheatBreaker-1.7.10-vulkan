@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import java.util.Map;
@@ -90,7 +92,7 @@ public class RenderBiped extends RenderLiving {
                     float f2 = (color >> 16 & 0xFF) / 255.0F;
                     float f3 = (color >> 8 & 0xFF) / 255.0F;
                     float f4 = (color & 0xFF) / 255.0F;
-                    GL11.glColor3f(f2, f3, f4);
+                    GLCompat.glColor3f(f2, f3, f4);
                     if (findItemStack.isItemEnchanted()) {
                         return 31;
                     }
@@ -98,7 +100,7 @@ public class RenderBiped extends RenderLiving {
                     return 16;
                 }
 
-                GL11.glColor3f(1.0F, 1.0F, 1.0F);
+                GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
                 if (findItemStack.isItemEnchanted()) {
                     return 15;
                 }
@@ -117,14 +119,14 @@ public class RenderBiped extends RenderLiving {
             if (item instanceof ItemArmor) {
                 this.bindTexture(createResourceLocation((ItemArmor)item, n, "overlay"));
                 float f2 = 1.0F;
-                GL11.glColor3f(1.0F, 1.0F, 1.0F);
+                GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
             }
         }
     }
 
     @Override
     public void doRender(EntityLiving entityLiving, double d, double d2, double d3, float f, float f2) {
-        GL11.glColor3f(1.0F, 1.0F, 1.0F);
+        GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
         ItemStack heldItem = entityLiving.getHeldItem();
         this.handleEntityLiving(entityLiving, heldItem);
         double d4 = d2 - entityLiving.yOffset;
@@ -148,26 +150,26 @@ public class RenderBiped extends RenderLiving {
     }
 
     public void renderEquippedItems(EntityLiving entityLiving, float f) {
-        GL11.glColor3f(1.0F, 1.0F, 1.0F);
+        GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
         super.renderEquippedItems(entityLiving, f);
         ItemStack heldItem = entityLiving.getHeldItem();
         ItemStack findItemStack = entityLiving.findItemStack(3);
         if (findItemStack != null) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.modelBipedMain.bipedHead.postRender(0.0625F);
             Item item = findItemStack.getItem();
             if (item instanceof ItemBlock) {
                 if (RenderBlocks.renderItemIn3d(Block.getBlockFromItem(item).getRenderType())) {
                     float f2 = 0.625F;
-                    GL11.glTranslatef(0.0F, -0.25F, 0.0F);
-                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glScalef(f2, -f2, -f2);
+                    GLCompat.glTranslatef(0.0F, -0.25F, 0.0F);
+                    GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glScalef(f2, -f2, -f2);
                 }
 
                 this.renderManager.itemRenderer.renderItem(entityLiving, findItemStack, 0);
             } else if (item == Items.skull) {
                 float f2 = 1.0625F;
-                GL11.glScalef(f2, -f2, -f2);
+                GLCompat.glScalef(f2, -f2, -f2);
                 GameProfile gameProfile = null;
                 if (findItemStack.hasTagCompound()) {
                     NBTTagCompound tagCompound = findItemStack.getTagCompound();
@@ -181,53 +183,53 @@ public class RenderBiped extends RenderLiving {
                 TileEntitySkullRenderer.instance.render(-0.5F, 0.0F, -0.5F, 1, 180.0F, findItemStack.getMetadata(), gameProfile);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
         if (heldItem != null && heldItem.getItem() != null) {
             Item item = heldItem.getItem();
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             if (this.mainModel.isChild) {
                 float f2 = 0.5F;
-                GL11.glTranslatef(0.0F, 0.625F, 0.0F);
-                GL11.glRotatef(-20.0F, -1.0F, 0.0F, 0.0F);
-                GL11.glScalef(f2, f2, f2);
+                GLCompat.glTranslatef(0.0F, 0.625F, 0.0F);
+                GLCompat.glRotatef(-20.0F, -1.0F, 0.0F, 0.0F);
+                GLCompat.glScalef(f2, f2, f2);
             }
 
             this.modelBipedMain.bipedRightArm.postRender(0.0625F);
-            GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
+            GLCompat.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
             if (item instanceof ItemBlock && RenderBlocks.renderItemIn3d(Block.getBlockFromItem(item).getRenderType())) {
                 float f2 = 0.5F;
-                GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
+                GLCompat.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 f2 *= 0.75F;
-                GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(-f2, -f2, f2);
+                GLCompat.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glScalef(-f2, -f2, f2);
             } else if (item == Items.bow) {
                 float f2 = 0.625F;
-                GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
-                GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(f2, -f2, f2);
-                GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.125F, 0.3125F);
+                GLCompat.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glScalef(f2, -f2, f2);
+                GLCompat.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else if (item.isFull3D()) {
                 float f2 = 0.625F;
                 if (item.shouldRotateAroundWhenRendering()) {
-                    GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                    GL11.glTranslatef(0.0F, -0.125F, 0.0F);
+                    GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
                 this.glTranslatef();
-                GL11.glScalef(f2, -f2, f2);
-                GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glScalef(f2, -f2, f2);
+                GLCompat.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
                 float f2 = 0.375F;
-                GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(f2, f2, f2);
-                GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(0.25F, 0.1875F, -0.1875F);
+                GLCompat.glScalef(f2, f2, f2);
+                GLCompat.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
             if (heldItem.getItem().requiresMultipleRenderPasses()) {
@@ -236,7 +238,7 @@ public class RenderBiped extends RenderLiving {
                     float f2 = (colorFromItemStack >> 16 & 0xFF) / 255.0F;
                     float f3 = (colorFromItemStack >> 8 & 0xFF) / 255.0F;
                     float f4 = (colorFromItemStack & 0xFF) / 255.0F;
-                    GL11.glColor4f(f2, f3, f4, 1.0F);
+                    GLCompat.glColor4f(f2, f3, f4, 1.0F);
                     this.renderManager.itemRenderer.renderItem(entityLiving, heldItem, i);
                 }
             } else {
@@ -244,16 +246,16 @@ public class RenderBiped extends RenderLiving {
                 float f2 = (colorFromItemStack >> 16 & 0xFF) / 255.0F;
                 float f3 = (colorFromItemStack >> 8 & 0xFF) / 255.0F;
                 float f4 = (colorFromItemStack & 0xFF) / 255.0F;
-                GL11.glColor4f(f2, f3, f4, 1.0F);
+                GLCompat.glColor4f(f2, f3, f4, 1.0F);
                 this.renderManager.itemRenderer.renderItem(entityLiving, heldItem, 0);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 
     public void glTranslatef() {
-        GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
+        GLCompat.glTranslatef(0.0F, 0.1875F, 0.0F);
     }
 
     @Override

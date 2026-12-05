@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
@@ -17,12 +19,12 @@ public class RenderFireball extends Render {
     }
 
     public void doRender(EntityFireball entityFireball, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         this.bindEntityTexture(entityFireball);
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
-        GL11.glEnable(32826);
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glEnable(32826);
         float scale = this.scale;
-        GL11.glScalef(scale / 1.0F, scale / 1.0F, scale / 1.0F);
+        GLCompat.glScalef(scale / 1.0F, scale / 1.0F, scale / 1.0F);
         IIcon iconFromDamage = Items.fire_charge.getIconFromDamage(0);
         Tessellator instance = Tessellator.instance;
         float minU = iconFromDamage.getMinU();
@@ -32,8 +34,8 @@ public class RenderFireball extends Render {
         float f3 = 1.0F;
         float f4 = 0.5F;
         float f5 = 0.25F;
-        GL11.glRotatef(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
         instance.startDrawingQuads();
         instance.setNormal(0.0F, 1.0F, 0.0F);
         instance.addVertexWithUV(0.0F - f4, 0.0F - f5, 0.0, minU, maxV);
@@ -41,8 +43,8 @@ public class RenderFireball extends Render {
         instance.addVertexWithUV(f3 - f4, 1.0F - f5, 0.0, maxU, minV);
         instance.addVertexWithUV(0.0F - f4, 1.0F - f5, 0.0, minU, minV);
         instance.draw();
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
+        GLCompat.glDisable(32826);
+        GLCompat.glPopMatrix();
     }
 
     public ResourceLocation getEntityTexture(EntityFireball entityFireball) {

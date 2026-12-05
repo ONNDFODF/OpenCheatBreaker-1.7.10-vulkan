@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 
@@ -12,7 +14,7 @@ public class GuiButtonLanguage extends GuiButton {
     public void drawButton(Minecraft mc, int mouseX, int mouseY) {
         if (this.visible) {
             mc.getTextureManager().bindTexture(GuiButton.buttonTextures);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             boolean flag = mouseX >= this.xPosition && mouseY >= this.yPosition && mouseX < this.xPosition + this.width && mouseY < this.yPosition + this.height;
             int n = 106;
             if (flag) {

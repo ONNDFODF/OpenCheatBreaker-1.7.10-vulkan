@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBook;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
@@ -13,10 +15,10 @@ public class RenderEnchantmentTable extends TileEntitySpecialRenderer {
     public ModelBook bookModel = new ModelBook();
 
     public void renderTileEntityAt(TileEntityEnchantmentTable tileEntityEnchantmentTable, double d, double d2, double d3, float f) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)d + 0.5F, (float)d2 + 0.75F, (float)d3 + 0.5F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef((float)d + 0.5F, (float)d2 + 0.75F, (float)d3 + 0.5F);
         float f2 = tileEntityEnchantmentTable.tickCount + f;
-        GL11.glTranslatef(0.0F, 0.1F + MathHelper.sin(f2 * 0.1F) * 0.01F, 0.0F);
+        GLCompat.glTranslatef(0.0F, 0.1F + MathHelper.sin(f2 * 0.1F) * 0.01F, 0.0F);
         float f3 = tileEntityEnchantmentTable.bookRotation - tileEntityEnchantmentTable.bookRotationPrev;
 
         while (f3 >= (float) Math.PI) {
@@ -28,8 +30,8 @@ public class RenderEnchantmentTable extends TileEntitySpecialRenderer {
         }
 
         float f4 = tileEntityEnchantmentTable.bookRotationPrev + f3 * f;
-        GL11.glRotatef(-f4 * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(80.0F, 0.0F, 0.0F, 1.0F);
+        GLCompat.glRotatef(-f4 * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(80.0F, 0.0F, 0.0F, 1.0F);
         this.bindTexture(BOOK_TEXTURE);
         float f5 = tileEntityEnchantmentTable.pageFlipPrev + (tileEntityEnchantmentTable.pageFlip - tileEntityEnchantmentTable.pageFlipPrev) * f + 0.25F;
         float f6 = tileEntityEnchantmentTable.pageFlipPrev + (tileEntityEnchantmentTable.pageFlip - tileEntityEnchantmentTable.pageFlipPrev) * f + 0.75F;
@@ -52,9 +54,9 @@ public class RenderEnchantmentTable extends TileEntitySpecialRenderer {
         }
 
         float f7 = tileEntityEnchantmentTable.bookSpreadPrev + (tileEntityEnchantmentTable.bookSpread - tileEntityEnchantmentTable.bookSpreadPrev) * f;
-        GL11.glEnable(2884);
+        GLCompat.glEnable(2884);
         this.bookModel.render(null, f2, f5, f6, f7, 0.0F, 0.0625F);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     @Override

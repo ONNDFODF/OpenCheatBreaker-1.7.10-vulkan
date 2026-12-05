@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.event.ScaledResolutionEvent7;
 import com.cheatbreaker.client.event.WorldClientEvent;
@@ -119,7 +121,7 @@ public abstract class AbstractBackgroundHudMod extends AbstractHudMod {
             float f = 1.0F;
             if (stringWidth > this.boxWidth - this.backgroundWidthPadding.getFloatValue() - this.extraWidth && this.textOverflow.getValue().equals("Scale Text")) {
                 f = (this.boxWidth - this.backgroundWidthPadding.getFloatValue() - this.extraWidth) / stringWidth;
-                GL11.glScalef(f, f, 1.0F);
+                GLCompat.glScalef(f, f, 1.0F);
                 f = stringWidth / (this.boxWidth - this.backgroundWidthPadding.getFloatValue() - this.extraWidth);
             }
 
@@ -134,7 +136,7 @@ public abstract class AbstractBackgroundHudMod extends AbstractHudMod {
                     this.shouldDrawShadow()
                 );
             if (stringWidth > this.boxWidth) {
-                GL11.glScalef(f, f, 1.0F);
+                GLCompat.glScalef(f, f, 1.0F);
             }
         } else {
             GlStateManager.enableBlend();

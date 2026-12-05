@@ -1,5 +1,9 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GluCompat;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.mod.AbstractNamedMod;
 import com.cheatbreaker.client.mod.ModCategory;
@@ -18,7 +22,6 @@ import net.minecraft.util.Vec3;
 import net.optifine.GlStateManager;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.GLU;
 
 public class StaffNametagsMod extends AbstractNamedMod {
     public FloatBuffer modelviewBuffer = BufferUtils.createFloatBuffer((int)16);
@@ -31,7 +34,7 @@ public class StaffNametagsMod extends AbstractNamedMod {
 
     public void onScaledResolutionEvent3(ScaledResolutionEvent3 scaledResolutionEvent3) {
         IntBuffer intBuffer = BufferUtils.createIntBuffer((int)16);
-        GL11.glGetInteger((int)2978, (IntBuffer)intBuffer);
+        GLCompat.glGetInteger((int)2978, (IntBuffer)intBuffer);
         float f = this.mc.timer.renderPartialTicks;
         float f2 = (float)(this.mc.thePlayer.lastTickPosX + (this.mc.thePlayer.posX - this.mc.thePlayer.lastTickPosX) * (double)f);
         float f3 = (float)(this.mc.thePlayer.lastTickPosY + (this.mc.thePlayer.posY - this.mc.thePlayer.lastTickPosY) * (double)f);
@@ -81,11 +84,11 @@ public class StaffNametagsMod extends AbstractNamedMod {
                 f8 = (float)(d3 * (d15 * vec3.xCoord + d16 * vec3.yCoord + d17 * vec3.zCoord));
             }
             FloatBuffer floatBuffer = BufferUtils.createFloatBuffer((int)3);
-            GLU.gluProject((float)f6, (float)f7, (float)f8, (FloatBuffer)this.modelviewBuffer, (FloatBuffer)this.projectionBuffer, (IntBuffer)intBuffer, (FloatBuffer)floatBuffer);
+            GluCompat.gluProject((float)f6, (float)f7, (float)f8, (FloatBuffer)this.modelviewBuffer, (FloatBuffer)this.projectionBuffer, (IntBuffer)intBuffer, (FloatBuffer)floatBuffer);
             float f9 = floatBuffer.get(0) / (float)scaledResolutionEvent3.getScaledResolution().getScaleFactor();
             float f10 = floatBuffer.get(1) / (float)scaledResolutionEvent3.getScaledResolution().getScaleFactor();
             GlStateManager.pushMatrix();
-            GL11.glTranslatef((float)f9, (float)((float)scaledResolutionEvent3.getScaledResolution().getScaledHeight() - f10), (float)0.0f);
+            GLCompat.glTranslatef((float)f9, (float)((float)scaledResolutionEvent3.getScaledResolution().getScaledHeight() - f10), (float)0.0f);
             float f11 = abstractClientPlayer.getHealth();
             object = abstractClientPlayer.getCommandSenderName() + ((double)f11 != 1.0 ? " | " + (Object)((Object)this.findEnumChatFormatting(f11)) + f11 : "");
             if (scoreObjective != null) {

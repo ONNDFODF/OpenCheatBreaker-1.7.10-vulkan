@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -227,11 +229,11 @@ public abstract class GuiSlot {
         }
 
         this.bindAmountScrolled();
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(2912);
         Tessellator instance = Tessellator.instance;
         this.mc.getTextureManager().bindTexture(Gui.optionsBackground);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f2 = 32.0F;
         instance.startDrawingQuads();
         instance.setColorOpaque_I(2105376);
@@ -247,15 +249,15 @@ public abstract class GuiSlot {
         }
 
         this.drawSelectionBox(n4, n5, n, n2);
-        GL11.glDisable(2929);
+        GLCompat.glDisable(2929);
         byte b = 4;
         this.overlayBackground(0, this.top, 255, 255);
         this.overlayBackground(this.bottom, this.height, 255, 255);
-        GL11.glEnable(3042);
+        GLCompat.glEnable(3042);
         OpenGlHelper.glBlendFunc(770, 771, 0, 1);
-        GL11.glDisable(3008);
-        GL11.glShadeModel(7425);
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3008);
+        GLCompat.glShadeModel(7425);
+        GLCompat.glDisable(3553);
         instance.startDrawingQuads();
         instance.setColorRGBA_I(0, 0);
         instance.addVertexWithUV(this.left, this.top + b, 0.0, 0.0, 1.0);
@@ -312,10 +314,10 @@ public abstract class GuiSlot {
         }
 
         this.renderDecorations(n, n2);
-        GL11.glEnable(3553);
-        GL11.glShadeModel(7424);
-        GL11.glEnable(3008);
-        GL11.glDisable(3042);
+        GLCompat.glEnable(3553);
+        GLCompat.glShadeModel(7424);
+        GLCompat.glEnable(3008);
+        GLCompat.glDisable(3042);
     }
 
     public void setEnabled(boolean flag) {
@@ -341,8 +343,8 @@ public abstract class GuiSlot {
                 if (this.showSelectionBox && this.isSelected(i)) {
                     int n7 = this.left + (this.width / 2 - this.getListWidth() / 2);
                     int n8 = this.left + this.width / 2 + this.getListWidth() / 2;
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glDisable(3553);
+                    GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GLCompat.glDisable(3553);
                     instance.startDrawingQuads();
                     instance.setColorOpaque_I(8421504);
                     instance.addVertexWithUV(n7, n5 + n6 + 2, 0.0, 0.0, 1.0);
@@ -355,7 +357,7 @@ public abstract class GuiSlot {
                     instance.addVertexWithUV(n8 - 1, n5 - 1, 0.0, 1.0, 0.0);
                     instance.addVertexWithUV(n7 + 1, n5 - 1, 0.0, 0.0, 0.0);
                     instance.draw();
-                    GL11.glEnable(3553);
+                    GLCompat.glEnable(3553);
                 }
 
                 this.drawSlot(i, n, n5, n6, instance, n3, n4);
@@ -370,7 +372,7 @@ public abstract class GuiSlot {
     public void overlayBackground(int n, int n2, int n3, int n4) {
         Tessellator instance = Tessellator.instance;
         this.mc.getTextureManager().bindTexture(Gui.optionsBackground);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         instance.startDrawingQuads();
         instance.setColorRGBA_I(4210752, n4);

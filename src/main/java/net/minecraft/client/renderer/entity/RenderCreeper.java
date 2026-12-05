@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelCreeper;
 import net.minecraft.entity.Entity;
@@ -33,7 +35,7 @@ public class RenderCreeper extends RenderLiving {
         creeperFlashIntensity *= creeperFlashIntensity;
         float f3 = (1.0F + creeperFlashIntensity * 0.4F) * f2;
         float f4 = (1.0F + creeperFlashIntensity * 0.1F) / f2;
-        GL11.glScalef(f3, f4, f3);
+        GLCompat.glScalef(f3, f4, f3);
     }
 
     public int getColorMultiplier(EntityCreeper entityCreeper, float f, float f2) {
@@ -59,31 +61,31 @@ public class RenderCreeper extends RenderLiving {
 
     public int shouldRenderPass(EntityCreeper entityCreeper, int n, float f) {
         if (entityCreeper.getPowered()) {
-            GL11.glDepthMask(!entityCreeper.isInvisible());
+            GLCompat.glDepthMask(!entityCreeper.isInvisible());
             if (n == 1) {
                 float f2 = entityCreeper.ticksExisted + f;
                 this.bindTexture(armoredCreeperTextures);
-                GL11.glMatrixMode(5890);
-                GL11.glLoadIdentity();
+                GLCompat.glMatrixMode(5890);
+                GLCompat.glLoadIdentity();
                 float f3 = f2 * 0.01F;
                 float f4 = f2 * 0.01F;
-                GL11.glTranslatef(f3, f4, 0.0F);
+                GLCompat.glTranslatef(f3, f4, 0.0F);
                 this.setRenderPassModel(this.creeperModel);
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(3042);
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glEnable(3042);
                 float f5 = 0.5F;
-                GL11.glColor4f(f5, f5, f5, 1.0F);
-                GL11.glDisable(2896);
-                GL11.glBlendFunc(1, 1);
+                GLCompat.glColor4f(f5, f5, f5, 1.0F);
+                GLCompat.glDisable(2896);
+                GLCompat.glBlendFunc(1, 1);
                 return 1;
             }
 
             if (n == 2) {
-                GL11.glMatrixMode(5890);
-                GL11.glLoadIdentity();
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(2896);
-                GL11.glDisable(3042);
+                GLCompat.glMatrixMode(5890);
+                GLCompat.glLoadIdentity();
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glEnable(2896);
+                GLCompat.glDisable(3042);
             }
         }
 

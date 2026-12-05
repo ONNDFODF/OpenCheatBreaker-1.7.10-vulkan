@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.event.ScaledResolutionEvent7;
 import com.cheatbreaker.client.mod.AbstractHudMod;
@@ -31,7 +33,7 @@ public class VoiceChatUIMod extends AbstractHudMod {
             RenderUtils.drawBorderedGradientRect(0.0F, f, 110.0F, f + 18.0F, -1356454362, -1355664846, -1356191190);
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (flag2) {
             ResourceLocation headTexture = this.cheatBreaker.getFontManager().getHeadTexture(str);
             RenderUtils.drawSquareTextureViaRenderEngine(headTexture, 7.0F, 2.0F, f + 2.0F);

@@ -1,5 +1,7 @@
 package net.minecraft.client.util;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.gson.JsonObject;
 import net.minecraft.util.JsonUtils;
 import org.lwjgl.opengl.GL11;
@@ -42,18 +44,18 @@ public class JsonBlendingMode {
             if (activeBlendState == null || this.blendDisabled != activeBlendState.isBlendDisabled()) {
                 activeBlendState = this;
                 if (this.blendDisabled) {
-                    GL11.glDisable(3042);
+                    GLCompat.glDisable(3042);
                     return;
                 }
 
-                GL11.glEnable(3042);
+                GLCompat.glEnable(3042);
             }
 
-            GL14.glBlendEquation(this.func);
+            GLCompat.glBlendEquation(this.func);
             if (this.separateBlend) {
-                GL14.glBlendFuncSeparate(this.srcRgb, this.dstRgb, this.srcAlpha, this.dstAlpha);
+                GLCompat.glBlendFuncSeparate(this.srcRgb, this.dstRgb, this.srcAlpha, this.dstAlpha);
             } else {
-                GL11.glBlendFunc(this.srcRgb, this.dstRgb);
+                GLCompat.glBlendFunc(this.srcRgb, this.dstRgb);
             }
         }
     }

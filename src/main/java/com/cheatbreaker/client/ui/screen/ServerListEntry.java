@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.render.RenderUtils;
 import com.google.common.base.Charsets;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
@@ -103,7 +105,7 @@ public class ServerListEntry implements IGuiListEntry {
         GlStateManager.color(1.0F, 0.9F, 0.0F, 1.0F);
         RenderUtils.drawSquareTextureViaRenderEngine(this.star64Png, 5.0F, n2 - 17, n3 + (this.serverData.check() ? 4 : 12));
         if (this.serverData.check()) {
-            GL11.glColor4f(0.85F, 0.85F, 0.85F, 1.0F);
+            GLCompat.glColor4f(0.85F, 0.85F, 0.85F, 1.0F);
             float f = 16.0F;
             float f2 = 8.0F;
             float f3 = 0.0F;
@@ -112,16 +114,16 @@ public class ServerListEntry implements IGuiListEntry {
             float f6 = n3 + 20;
             GlStateManager.enableBlend();
             Minecraft.getMinecraft().renderEngine.bindTexture(this.cbPng);
-            GL11.glBegin(7);
-            GL11.glTexCoord2d(f3 / 5.0F, f4 / 5.0F);
-            GL11.glVertex2d(f5, f6);
-            GL11.glTexCoord2d(f3 / 5.0F, (f4 + 5.0F) / 5.0F);
-            GL11.glVertex2d(f5, f6 + f2);
-            GL11.glTexCoord2d((f3 + 5.0F) / 5.0F, (f4 + 5.0F) / 5.0F);
-            GL11.glVertex2d(f5 + f, f6 + f2);
-            GL11.glTexCoord2d((f3 + 5.0F) / 5.0F, f4 / 5.0F);
-            GL11.glVertex2d(f5 + f, f6);
-            GL11.glEnd();
+            GLCompat.glBegin(7);
+            GLCompat.glTexCoord2d(f3 / 5.0F, f4 / 5.0F);
+            GLCompat.glVertex2d(f5, f6);
+            GLCompat.glTexCoord2d(f3 / 5.0F, (f4 + 5.0F) / 5.0F);
+            GLCompat.glVertex2d(f5, f6 + f2);
+            GLCompat.glTexCoord2d((f3 + 5.0F) / 5.0F, (f4 + 5.0F) / 5.0F);
+            GLCompat.glVertex2d(f5 + f, f6 + f2);
+            GLCompat.glTexCoord2d((f3 + 5.0F) / 5.0F, f4 / 5.0F);
+            GLCompat.glVertex2d(f5 + f, f6);
+            GLCompat.glEnd();
             GlStateManager.disableBlend();
         }
 

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelQuadruped;
 import net.minecraft.client.renderer.texture.TextureMap;
@@ -30,24 +32,24 @@ public class RenderMooshroom extends RenderLiving {
         super.renderEquippedItems(entityMooshroom, f);
         if (!entityMooshroom.isChild()) {
             this.bindTexture(TextureMap.locationBlocksTexture);
-            GL11.glEnable(2884);
-            GL11.glPushMatrix();
-            GL11.glScalef(1.0F, -1.0F, 1.0F);
-            GL11.glTranslatef(0.2F, 0.4F, 0.5F);
-            GL11.glRotatef(42.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glEnable(2884);
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(1.0F, -1.0F, 1.0F);
+            GLCompat.glTranslatef(0.2F, 0.4F, 0.5F);
+            GLCompat.glRotatef(42.0F, 0.0F, 1.0F, 0.0F);
             this.renderBlocks.renderBlockAsItem(Blocks.red_mushroom, 0, 1.0F);
-            GL11.glTranslatef(0.1F, 0.0F, -0.6F);
-            GL11.glRotatef(42.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glTranslatef(0.1F, 0.0F, -0.6F);
+            GLCompat.glRotatef(42.0F, 0.0F, 1.0F, 0.0F);
             this.renderBlocks.renderBlockAsItem(Blocks.red_mushroom, 0, 1.0F);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
+            GLCompat.glPopMatrix();
+            GLCompat.glPushMatrix();
             ((ModelQuadruped)this.mainModel).head.postRender(0.0625F);
-            GL11.glScalef(1.0F, -1.0F, 1.0F);
-            GL11.glTranslatef(0.0F, 0.75F, -0.2F);
-            GL11.glRotatef(12.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glScalef(1.0F, -1.0F, 1.0F);
+            GLCompat.glTranslatef(0.0F, 0.75F, -0.2F);
+            GLCompat.glRotatef(12.0F, 0.0F, 1.0F, 0.0F);
             this.renderBlocks.renderBlockAsItem(Blocks.red_mushroom, 0, 1.0F);
-            GL11.glPopMatrix();
-            GL11.glDisable(2884);
+            GLCompat.glPopMatrix();
+            GLCompat.glDisable(2884);
         }
     }
 

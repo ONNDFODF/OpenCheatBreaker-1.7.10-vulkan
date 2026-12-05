@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.material.MapColor;
@@ -83,27 +85,27 @@ public class MapItemRenderer {
             Tessellator instance = Tessellator.instance;
             float f = 0.0F;
             MapItemRenderer.this.textureManager.bindTexture(this.resourceLocation);
-            GL11.glEnable(3042);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(1, 771, 0, 1);
-            GL11.glDisable(3008);
+            GLCompat.glDisable(3008);
             instance.startDrawingQuads();
             instance.addVertexWithUV(b + 0 + f, b2 + 128 - f, -0.01F, 0.0, 1.0);
             instance.addVertexWithUV(b + 128 - f, b2 + 128 - f, -0.01F, 1.0, 1.0);
             instance.addVertexWithUV(b + 128 - f, b2 + 0 + f, -0.01F, 1.0, 0.0);
             instance.addVertexWithUV(b + 0 + f, b2 + 0 + f, -0.01F, 0.0, 0.0);
             instance.draw();
-            GL11.glEnable(3008);
-            GL11.glDisable(3042);
+            GLCompat.glEnable(3008);
+            GLCompat.glDisable(3042);
             MapItemRenderer.this.textureManager.bindTexture(MapItemRenderer.mapIcons);
             int n = 0;
 
             for (MapCoord mapCoord : (Iterable<MapCoord>)this.mapData.playersVisibleOnMap.values()) {
                 if (!flag || mapCoord.iconSize == 1) {
-                    GL11.glPushMatrix();
-                    GL11.glTranslatef(b + mapCoord.centerX / 2.0F + 64.0F, b2 + mapCoord.centerZ / 2.0F + 64.0F, -0.02F);
-                    GL11.glRotatef(mapCoord.iconRotation * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
-                    GL11.glScalef(4.0F, 4.0F, 3.0F);
-                    GL11.glTranslatef(-0.125F, 0.125F, 0.0F);
+                    GLCompat.glPushMatrix();
+                    GLCompat.glTranslatef(b + mapCoord.centerX / 2.0F + 64.0F, b2 + mapCoord.centerZ / 2.0F + 64.0F, -0.02F);
+                    GLCompat.glRotatef(mapCoord.iconRotation * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glScalef(4.0F, 4.0F, 3.0F);
+                    GLCompat.glTranslatef(-0.125F, 0.125F, 0.0F);
                     float f2 = (mapCoord.iconSize % 4 + 0) / 4.0F;
                     float f3 = (mapCoord.iconSize / 4 + 0) / 4.0F;
                     float f4 = (mapCoord.iconSize % 4 + 1) / 4.0F;
@@ -114,15 +116,15 @@ public class MapItemRenderer {
                     instance.addVertexWithUV(1.0, -1.0, n * 0.001F, f4, f5);
                     instance.addVertexWithUV(-1.0, -1.0, n * 0.001F, f2, f5);
                     instance.draw();
-                    GL11.glPopMatrix();
+                    GLCompat.glPopMatrix();
                     n++;
                 }
             }
 
-            GL11.glPushMatrix();
-            GL11.glTranslatef(0.0F, 0.0F, -0.04F);
-            GL11.glScalef(1.0F, 1.0F, 1.0F);
-            GL11.glPopMatrix();
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(0.0F, 0.0F, -0.04F);
+            GLCompat.glScalef(1.0F, 1.0F, 1.0F);
+            GLCompat.glPopMatrix();
         }
 
         public Instance(MapData mapData, Object obj) {

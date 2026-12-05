@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
@@ -61,9 +63,9 @@ public abstract class RenderLiving extends RendererLivingEntity {
                 double d12 = (float)(d6 - d10);
                 double d13 = (float)(d7 - computeDouble);
                 double d14 = (float)(d8 - d11);
-                GL11.glDisable(3553);
-                GL11.glDisable(2896);
-                GL11.glDisable(2884);
+                GLCompat.glDisable(3553);
+                GLCompat.glDisable(2896);
+                GLCompat.glDisable(2884);
                 if (Config.isShaders()) {
                     Shaders.beginLeash();
                 }
@@ -112,9 +114,9 @@ public abstract class RenderLiving extends RendererLivingEntity {
                     Shaders.endLeash();
                 }
 
-                GL11.glEnable(2896);
-                GL11.glEnable(3553);
-                GL11.glEnable(2884);
+                GLCompat.glEnable(2896);
+                GLCompat.glEnable(3553);
+                GLCompat.glEnable(2884);
             }
         }
     }

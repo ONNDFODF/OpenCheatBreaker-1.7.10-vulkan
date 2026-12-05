@@ -1,5 +1,9 @@
 package com.cheatbreaker.client.render;
 
+import yt.ren.astatine.render.GLCapabilities;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.Logging;
 import java.awt.Color;
 import java.awt.Font;
@@ -26,7 +30,6 @@ import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GLContext;
 
 /**
  * 移植自 DangoMusic {@code legacy/src/main/kotlin/me/sorihiko/dango/font/CjkFont.kt}。
@@ -416,7 +419,7 @@ public final class CjkFont {
     private static boolean canMipmap() {
         if (canMipmap == null) {
             try {
-                org.lwjgl.opengl.ContextCapabilities caps = GLContext.getCapabilities();
+                org.lwjgl.opengl.ContextCapabilities caps = GLCapabilities.getCapabilities();
                 canMipmap = caps.OpenGL30 || caps.GL_EXT_framebuffer_object;
             } catch (Throwable throwable) {
                 canMipmap = Boolean.FALSE;
@@ -427,34 +430,34 @@ public final class CjkFont {
     }
 
     private static void genMipmap() {
-        if (GLContext.getCapabilities().OpenGL30) {
-            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+        if (GLCapabilities.getCapabilities().OpenGL30) {
+            GLCompat.glGenerateMipmap(GL11.GL_TEXTURE_2D);
         } else {
             EXTFramebufferObject.glGenerateMipmapEXT(GL11.GL_TEXTURE_2D);
         }
     }
 
     private static void newPage() {
-        int prev = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        int id = GL11.glGenTextures();
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
+        int prev = GLCompat.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        int id = GLCompat.glGenTextures();
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, id);
         // 白色 RGB + 字形透明度：不管当前的纹理环境是什么模式，颜色都由顶点颜色决定，不会变黑
         ByteBuffer zero = BufferUtils.createByteBuffer(PAGE * PAGE * 4);
-        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, PAGE, PAGE, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, zero);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+        GLCompat.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, PAGE, PAGE, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, zero);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
 
         if (canMipmap()) {
             // 缩小显示时用多级纹理，字不会发虚闪烁；只到第 2 级，避免相邻字形串色
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 2);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
+            GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 2);
+            GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
             genMipmap();
         } else {
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+            GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
         }
 
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, prev);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, prev);
         PAGES.add(id);
         DIRTY.add(Boolean.FALSE);
         px = PAD;
@@ -470,21 +473,21 @@ public final class CjkFont {
         }
 
         buf.flip();
-        int prevTex = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        int prevAlign = GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);
-        int prevRow = GL11.glGetInteger(GL11.GL_UNPACK_ROW_LENGTH);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, 0);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, tex);
-        GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, x, y, w, h, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, buf);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, prevTex);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, prevAlign);
-        GL11.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, prevRow);
+        int prevTex = GLCompat.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        int prevAlign = GLCompat.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);
+        int prevRow = GLCompat.glGetInteger(GL11.GL_UNPACK_ROW_LENGTH);
+        GLCompat.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1);
+        GLCompat.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, 0);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, tex);
+        GLCompat.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, x, y, w, h, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, buf);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, prevTex);
+        GLCompat.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, prevAlign);
+        GLCompat.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, prevRow);
     }
 
     private static void bindPage(int index) {
         // 直接用 GL 绑定：MC 的状态缓存可能和实际状态对不上
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, PAGES.get(index));
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, PAGES.get(index));
 
         if (DIRTY.get(index).booleanValue()) {
             if (canMipmap()) {
@@ -522,12 +525,12 @@ public final class CjkFont {
             if (g.page >= 0) {
                 if (g.page != bound) {
                     if (begun) {
-                        GL11.glEnd();
+                        GLCompat.glEnd();
                     }
 
                     bindPage(g.page);
                     bound = g.page;
-                    GL11.glBegin(GL11.GL_QUADS);
+                    GLCompat.glBegin(GL11.GL_QUADS);
                     begun = true;
                 }
 
@@ -538,7 +541,7 @@ public final class CjkFont {
         }
 
         if (begun) {
-            GL11.glEnd();
+            GLCompat.glEnd();
         }
     }
 
@@ -552,9 +555,9 @@ public final class CjkFont {
 
         float scale = size / g.base;
         bindPage(g.page);
-        GL11.glBegin(GL11.GL_QUADS);
+        GLCompat.glBegin(GL11.GL_QUADS);
         quad(g, x + g.left * scale, baseline + g.top * scale, scale);
-        GL11.glEnd();
+        GLCompat.glEnd();
     }
 
     /** 把字形的可见部分居中放在 (cx, cy) */
@@ -586,9 +589,9 @@ public final class CjkFont {
         for (Glyph g : list) {
             if (g.page >= 0) {
                 bindPage(g.page);
-                GL11.glBegin(GL11.GL_QUADS);
+                GLCompat.glBegin(GL11.GL_QUADS);
                 quad(g, pen, cy - g.h * scale / 2.0F, scale);
-                GL11.glEnd();
+                GLCompat.glEnd();
             }
 
             pen += g.adv * scale;
@@ -598,14 +601,14 @@ public final class CjkFont {
     private static void quad(Glyph g, float x, float y, float scale) {
         float w = g.w * scale;
         float h = g.h * scale;
-        GL11.glTexCoord2f(g.u0, g.v0);
-        GL11.glVertex2f(x, y);
-        GL11.glTexCoord2f(g.u0, g.v1);
-        GL11.glVertex2f(x, y + h);
-        GL11.glTexCoord2f(g.u1, g.v1);
-        GL11.glVertex2f(x + w, y + h);
-        GL11.glTexCoord2f(g.u1, g.v0);
-        GL11.glVertex2f(x + w, y);
+        GLCompat.glTexCoord2f(g.u0, g.v0);
+        GLCompat.glVertex2f(x, y);
+        GLCompat.glTexCoord2f(g.u0, g.v1);
+        GLCompat.glVertex2f(x, y + h);
+        GLCompat.glTexCoord2f(g.u1, g.v1);
+        GLCompat.glVertex2f(x + w, y + h);
+        GLCompat.glTexCoord2f(g.u1, g.v0);
+        GLCompat.glVertex2f(x + w, y);
     }
 
     /* ---------------- 批处理 + CPU 侧变换 ---------------- */
@@ -620,7 +623,7 @@ public final class CjkFont {
     /** 开始一批逐字绘制。期间调用方可以随意切 glColor4f（glBegin 内合法）。 */
     public static void beginBatch() {
         if (batchOpen) {
-            GL11.glEnd();
+            GLCompat.glEnd();
         }
 
         batchOpen = false;
@@ -629,7 +632,7 @@ public final class CjkFont {
 
     public static void endBatch() {
         if (batchOpen) {
-            GL11.glEnd();
+            GLCompat.glEnd();
             batchOpen = false;
         }
 
@@ -643,12 +646,12 @@ public final class CjkFont {
         }
 
         if (batchOpen) {
-            GL11.glEnd();
+            GLCompat.glEnd();
             batchOpen = false;
         }
 
         bindPage(page);
-        GL11.glBegin(GL11.GL_QUADS);
+        GLCompat.glBegin(GL11.GL_QUADS);
         batchOpen = true;
         batchPage = page;
     }
@@ -690,7 +693,7 @@ public final class CjkFont {
 
         if (ownBatch) {
             bindPage(g.page);
-            GL11.glBegin(GL11.GL_QUADS);
+            GLCompat.glBegin(GL11.GL_QUADS);
         } else {
             ensureBatch(g.page);
         }
@@ -699,7 +702,7 @@ public final class CjkFont {
             quad(g, x0, y0, scale);
 
             if (ownBatch) {
-                GL11.glEnd();
+                GLCompat.glEnd();
             }
 
             return;
@@ -726,17 +729,17 @@ public final class CjkFont {
         float v3x = (ex - px) * sc * cos - (ey - py) * sc * sin + px + dx;
         float v3y = (ex - px) * sc * sin + (ey - py) * sc * cos + py + dy;
 
-        GL11.glTexCoord2f(g.u0, g.v0);
-        GL11.glVertex2f(v0x, v0y);
-        GL11.glTexCoord2f(g.u0, g.v1);
-        GL11.glVertex2f(v1x, v1y);
-        GL11.glTexCoord2f(g.u1, g.v1);
-        GL11.glVertex2f(v2x, v2y);
-        GL11.glTexCoord2f(g.u1, g.v0);
-        GL11.glVertex2f(v3x, v3y);
+        GLCompat.glTexCoord2f(g.u0, g.v0);
+        GLCompat.glVertex2f(v0x, v0y);
+        GLCompat.glTexCoord2f(g.u0, g.v1);
+        GLCompat.glVertex2f(v1x, v1y);
+        GLCompat.glTexCoord2f(g.u1, g.v1);
+        GLCompat.glVertex2f(v2x, v2y);
+        GLCompat.glTexCoord2f(g.u1, g.v0);
+        GLCompat.glVertex2f(v3x, v3y);
 
         if (ownBatch) {
-            GL11.glEnd();
+            GLCompat.glEnd();
         }
     }
 }

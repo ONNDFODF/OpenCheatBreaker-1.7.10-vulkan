@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.util;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
@@ -84,14 +86,14 @@ public class ScreenshotHelper {
                 intArray = new int[n3];
             }
 
-            GL11.glPixelStorei(3333, 1);
-            GL11.glPixelStorei(3317, 1);
+            GLCompat.glPixelStorei(3333, 1);
+            GLCompat.glPixelStorei(3317, 1);
             ((Buffer)intBuffer).clear();
             if (OpenGlHelper.isFramebufferEnabled()) {
-                GL11.glBindTexture(3553, framebuffer.framebufferTexture);
-                GL11.glGetTexImage(3553, 0, 32993, 33639, intBuffer);
+                GLCompat.glBindTexture(3553, framebuffer.framebufferTexture);
+                GLCompat.glGetTexImage(3553, 0, 32993, 33639, intBuffer);
             } else {
-                GL11.glReadPixels(0, 0, n, n2, 32993, 33639, intBuffer);
+                GLCompat.glReadPixels(0, 0, n, n2, 32993, 33639, intBuffer);
             }
 
             intBuffer.get(intArray);
@@ -145,14 +147,14 @@ public class ScreenshotHelper {
                 intArray = new int[n3];
             }
 
-            GL11.glPixelStorei(3333, 1);
-            GL11.glPixelStorei(3317, 1);
+            GLCompat.glPixelStorei(3333, 1);
+            GLCompat.glPixelStorei(3317, 1);
             ((Buffer)intBuffer).clear();
             if (OpenGlHelper.isFramebufferEnabled()) {
-                GL11.glBindTexture(3553, framebuffer.framebufferTexture);
-                GL11.glGetTexImage(3553, 0, 32993, 33639, intBuffer);
+                GLCompat.glBindTexture(3553, framebuffer.framebufferTexture);
+                GLCompat.glGetTexImage(3553, 0, 32993, 33639, intBuffer);
             } else {
-                GL11.glReadPixels(0, 0, n, n2, 32993, 33639, intBuffer);
+                GLCompat.glReadPixels(0, 0, n, n2, 32993, 33639, intBuffer);
             }
 
             intBuffer.get(intArray);

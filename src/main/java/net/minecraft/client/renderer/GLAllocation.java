@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
@@ -16,18 +18,18 @@ public class GLAllocation {
     public static List listDummy = new ArrayList();
 
     public static synchronized int generateDisplayLists(int n) {
-        int glGenLists = GL11.glGenLists(n);
+        int glGenLists = GLCompat.glGenLists(n);
         mapDisplayLists.put(glGenLists, n);
         return glGenLists;
     }
 
     public static synchronized void deleteDisplayLists(int n) {
-        GL11.glDeleteLists(n, (Integer)mapDisplayLists.remove(n));
+        GLCompat.glDeleteLists(n, (Integer)mapDisplayLists.remove(n));
     }
 
     public static synchronized void deleteTexturesAndDisplayLists() {
         for (Entry entry : (Iterable<Entry>)mapDisplayLists.entrySet()) {
-            GL11.glDeleteLists((Integer)entry.getKey(), (Integer)entry.getValue());
+            GLCompat.glDeleteLists((Integer)entry.getKey(), (Integer)entry.getValue());
         }
 
         mapDisplayLists.clear();

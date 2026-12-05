@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import org.lwjgl.opengl.GL11;
@@ -27,7 +29,7 @@ public class SliderButton extends GuiButton {
                 this.displayString = this.minimapSettings.getOptionLabel(this.minimapOption);
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             drawTexturedRect(this.xPosition + (int)(this.value * (this.width - 8)), this.yPosition, 0.0F, 66.0F, 4, 20);
             drawTexturedRect(this.xPosition + (int)(this.value * (this.width - 8)) + 4, this.yPosition, 196.0F, 66.0F, 4, 20);
         }

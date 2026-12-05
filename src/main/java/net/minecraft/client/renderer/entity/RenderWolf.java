@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -27,12 +29,12 @@ public class RenderWolf extends RenderLiving {
         if (n == 0 && entityWolf.isWolfWet()) {
             float f2 = entityWolf.getBrightness(f) * entityWolf.getShadingWhileWet(f);
             this.bindTexture(wolfTextures);
-            GL11.glColor3f(f2, f2, f2);
+            GLCompat.glColor3f(f2, f2, f2);
             return 1;
         } else if (n == 1 && entityWolf.isTamed()) {
             this.bindTexture(wolfCollarTextures);
             int collarColor = entityWolf.getCollarColor();
-            GL11.glColor3f(EntitySheep.fleeceColorTable[collarColor][0], EntitySheep.fleeceColorTable[collarColor][1], EntitySheep.fleeceColorTable[collarColor][2]);
+            GLCompat.glColor3f(EntitySheep.fleeceColorTable[collarColor][0], EntitySheep.fleeceColorTable[collarColor][1], EntitySheep.fleeceColorTable[collarColor][2]);
             return 1;
         } else {
             return -1;

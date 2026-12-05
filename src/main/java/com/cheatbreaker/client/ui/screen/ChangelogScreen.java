@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.component.ChangelogEntryElement;
@@ -102,7 +104,7 @@ public class ChangelogScreen extends MenuScreen {
         this.back.renderAndTestHover(f, f2, true);
         this.scrollBar.scrollDown(f, f2, true);
         GlStateManager.pushMatrix();
-        GL11.glEnable(3089);
+        GLCompat.glEnable(3089);
         RenderUtils.scissorScaled(
             (int)f3,
             (int)f5 + 18,
@@ -116,7 +118,7 @@ public class ChangelogScreen extends MenuScreen {
             changelogEntryElement.renderAndTestHover(f, f2 - this.scrollBar.getScrollOffset(), !this.scrollBar.isDragging());
         }
 
-        GL11.glDisable(3089);
+        GLCompat.glDisable(3089);
         GlStateManager.popMatrix();
         this.scrollBar.renderAndTestHover(f, f2, true);
     }

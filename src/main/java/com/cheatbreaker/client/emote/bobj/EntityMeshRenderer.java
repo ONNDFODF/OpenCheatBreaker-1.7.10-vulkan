@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.emote.bobj;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.emote.BlockModelParser;
 import com.cheatbreaker.client.emote.Bone;
 import com.cheatbreaker.client.emote.EmoteCapeLayer;
@@ -91,13 +93,13 @@ public class EntityMeshRenderer {
         if (equipmentInSlot != null && bone != null) {
             Item item = equipmentInSlot.getItem();
             if (!(item instanceof ItemArmor)) {
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 this.applyBoneTransform(bone);
-                GL11.glTranslatef(0.0F, 0.25F, 0.0F);
-                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(0.625F, 0.625F, 0.625F);
+                GLCompat.glTranslatef(0.0F, 0.25F, 0.0F);
+                GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glScalef(0.625F, 0.625F, 0.625F);
                 RenderManager.instance.itemRenderer.renderItem(entityLivingBase, equipmentInSlot, 0);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
         }
     }
@@ -106,16 +108,16 @@ public class EntityMeshRenderer {
         this.loadModel();
         if (this.model != null && this.model.meshes.size() > 0) {
             RenderHelper.enableGUIStandardItemLighting();
-            GL11.glEnable(32826);
-            GL11.glEnable(3008);
-            GL11.glEnable(2929);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glEnable(32826);
+            GLCompat.glEnable(3008);
+            GLCompat.glEnable(2929);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             float scaleGUI = this.modelDefinition.scaleGUI;
-            GL11.glPushMatrix();
-            GL11.glTranslatef(n, n2, 0.0F);
-            GL11.glScalef(f * scaleGUI, -f * scaleGUI, f * scaleGUI);
-            GL11.glRotatef(45.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(n, n2, 0.0F);
+            GLCompat.glScalef(f * scaleGUI, -f * scaleGUI, f * scaleGUI);
+            GLCompat.glRotatef(45.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             float rotationYawHead = entityPlayer.rotationYawHead;
             float prevRotationYawHead = entityPlayer.prevRotationYawHead;
             float rotationPitch = entityPlayer.rotationPitch;
@@ -129,11 +131,11 @@ public class EntityMeshRenderer {
             entityPlayer.prevRotationYawHead = prevRotationYawHead;
             entityPlayer.rotationPitch = rotationPitch;
             entityPlayer.prevRotationPitch = prevRotationPitch;
-            GL11.glPopMatrix();
-            GL11.glDisable(2929);
-            GL11.glDisable(3008);
+            GLCompat.glPopMatrix();
+            GLCompat.glDisable(2929);
+            GLCompat.glDisable(3008);
             RenderHelper.disableStandardItemLighting();
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
         }
     }
 
@@ -194,7 +196,7 @@ public class EntityMeshRenderer {
         ((Buffer)matrixBuffer).clear();
         matrixBuffer.put(matrixArray);
         ((Buffer)matrixBuffer).flip();
-        GL11.glMultMatrix(matrixBuffer);
+        GLCompat.glMultMatrix(matrixBuffer);
     }
 
     public void updatePose(EntityLivingBase entityLivingBase, BobjArmature bobjArmature, float f, float f2) {
@@ -232,8 +234,8 @@ public class EntityMeshRenderer {
 
     public void render(EntityLivingBase entityLivingBase, double d, double d2, double d3, float f, float f2) {
         if (this.model != null && this.model.meshes.size() > 0) {
-            GL11.glDisable(2884);
-            GL11.glEnable(3008);
+            GLCompat.glDisable(2884);
+            GLCompat.glEnable(3008);
             RenderHelper.enableStandardItemLighting();
             float f3 = entityLivingBase.prevRenderYawOffset + (entityLivingBase.renderYawOffset - entityLivingBase.prevRenderYawOffset) * f2;
             if (entityLivingBase.isRiding()) {
@@ -251,19 +253,19 @@ public class EntityMeshRenderer {
             }
 
             float scale = this.modelDefinition.scale;
-            GL11.glPushMatrix();
-            GL11.glTranslated(d, d2, d3);
-            GL11.glScalef(scale, scale, scale);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslated(d, d2, d3);
+            GLCompat.glScalef(scale, scale, scale);
             if (entityLivingBase.isPlayerSleeping()) {
-                GL11.glRotatef(((EntityPlayer)entityLivingBase).getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(270.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(((EntityPlayer)entityLivingBase).getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(270.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                GL11.glRotatef(180.0F - (f3 - 180.0F), 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(180.0F - (f3 - 180.0F), 0.0F, 1.0F, 0.0F);
             }
 
             this.renderModel(entityLivingBase, this.model.meshes.get(0), f3, f2);
-            GL11.glPopMatrix();
-            GL11.glEnable(2884);
+            GLCompat.glPopMatrix();
+            GLCompat.glEnable(2884);
         }
     }
 
@@ -286,26 +288,26 @@ public class EntityMeshRenderer {
             renderableMesh2.updateSkinning();
         }
 
-        GL11.glEnable(32826);
+        GLCompat.glEnable(32826);
         boolean checkEntityLivingBase = EmoteEntityRenderer.checkEntityLivingBase(entityLivingBase, f2);
         this.model.render(this.modelDefinition.meshMaterials);
         if (checkEntityLivingBase) {
             EmoteEntityRenderer.setLightmapTextureCoords();
         }
 
-        GL11.glDisable(32826);
+        GLCompat.glDisable(32826);
         boolean checkEntityLivingBase2 = EmoteEntityRenderer.checkEntityLivingBase(entityLivingBase, f2);
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         emoteCapeLayer.render(entityLivingBase, 0.0F, 0.0F, f2, 0.0F, 0.0F, 0.0F, 0.0F);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         if (checkEntityLivingBase2) {
             EmoteEntityRenderer.setLightmapTextureCoords();
         }
 
         boolean checkEntityLivingBase3 = EmoteEntityRenderer.checkEntityLivingBase(entityLivingBase, f2);
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         wingLayer.render(entityLivingBase, f2);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         if (checkEntityLivingBase3) {
             EmoteEntityRenderer.setLightmapTextureCoords();
         }
@@ -314,10 +316,10 @@ public class EntityMeshRenderer {
         Bone bone = armature.bonesByName.get(this.modelDefinition.head);
         if (forEntity != null && bone != null) {
             boolean checkEntityLivingBase4 = EmoteEntityRenderer.checkEntityLivingBase(entityLivingBase, f2);
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.applyBoneTransform(bone);
             forEntity.renderScaled();
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             if (checkEntityLivingBase4) {
                 EmoteEntityRenderer.setLightmapTextureCoords();
             }

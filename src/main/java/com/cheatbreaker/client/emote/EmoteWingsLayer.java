@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.emote;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.cosmetic.CosmeticType;
 import com.cheatbreaker.client.cosmetic.WingModel;
@@ -21,12 +23,12 @@ public class EmoteWingsLayer {
                 if (forEntity instanceof PlayerEmoteState) {
                     PlayerEmoteState playerEmoteState = (PlayerEmoteState)forEntity;
                     if (playerEmoteState.emote != null && playerEmoteState.emote.rendersWings() && playerEmoteState.meshes != null && playerEmoteState.meshes.model != null && !playerEmoteState.meshes.model.meshes.isEmpty()) {
-                        GL11.glPushMatrix();
+                        GLCompat.glPushMatrix();
                         playerEmoteState.meshes.applyBoneTransform(playerEmoteState.meshes.model.meshes.get(0).armature.bonesByName.get("low_body"));
-                        GL11.glTranslatef(0.0F, 0.375F, 0.125F);
-                        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                        GLCompat.glTranslatef(0.0F, 0.375F, 0.125F);
+                        GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                         this.wingModel.render(entityPlayer, 0.0625F, entityPlayer.getCosmetic2().getScale(), entityPlayer.getCosmetic2().getTexture());
-                        GL11.glPopMatrix();
+                        GLCompat.glPopMatrix();
                     }
                 }
             }

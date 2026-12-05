@@ -1,5 +1,7 @@
 package net.minecraft.client.particle;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -35,8 +37,8 @@ public class EntityLargeExplodeFX extends EntityFX {
             float f12 = (float)(this.prevPosX + (this.posX - this.prevPosX) * f - interpPosX);
             float f13 = (float)(this.prevPosY + (this.posY - this.prevPosY) * f - interpPosY);
             float f14 = (float)(this.prevPosZ + (this.posZ - this.prevPosZ) * f - interpPosZ);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(2896);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glDisable(2896);
             RenderHelper.disableStandardItemLighting();
             tessellator.startDrawingQuads();
             tessellator.setColorRGBA_F(this.particleRed, this.particleGreen, this.particleBlue, 1.0F);
@@ -47,8 +49,8 @@ public class EntityLargeExplodeFX extends EntityFX {
             tessellator.addVertexWithUV(f12 + f2 * f11 + f5 * f11, f13 + f3 * f11, f14 + f4 * f11 + f6 * f11, f7, f9);
             tessellator.addVertexWithUV(f12 + f2 * f11 - f5 * f11, f13 - f3 * f11, f14 + f4 * f11 - f6 * f11, f7, f10);
             tessellator.draw();
-            GL11.glPolygonOffset(0.0F, 0.0F);
-            GL11.glEnable(2896);
+            GLCompat.glPolygonOffset(0.0F, 0.0F);
+            GLCompat.glEnable(2896);
         }
     }
 

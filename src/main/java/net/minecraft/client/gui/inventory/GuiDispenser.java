@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.inventory;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.ContainerDispenser;
@@ -25,7 +27,7 @@ public class GuiDispenser extends GuiContainer {
 
     @Override
     public void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(dispenserGuiTextures);
         int n = (this.width - this.xSize) / 2;
         int n2 = (this.height - this.ySize) / 2;

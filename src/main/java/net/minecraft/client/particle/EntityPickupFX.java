@@ -1,5 +1,7 @@
 package net.minecraft.client.particle;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -47,7 +49,7 @@ public class EntityPickupFX extends EntityFX {
         int n2 = brightnessForRender % 65536;
         int n3 = brightnessForRender / 65536;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n2 / 1.0F, n3 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         d4 -= interpPosX;
         d5 -= interpPosY;
         d6 -= interpPosZ;

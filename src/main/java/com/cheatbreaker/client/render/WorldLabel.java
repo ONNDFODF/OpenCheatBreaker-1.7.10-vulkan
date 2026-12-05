@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.render;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -41,19 +43,19 @@ public class WorldLabel {
                     float f4 = 1.6F;
                     float f5 = 0.016666668F * f4;
                     GlStateManager.pushMatrix();
-                    GL11.glTranslatef(f, f2, f3);
-                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+                    GLCompat.glTranslatef(f, f2, f3);
+                    GLCompat.glNormal3f(0.0F, 1.0F, 0.0F);
                     GlStateManager.rotate(-instance.playerViewY, 0.0F, 1.0F, 0.0F);
                     GlStateManager.rotate(instance.playerViewX, 1.0F, 0.0F, 0.0F);
-                    GL11.glScalef(-f5, -f5, f5);
-                    GL11.glDisable(2896);
+                    GLCompat.glScalef(-f5, -f5, f5);
+                    GLCompat.glDisable(2896);
                     GlStateManager.depthMask(false);
-                    GL11.glDisable(2929);
+                    GLCompat.glDisable(2929);
                     GlStateManager.enableBlend();
                     OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                     Tessellator instance2 = Tessellator.instance;
                     byte b = 0;
-                    GL11.glDisable(3553);
+                    GLCompat.glDisable(3553);
                     instance2.startDrawingQuads();
                     int n = fontRendererObj.getStringWidth(str) / 2;
                     instance2.setColorRGBA_F(0.0F, 0.0F, 0.0F, 0.25F);
@@ -62,12 +64,12 @@ public class WorldLabel {
                     instance2.addVertex(n + 1, 8 + b, 0.0);
                     instance2.addVertex(n + 1, -1 + b, 0.0);
                     instance2.draw();
-                    GL11.glEnable(3553);
+                    GLCompat.glEnable(3553);
                     fontRendererObj.drawString(str, -fontRendererObj.getStringWidth(str) / 2, b, 553648127);
-                    GL11.glEnable(2929);
+                    GLCompat.glEnable(2929);
                     GlStateManager.depthMask(true);
                     fontRendererObj.drawString(str, -fontRendererObj.getStringWidth(str) / 2, b, -1);
-                    GL11.glEnable(2896);
+                    GLCompat.glEnable(2896);
                     GlStateManager.disableBlend();
                     GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                     GlStateManager.popMatrix();

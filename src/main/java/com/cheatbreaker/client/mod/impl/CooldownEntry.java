@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -52,8 +54,8 @@ public class CooldownEntry {
         float zLevel = ArmorStatusMod.renderItem.zLevel;
         ArmorStatusMod.renderItem.zLevel = -50.0F;
         float f3 = 1.35F;
-        GL11.glTranslatef(-0.5F, -1.0F, 0.0F);
-        GL11.glScalef(f3, f3, f3);
+        GLCompat.glTranslatef(-0.5F, -1.0F, 0.0F);
+        GLCompat.glScalef(f3, f3, f3);
         RenderHelper.enableStandardItemLighting();
         ArmorStatusMod.renderItem
             .renderItemAndEffectIntoGUI(
@@ -97,7 +99,7 @@ public class CooldownEntry {
 
             String format = String.format("%." + CheatBreaker.getInstance().getModManager().cooldownsMod.decimals.getValue() + "f", d / 1000.0);
             GlStateManager.pushMatrix();
-            GL11.glTranslated(0.0, 0.0, 1.0);
+            GLCompat.glTranslated(0.0, 0.0, 1.0);
             CheatBreaker.getInstance()
                 .getFontManager()
                 .ubuntuM16

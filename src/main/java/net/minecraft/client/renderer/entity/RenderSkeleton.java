@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelSkeleton;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -18,13 +20,13 @@ public class RenderSkeleton extends RenderBiped {
 
     public void preRenderCallback(EntitySkeleton entitySkeleton, float f) {
         if (entitySkeleton.getSkeletonType() == 1) {
-            GL11.glScalef(1.2F, 1.2F, 1.2F);
+            GLCompat.glScalef(1.2F, 1.2F, 1.2F);
         }
     }
 
     @Override
     public void glTranslatef() {
-        GL11.glTranslatef(0.09375F, 0.1875F, 0.0F);
+        GLCompat.glTranslatef(0.09375F, 0.1875F, 0.0F);
     }
 
     public ResourceLocation getEntityTexture(EntitySkeleton entitySkeleton) {

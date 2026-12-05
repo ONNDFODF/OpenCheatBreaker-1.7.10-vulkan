@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelGhast;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -28,8 +30,8 @@ public class RenderGhast extends RenderLiving {
         f2 = 1.0F / (f2 * f2 * f2 * f2 * f2 * 2.0F + 1.0F);
         float f3 = (8.0F + f2) / 2.0F;
         float f4 = (8.0F + 1.0F / f2) / 2.0F;
-        GL11.glScalef(f4, f3, f4);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glScalef(f4, f3, f4);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override

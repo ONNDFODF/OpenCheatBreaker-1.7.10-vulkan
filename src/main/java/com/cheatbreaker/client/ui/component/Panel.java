@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.AbstractMod;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -46,7 +48,7 @@ public abstract class Panel extends SettingComponent {
         }
 
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(0.0F, this.scrollOffset, 0.0F);
+        GLCompat.glTranslatef(0.0F, this.scrollOffset, 0.0F);
     }
 
     @Override

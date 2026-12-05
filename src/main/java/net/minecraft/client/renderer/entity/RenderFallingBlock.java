@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAnvil;
@@ -29,10 +31,10 @@ public class RenderFallingBlock extends Render {
             int n2 = MathHelper.floor_double(entityFallingBlock.posY);
             int n3 = MathHelper.floor_double(entityFallingBlock.posZ);
             if (block != null && block != worldObj.getBlock(n, n2, n3)) {
-                GL11.glPushMatrix();
-                GL11.glTranslatef((float)d, (float)d2, (float)d3);
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
                 this.bindEntityTexture(entityFallingBlock);
-                GL11.glDisable(2896);
+                GLCompat.glDisable(2896);
                 if (block instanceof BlockAnvil) {
                     this.renderBlocks2.blockAccess = worldObj;
                     Tessellator instance = Tessellator.instance;
@@ -54,8 +56,8 @@ public class RenderFallingBlock extends Render {
                     this.renderBlocks2.renderBlockSandFalling(block, worldObj, n, n2, n3, entityFallingBlock.metadata);
                 }
 
-                GL11.glEnable(2896);
-                GL11.glPopMatrix();
+                GLCompat.glEnable(2896);
+                GLCompat.glPopMatrix();
             }
         }
     }

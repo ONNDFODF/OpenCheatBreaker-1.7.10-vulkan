@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.render.GlStateCache;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -188,7 +190,7 @@ public class KeyStrokeKey {
                 if (value4 > 14.0F && str.equals("With Clicks")) {
                     GlStateCache.glPushMatrix();
                     float f5 = 0.6666F;
-                    GL11.glScalef(f5, f5, 0.0F);
+                    GLCompat.glScalef(f5, f5, 0.0F);
                     f4 = f2 + this.height / 2.0F - minecraft.fontRendererObj.FONT_HEIGHT / 2 + 6.0F;
                     String str2 = keyStrokesMod.leftClicks.size() + " CPS";
                     if (this.label.equals("RMB")) {
@@ -197,20 +199,20 @@ public class KeyStrokeKey {
 
                     float f6 = f + this.width / 2.0F - minecraft.fontRendererObj.getStringWidth(str2) / 2.0F * f5;
                     minecraft.fontRendererObj.drawString(str2, f6 / f5, f4 / f5, n10, flag);
-                    GL11.glScalef(1.0F, 1.0F, 0.0F);
+                    GLCompat.glScalef(1.0F, 1.0F, 0.0F);
                     GlStateCache.glPopMatrix();
                     f4 = f2 + this.height / 2.0F - minecraft.fontRendererObj.FONT_HEIGHT / 2 - 3.0F;
                 } else if (str.equals("Replace Clicks")) {
                     GlStateCache.glPushMatrix();
                     float f5 = 1.0F;
-                    GL11.glScalef(f5, f5, 0.0F);
+                    GLCompat.glScalef(f5, f5, 0.0F);
                     String label = this.label;
                     String str2 = value4 < 15.0F ? "" : " CPS";
                     if (flag3 && keyStrokesMod.leftClicks.size() > 0) {
                         label = keyStrokesMod.leftClicks.size() + str2;
                         if (value4 > 15.0F) {
                             f5 = 0.6666F;
-                            GL11.glScalef(f5, f5, 0.0F);
+                            GLCompat.glScalef(f5, f5, 0.0F);
                         }
                     }
 
@@ -218,7 +220,7 @@ public class KeyStrokeKey {
                         label = keyStrokesMod.rightClicks.size() + str2;
                         if (value4 > 15.0F) {
                             f5 = 0.6666F;
-                            GL11.glScalef(f5, f5, 0.0F);
+                            GLCompat.glScalef(f5, f5, 0.0F);
                         }
                     }
 
@@ -230,7 +232,7 @@ public class KeyStrokeKey {
                     }
 
                     minecraft.fontRendererObj.drawString(label, f3 / f5, f4 / f5, n9, flag);
-                    GL11.glScalef(1.0F, 1.0F, 0.0F);
+                    GLCompat.glScalef(1.0F, 1.0F, 0.0F);
                     GlStateCache.glPopMatrix();
                 }
             }

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.BlockIntEvent;
 import com.cheatbreaker.client.mod.impl.PackTweaksMod;
@@ -7692,7 +7694,7 @@ public class RenderBlocks {
             float f2 = (renderColor >> 16 & 0xFF) / 255.0F;
             float f3 = (renderColor >> 8 & 0xFF) / 255.0F;
             float f4 = (renderColor & 0xFF) / 255.0F;
-            GL11.glColor4f(f2 * f, f3 * f, f4 * f, 1.0F);
+            GLCompat.glColor4f(f2 * f, f3 * f, f4 * f, 1.0F);
         }
 
         int renderType = block.getRenderType();
@@ -7717,7 +7719,7 @@ public class RenderBlocks {
                 instance.draw();
             } else if (renderType == 13) {
                 block.setBlockBoundsForItemRender();
-                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                 float f2 = 0.0625F;
                 instance.startDrawingQuads();
                 instance.setNormal(0.0F, -1.0F, 0.0F);
@@ -7751,12 +7753,12 @@ public class RenderBlocks {
                 this.renderFaceXPos(block, 0.0, 0.0, 0.0, this.getBlockIconFromSide(block, 5));
                 instance.addTranslation(f2, 0.0F, 0.0F);
                 instance.draw();
-                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
             } else if (renderType == 22) {
-                GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                 TileEntityRendererChestHelper.instance.renderChest(block, n, f);
-                GL11.glEnable(32826);
+                GLCompat.glEnable(32826);
             } else if (renderType == 6) {
                 instance.startDrawingQuads();
                 instance.setNormal(0.0F, -1.0F, 0.0F);
@@ -7777,7 +7779,7 @@ public class RenderBlocks {
                         this.setRenderBounds(0.0, 0.0, 0.5, 1.0, 0.5, 1.0);
                     }
 
-                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                     instance.startDrawingQuads();
                     instance.setNormal(0.0F, -1.0F, 0.0F);
                     this.renderFaceYNeg(block, 0.0, 0.0, 0.0, this.getBlockIconFromSide(block, 0));
@@ -7802,11 +7804,11 @@ public class RenderBlocks {
                     instance.setNormal(1.0F, 0.0F, 0.0F);
                     this.renderFaceXPos(block, 0.0, 0.0, 0.0, this.getBlockIconFromSide(block, 5));
                     instance.draw();
-                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                    GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
             } else if (renderType == 27) {
                 int n2 = 0;
-                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                 instance.startDrawingQuads();
 
                 for (int i = 0; i < 8; i++) {
@@ -7868,7 +7870,7 @@ public class RenderBlocks {
                 }
 
                 instance.draw();
-                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
                 this.setRenderBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
             } else if (renderType == 11) {
                 for (int i = 0; i < 4; i++) {
@@ -7890,7 +7892,7 @@ public class RenderBlocks {
                         this.setRenderBounds(0.5F - f2, 0.5F - f2 * 3.0F, -f2 * 2.0F, 0.5F + f2, 0.5F - f2, 1.0F + f2 * 2.0F);
                     }
 
-                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                     instance.startDrawingQuads();
                     instance.setNormal(0.0F, -1.0F, 0.0F);
                     this.renderFaceYNeg(block, 0.0, 0.0, 0.0, this.getBlockIconFromSide(block, 0));
@@ -7915,7 +7917,7 @@ public class RenderBlocks {
                     instance.setNormal(1.0F, 0.0F, 0.0F);
                     this.renderFaceXPos(block, 0.0, 0.0, 0.0, this.getBlockIconFromSide(block, 5));
                     instance.draw();
-                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                    GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
 
                 this.setRenderBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
@@ -7935,7 +7937,7 @@ public class RenderBlocks {
                         this.setRenderBounds(0.5F - f2, 0.5, 0.0, 0.5F + f2, 1.0F - f2, 1.0);
                     }
 
-                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                     instance.startDrawingQuads();
                     instance.setNormal(0.0F, -1.0F, 0.0F);
                     this.renderFaceYNeg(block, 0.0, 0.0, 0.0, this.getBlockIconFromSide(block, 0));
@@ -7960,7 +7962,7 @@ public class RenderBlocks {
                     instance.setNormal(1.0F, 0.0F, 0.0F);
                     this.renderFaceXPos(block, 0.0, 0.0, 0.0, this.getBlockIconFromSide(block, 5));
                     instance.draw();
-                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                    GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
             } else if (renderType == 32) {
                 for (int i = 0; i < 2; i++) {
@@ -7972,7 +7974,7 @@ public class RenderBlocks {
                         this.setRenderBounds(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
                     }
 
-                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                     instance.startDrawingQuads();
                     instance.setNormal(0.0F, -1.0F, 0.0F);
                     this.renderFaceYNeg(block, 0.0, 0.0, 0.0, this.getBlockIconFromSideAndMetadata(block, 0, n));
@@ -7997,14 +7999,14 @@ public class RenderBlocks {
                     instance.setNormal(1.0F, 0.0F, 0.0F);
                     this.renderFaceXPos(block, 0.0, 0.0, 0.0, this.getBlockIconFromSideAndMetadata(block, 5, n));
                     instance.draw();
-                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                    GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
 
                 this.setRenderBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
             } else if (renderType == 35) {
-                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                 this.renderBlockAnvilOrient((BlockAnvil)block, 0, 0, 0, n << 2, true);
-                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
             } else if (renderType == 34) {
                 for (int i = 0; i < 3; i++) {
                     if (i == 0) {
@@ -8018,7 +8020,7 @@ public class RenderBlocks {
                         this.setOverrideBlockTexture(this.getBlockIcon(Blocks.glass));
                     }
 
-                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                     instance.startDrawingQuads();
                     instance.setNormal(0.0F, -1.0F, 0.0F);
                     this.renderFaceYNeg(block, 0.0, 0.0, 0.0, this.getBlockIconFromSideAndMetadata(block, 0, n));
@@ -8043,15 +8045,15 @@ public class RenderBlocks {
                     instance.setNormal(1.0F, 0.0F, 0.0F);
                     this.renderFaceXPos(block, 0.0, 0.0, 0.0, this.getBlockIconFromSideAndMetadata(block, 5, n));
                     instance.draw();
-                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                    GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
 
                 this.setRenderBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
                 this.clearOverrideBlockTexture();
             } else if (renderType == 38) {
-                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
                 this.renderBlockHopperMetadata((BlockHopper)block, 0, 0, 0, 0, true);
-                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
             } else if (Reflector.ModLoader.exists()) {
                 Reflector.callVoid(Reflector.ModLoader_renderInvBlock, this, block, n, renderType);
             } else if (Reflector.FMLRenderAccessLibrary.exists()) {
@@ -8064,8 +8066,8 @@ public class RenderBlocks {
 
             block.setBlockBoundsForItemRender();
             this.setRenderBoundsFromBlock(block);
-            GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+            GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
             instance.startDrawingQuads();
             instance.setNormal(0.0F, -1.0F, 0.0F);
             this.renderFaceYNeg(block, 0.0, 0.0, 0.0, this.getBlockIconFromSideAndMetadata(block, 0, n));
@@ -8075,7 +8077,7 @@ public class RenderBlocks {
                 float f2 = (renderColor >> 16 & 0xFF) / 255.0F;
                 float f3 = (renderColor >> 8 & 0xFF) / 255.0F;
                 float f4 = (renderColor & 0xFF) / 255.0F;
-                GL11.glColor4f(f2 * f, f3 * f, f4 * f, 1.0F);
+                GLCompat.glColor4f(f2 * f, f3 * f, f4 * f, 1.0F);
             }
 
             instance.startDrawingQuads();
@@ -8083,7 +8085,7 @@ public class RenderBlocks {
             this.renderFaceYPos(block, 0.0, 0.0, 0.0, this.getBlockIconFromSideAndMetadata(block, 1, n));
             instance.draw();
             if (flag && this.useInventoryTint) {
-                GL11.glColor4f(f, f, f, 1.0F);
+                GLCompat.glColor4f(f, f, f, 1.0F);
             }
 
             instance.startDrawingQuads();
@@ -8102,7 +8104,7 @@ public class RenderBlocks {
             instance.setNormal(1.0F, 0.0F, 0.0F);
             this.renderFaceXPos(block, 0.0, 0.0, 0.0, this.getBlockIconFromSideAndMetadata(block, 5, n));
             instance.draw();
-            GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+            GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
         }
     }
 

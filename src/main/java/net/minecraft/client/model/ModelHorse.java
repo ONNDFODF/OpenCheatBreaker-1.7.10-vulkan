@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityHorse;
@@ -217,9 +219,9 @@ public class ModelHorse extends ModelBase {
         }
 
         if (!isAdultHorse) {
-            GL11.glPushMatrix();
-            GL11.glScalef(horseSize, 0.5F + horseSize * 0.5F, horseSize);
-            GL11.glTranslatef(0.0F, 0.95F * (1.0F - horseSize), 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(horseSize, 0.5F + horseSize * 0.5F, horseSize);
+            GLCompat.glTranslatef(0.0F, 0.95F * (1.0F - horseSize), 0.0F);
         }
 
         this.backLeftLeg.render(f6);
@@ -235,10 +237,10 @@ public class ModelHorse extends ModelBase {
         this.frontRightShin.render(f6);
         this.frontRightHoof.render(f6);
         if (!isAdultHorse) {
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(horseSize, horseSize, horseSize);
-            GL11.glTranslatef(0.0F, 1.35F * (1.0F - horseSize), 0.0F);
+            GLCompat.glPopMatrix();
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(horseSize, horseSize, horseSize);
+            GLCompat.glTranslatef(0.0F, 1.35F * (1.0F - horseSize), 0.0F);
         }
 
         this.body.render(f6);
@@ -248,14 +250,14 @@ public class ModelHorse extends ModelBase {
         this.neck.render(f6);
         this.mane.render(f6);
         if (!isAdultHorse) {
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
+            GLCompat.glPopMatrix();
+            GLCompat.glPushMatrix();
             float f7 = 0.5F + horseSize * horseSize * 0.5F;
-            GL11.glScalef(f7, f7, f7);
+            GLCompat.glScalef(f7, f7, f7);
             if (grassEatingAmount <= 0.0F) {
-                GL11.glTranslatef(0.0F, 1.35F * (1.0F - horseSize), 0.0F);
+                GLCompat.glTranslatef(0.0F, 1.35F * (1.0F - horseSize), 0.0F);
             } else {
-                GL11.glTranslatef(0.0F, 0.9F * (1.0F - horseSize) * grassEatingAmount + 1.35F * (1.0F - horseSize) * (1.0F - grassEatingAmount), 0.15F * (1.0F - horseSize) * grassEatingAmount);
+                GLCompat.glTranslatef(0.0F, 0.9F * (1.0F - horseSize) * grassEatingAmount + 1.35F * (1.0F - horseSize) * (1.0F - grassEatingAmount), 0.15F * (1.0F - horseSize) * grassEatingAmount);
             }
         }
 
@@ -269,7 +271,7 @@ public class ModelHorse extends ModelBase {
 
         this.head.render(f6);
         if (!isAdultHorse) {
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
         if (flag2) {

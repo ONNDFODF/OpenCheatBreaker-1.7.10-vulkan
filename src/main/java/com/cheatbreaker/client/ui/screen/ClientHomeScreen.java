@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.animation.CosineAnimation;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -48,7 +50,7 @@ public class ClientHomeScreen extends GuiScreen {
         if (CheatBreaker.getInstance().getKeybindSettings().getCurrentMenu().getIntValue() == 1) {
             this.render(this.width, this.height);
         } else {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             RenderUtils.drawTexture(this.logoWhitePng, this.width / 2 - n3 / 2, n4 * 2, n3, n4);
         }
 
@@ -258,14 +260,14 @@ public class ClientHomeScreen extends GuiScreen {
             float f = 18.0F;
             double d3 = d / 2.0 - f;
             double d4 = this.buttonList.size() > 2 ? this.buttonList.get(1).yPosition - f - 32.0F : -100.0;
-            GL11.glPushMatrix();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glTranslatef((float)d3, (float)d4, 1.0F);
-            GL11.glTranslatef(f, f, f);
-            GL11.glRotatef(180.0F * this.cosineAnimation.getProgress(), 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(-f, -f, -f);
+            GLCompat.glPushMatrix();
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glTranslatef((float)d3, (float)d4, 1.0F);
+            GLCompat.glTranslatef(f, f, f);
+            GLCompat.glRotatef(180.0F * this.cosineAnimation.getProgress(), 0.0F, 0.0F, 1.0F);
+            GLCompat.glTranslatef(-f, -f, -f);
             RenderUtils.drawSquareTexture(this.logo255OuterPng, f, 0.0F, 0.0F);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             RenderUtils.drawSquareTexture(this.logo108InnerPng, f, (float)d3, (float)d4);
         } catch (Exception e) {
         }

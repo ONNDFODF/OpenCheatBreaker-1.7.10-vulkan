@@ -1,5 +1,7 @@
 package net.minecraft.client.shader;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.common.collect.Lists;
 import java.util.List;
 import javax.vecmath.Matrix4f;
@@ -37,15 +39,15 @@ public class Shader {
     }
 
     public void preLoadShader() {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
-        GL11.glDisable(2929);
-        GL11.glDisable(3008);
-        GL11.glDisable(2912);
-        GL11.glDisable(2896);
-        GL11.glDisable(2903);
-        GL11.glEnable(3553);
-        GL11.glBindTexture(3553, 0);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(3042);
+        GLCompat.glDisable(2929);
+        GLCompat.glDisable(3008);
+        GLCompat.glDisable(2912);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(2903);
+        GLCompat.glEnable(3553);
+        GLCompat.glBindTexture(3553, 0);
     }
 
     public void setProjectionMatrix(Matrix4f matrix4f) {
@@ -57,7 +59,7 @@ public class Shader {
         this.framebufferIn.unbindFramebuffer();
         float framebufferTextureWidth = this.framebufferOut.framebufferTextureWidth;
         float framebufferTextureHeight = this.framebufferOut.framebufferTextureHeight;
-        GL11.glViewport(0, 0, (int)framebufferTextureWidth, (int)framebufferTextureHeight);
+        GLCompat.glViewport(0, 0, (int)framebufferTextureWidth, (int)framebufferTextureHeight);
         this.manager.addSamplerTexture("DiffuseSampler", this.framebufferIn);
 
         for (int i = 0; i < this.listAuxFramebuffers.size(); i++) {
@@ -76,8 +78,8 @@ public class Shader {
         this.manager.useShader();
         this.framebufferOut.framebufferClear();
         this.framebufferOut.bindFramebuffer(false);
-        GL11.glDepthMask(false);
-        GL11.glColorMask(true, true, true, false);
+        GLCompat.glDepthMask(false);
+        GLCompat.glColorMask(true, true, true, false);
         Tessellator instance = Tessellator.instance;
         instance.startDrawingQuads();
         instance.setColorOpaque_I(-1);
@@ -86,8 +88,8 @@ public class Shader {
         instance.addVertex(framebufferTextureWidth, 0.0, 500.0);
         instance.addVertex(0.0, 0.0, 500.0);
         instance.draw();
-        GL11.glDepthMask(true);
-        GL11.glColorMask(true, true, true, true);
+        GLCompat.glDepthMask(true);
+        GLCompat.glColorMask(true, true, true, true);
         this.manager.endShader();
         this.framebufferOut.unbindFramebuffer();
         this.framebufferIn.unbindFramebufferTexture();

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import java.util.HashMap;
 import java.util.Map;
@@ -96,7 +98,7 @@ public class TileEntityRendererDispatcher {
                 int n = lightBrightnessForSkyBlocks % 65536;
                 int n2 = lightBrightnessForSkyBlocks / 65536;
                 OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n / 1.0F, n2 / 1.0F);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 this.renderTileEntityAt(tileEntity, tileEntity.xCoord - staticPlayerX, tileEntity.yCoord - staticPlayerY, tileEntity.zCoord - staticPlayerZ, f);
             }
         }

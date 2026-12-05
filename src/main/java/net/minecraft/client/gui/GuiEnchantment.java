@@ -1,5 +1,9 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GluCompat;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.Random;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.model.ModelBook;
@@ -13,7 +17,6 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.Project;
 
 public class GuiEnchantment extends GuiContainer {
     public static ResourceLocation TEXTURE = new ResourceLocation("textures/gui/container/enchanting_table.png");
@@ -65,39 +68,39 @@ public class GuiEnchantment extends GuiContainer {
 
     @Override
     public void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(TEXTURE);
         int n = (this.width - this.xSize) / 2;
         int n2 = (this.height - this.ySize) / 2;
         drawTexturedRect(n, n2, 0.0F, 0.0F, this.xSize, this.ySize);
-        GL11.glPushMatrix();
-        GL11.glMatrixMode(5889);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
+        GLCompat.glPushMatrix();
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
         ScaledResolution scaledResolution = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
-        GL11.glViewport(
+        GLCompat.glViewport(
             (scaledResolution.getScaledWidth() - 320) / 2 * scaledResolution.getScaleFactor(),
             (scaledResolution.getScaledHeight() - 240) / 2 * scaledResolution.getScaleFactor(),
             320 * scaledResolution.getScaleFactor(),
             240 * scaledResolution.getScaleFactor()
         );
-        GL11.glTranslatef(-0.34F, 0.23F, 0.0F);
-        Project.gluPerspective(90.0F, 1.3333334F, 9.0F, 80.0F);
+        GLCompat.glTranslatef(-0.34F, 0.23F, 0.0F);
+        GluCompat.gluPerspective(90.0F, 1.3333334F, 9.0F, 80.0F);
         float f = 1.0F;
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glLoadIdentity();
         RenderHelper.enableStandardItemLighting();
-        GL11.glTranslatef(0.0F, 3.3F, -16.0F);
-        GL11.glScalef(f, f, f);
+        GLCompat.glTranslatef(0.0F, 3.3F, -16.0F);
+        GLCompat.glScalef(f, f, f);
         float f2 = 5.0F;
-        GL11.glScalef(f2, f2, f2);
-        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        GLCompat.glScalef(f2, f2, f2);
+        GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(BOOK_TEXTURE);
-        GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
         float f3 = this.pageTurningSpeed + (this.nextPageTurningSpeed - this.pageTurningSpeed) * partialTicks;
-        GL11.glTranslatef((1.0F - f3) * 0.2F, (1.0F - f3) * 0.1F, (1.0F - f3) * 0.25F);
-        GL11.glRotatef(-(1.0F - f3) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glTranslatef((1.0F - f3) * 0.2F, (1.0F - f3) * 0.1F, (1.0F - f3) * 0.25F);
+        GLCompat.glRotatef(-(1.0F - f3) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
         float f4 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * partialTicks + 0.25F;
         float f5 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * partialTicks + 0.75F;
         f4 = (f4 - MathHelper.truncateDoubleToInt(f4)) * 1.6F - 0.3F;
@@ -118,17 +121,17 @@ public class GuiEnchantment extends GuiContainer {
             f5 = 1.0F;
         }
 
-        GL11.glEnable(32826);
+        GLCompat.glEnable(32826);
         BOOK_MODEL.render(null, 0.0F, f4, f5, f3, 0.0F, 0.0625F);
-        GL11.glDisable(32826);
+        GLCompat.glDisable(32826);
         RenderHelper.disableStandardItemLighting();
-        GL11.glMatrixMode(5889);
-        GL11.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(5888);
-        GL11.glPopMatrix();
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
+        GLCompat.glPopMatrix();
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glPopMatrix();
         RenderHelper.disableStandardItemLighting();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         EnchantmentNameParts.instance.reseedRandomGenerator(this.enchantingScreenHandler.nameSeed);
 
         for (int i = 0; i < 3; i++) {
@@ -136,7 +139,7 @@ public class GuiEnchantment extends GuiContainer {
             floatValue = 0.0F;
             this.mc.getTextureManager().bindTexture(TEXTURE);
             int n3 = this.enchantingScreenHandler.enchantLevels[i];
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (n3 == 0) {
                 drawTexturedRect(n + 60, n2 + 14 + 19 * i, 0.0F, 185.0F, 108, 19);
             } else {

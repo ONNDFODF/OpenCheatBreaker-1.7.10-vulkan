@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.inventory;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -272,7 +274,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
     public void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         CreativeTabs creativeTabs = CreativeTabs.creativeTabArray[selectedTabIndex];
         if (creativeTabs.drawInForegroundOfTab()) {
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
             this.fontRendererObj.drawString(I18n.format(creativeTabs.getTranslatedTabLabel()), 8, 6, 4210752);
         }
     }
@@ -453,8 +455,8 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
             this.drawCreativeTabHoveringText(I18n.format("inventory.binSlot"), mouseX, mouseY);
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(2896);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(2896);
     }
 
     @Override
@@ -496,7 +498,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 
     @Override
     public void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderHelper.enableGUIStandardItemLighting();
         CreativeTabs creativeTabs = CreativeTabs.creativeTabArray[selectedTabIndex];
 
@@ -510,7 +512,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
         this.mc.getTextureManager().bindTexture(new ResourceLocation("textures/gui/container/creative_inventory/tab_" + creativeTabs.getBackgroundImageName()));
         drawTexturedRect(this.guiLeft, this.guiTop, 0.0F, 0.0F, this.xSize, this.ySize);
         this.searchField.drawTextBox();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         int n = this.guiLeft + 175;
         int n2 = this.guiTop + 18;
         int n3 = n2 + 112;
@@ -596,18 +598,18 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
             guiTop += this.ySize - 4;
         }
 
-        GL11.glDisable(2896);
+        GLCompat.glDisable(2896);
         drawTexturedRect(n3, guiTop, n, n2, 28, b);
         floatValue = 100.0F;
         itemRender.zLevel = 100.0F;
         n3 += 6;
         guiTop += 8 + (isTabInFirstRow ? 1 : -1);
-        GL11.glEnable(2896);
-        GL11.glEnable(32826);
+        GLCompat.glEnable(2896);
+        GLCompat.glEnable(32826);
         ItemStack iconItemStack = creativeTabs.getIconItemStack();
         itemRender.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), iconItemStack, n3, guiTop);
         itemRender.renderItemOverlayIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), iconItemStack, n3, guiTop);
-        GL11.glDisable(2896);
+        GLCompat.glDisable(2896);
         itemRender.zLevel = 0.0F;
         floatValue = 0.0F;
     }

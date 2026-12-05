@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.IntEvent1;
 import com.cheatbreaker.client.event.IntEvent4;
@@ -158,10 +160,10 @@ public class PerspectiveMod extends AbstractBackgroundHudMod {
     public void applyTranslation(float f, float f2, float f3) {
         if (this.isEnabled()) {
             if (!this.centeredSwinging.getBooleanValue()) {
-                GL11.glTranslatef(f, f2, f3);
+                GLCompat.glTranslatef(f, f2, f3);
             }
         } else {
-            GL11.glTranslatef(f, f2, f3);
+            GLCompat.glTranslatef(f, f2, f3);
         }
     }
 

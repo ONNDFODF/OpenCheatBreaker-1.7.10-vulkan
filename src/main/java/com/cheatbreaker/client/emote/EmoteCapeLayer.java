@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.emote;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBiped;
@@ -27,12 +29,12 @@ public class EmoteCapeLayer {
                         && playerEmoteState.meshes != null
                         && playerEmoteState.meshes.model != null
                         && !playerEmoteState.meshes.model.meshes.isEmpty()) {
-                        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                         Minecraft.getMinecraft().getTextureManager().bindTexture(abstractClientPlayer.getLocationCape());
-                        GL11.glPushMatrix();
+                        GLCompat.glPushMatrix();
                         playerEmoteState.meshes.applyBoneTransform(playerEmoteState.meshes.model.meshes.get(0).armature.bonesByName.get("low_body"));
-                        GL11.glTranslatef(0.0F, 0.375F, 0.125F);
-                        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                        GLCompat.glTranslatef(0.0F, 0.375F, 0.125F);
+                        GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                         double d = abstractClientPlayer.capeX + (abstractClientPlayer.prevCapeX - abstractClientPlayer.capeX) * f3 - (abstractClientPlayer.prevPosX + (abstractClientPlayer.posX - abstractClientPlayer.prevPosX) * f3);
                         double d2 = abstractClientPlayer.capeY + (abstractClientPlayer.prevCapeY - abstractClientPlayer.capeY) * f3 - (abstractClientPlayer.prevPosY + (abstractClientPlayer.posY - abstractClientPlayer.prevPosY) * f3);
                         double d3 = abstractClientPlayer.capeZ + (abstractClientPlayer.prevCapeZ - abstractClientPlayer.capeZ) * f3 - (abstractClientPlayer.prevPosZ + (abstractClientPlayer.posZ - abstractClientPlayer.prevPosZ) * f3);
@@ -54,12 +56,12 @@ public class EmoteCapeLayer {
                             + MathHelper.sin((abstractClientPlayer.prevDistanceWalkedModified + (abstractClientPlayer.distanceWalkedModified - abstractClientPlayer.prevDistanceWalkedModified) * f3) * 6.0F)
                                 * 32.0F
                                 * (abstractClientPlayer.prevCameraYaw + (abstractClientPlayer.cameraYaw - abstractClientPlayer.prevCameraYaw) * f3);
-                        GL11.glRotatef(6.0F + f10 / 2.0F + f12, 1.0F, 0.0F, 0.0F);
-                        GL11.glRotatef(f11 / 2.0F, 0.0F, 0.0F, 1.0F);
-                        GL11.glRotatef(-f11 / 2.0F, 0.0F, 1.0F, 0.0F);
-                        GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                        GLCompat.glRotatef(6.0F + f10 / 2.0F + f12, 1.0F, 0.0F, 0.0F);
+                        GLCompat.glRotatef(f11 / 2.0F, 0.0F, 0.0F, 1.0F);
+                        GLCompat.glRotatef(-f11 / 2.0F, 0.0F, 1.0F, 0.0F);
+                        GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                         ((ModelBiped)this.renderPlayer.mainModel).renderCloak(0.0625F);
-                        GL11.glPopMatrix();
+                        GLCompat.glPopMatrix();
                     }
                 }
             }

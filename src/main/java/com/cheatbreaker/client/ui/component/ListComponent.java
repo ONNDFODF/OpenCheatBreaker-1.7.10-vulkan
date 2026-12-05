@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -47,7 +49,7 @@ public class ListComponent extends SettingComponent {
             .drawString(this.setting.getName().toUpperCase(), this.x + 10, this.y + 2, this.theme.getTextColor2Value());
         Minecraft minecraft = Minecraft.getMinecraft();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glEnable(32826);
+        GLCompat.glEnable(32826);
         RenderHelper.enableStandardItemLighting();
         RenderHelper.enableGUIStandardItemLighting();
         int n3 = 0;
@@ -81,7 +83,7 @@ public class ListComponent extends SettingComponent {
         }
 
         RenderHelper.disableStandardItemLighting();
-        GL11.glDisable(32826);
+        GLCompat.glDisable(32826);
         GlStateManager.disableBlend();
     }
 

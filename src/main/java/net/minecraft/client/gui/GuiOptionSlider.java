@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings.Options;
 import org.lwjgl.opengl.GL11;
@@ -49,7 +51,7 @@ public class GuiOptionSlider extends GuiButton {
                 this.displayString = mc.gameSettings.getKeyBinding(this.options);
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             drawTexturedRect(this.xPosition + (int)(this.sliderValue * (this.width - 8)), this.yPosition, 0.0F, 66.0F, 4, 20);
             drawTexturedRect(this.xPosition + (int)(this.sliderValue * (this.width - 8)) + 4, this.yPosition, 196.0F, 66.0F, 4, 20);
         }

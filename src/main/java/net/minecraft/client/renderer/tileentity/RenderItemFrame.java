@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -42,14 +44,14 @@ public class RenderItemFrame extends Render {
     }
 
     public void doRender(EntityItemFrame entityItemFrame, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         double d4 = entityItemFrame.posX - d - 0.5;
         double d5 = entityItemFrame.posY - d2 - 0.5;
         double d6 = entityItemFrame.posZ - d3 - 0.5;
         int n = entityItemFrame.intValue + Direction.offsetX[entityItemFrame.hangingDirection];
         int intValue2 = entityItemFrame.intValue2;
         int n2 = entityItemFrame.intValue3 + Direction.offsetZ[entityItemFrame.hangingDirection];
-        GL11.glTranslated(n - d4, intValue2 - d5, n2 - d6);
+        GLCompat.glTranslated(n - d4, intValue2 - d5, n2 - d6);
         if (entityItemFrame.getDisplayedItem() != null && entityItemFrame.getDisplayedItem().getItem() == Items.filled_map) {
             this.render(entityItemFrame);
         } else {
@@ -57,7 +59,7 @@ public class RenderItemFrame extends Render {
         }
 
         this.render2(entityItemFrame);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         this.render(entityItemFrame, d + Direction.offsetX[entityItemFrame.hangingDirection] * 0.3F, d2 - 0.25, d3 + Direction.offsetZ[entityItemFrame.hangingDirection] * 0.3F);
     }
 
@@ -66,77 +68,77 @@ public class RenderItemFrame extends Render {
     }
 
     public void render(EntityItemFrame entityItemFrame) {
-        GL11.glPushMatrix();
-        GL11.glRotatef(entityItemFrame.rotationYaw, 0.0F, 1.0F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glRotatef(entityItemFrame.rotationYaw, 0.0F, 1.0F, 0.0F);
         this.renderManager.renderEngine.bindTexture(TextureMap.locationBlocksTexture);
         Block planks = Blocks.planks;
         float f = 0.0625F;
         float f2 = 1.0F;
         float f3 = f2 / 2.0F;
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F - f3 + 0.0625F, 0.5F - f3 + 0.0625F, f, 0.5F + f3 - 0.0625F, 0.5F + f3 - 0.0625F);
         this.renderBlocks2.setOverrideBlockTexture(this.iIcon);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
         this.renderBlocks2.clearOverrideBlockTexture();
         this.renderBlocks2.unlockBlockBounds();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         this.renderBlocks2.setOverrideBlockTexture(Blocks.planks.getIcon(1, 2));
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F - f3, 0.5F - f3, f + 1.0E-4F, f + 0.5F - f3, 0.5F + f3);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F + f3 - f, 0.5F - f3, f + 1.0E-4F, 0.5F + f3, 0.5F + f3);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F - f3, 0.5F - f3, f, 0.5F + f3, f + 0.5F - f3);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F - f3, 0.5F + f3 - f, f, 0.5F + f3, 0.5F + f3);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         this.renderBlocks2.unlockBlockBounds();
         this.renderBlocks2.clearOverrideBlockTexture();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public void renderFrameItemAsBlock(EntityItemFrame entityItemFrame) {
-        GL11.glPushMatrix();
-        GL11.glRotatef(entityItemFrame.rotationYaw, 0.0F, 1.0F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glRotatef(entityItemFrame.rotationYaw, 0.0F, 1.0F, 0.0F);
         this.renderManager.renderEngine.bindTexture(TextureMap.locationBlocksTexture);
         Block planks = Blocks.planks;
         float f = 0.0625F;
         float f2 = 0.75F;
         float f3 = f2 / 2.0F;
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F - f3 + 0.0625F, 0.5F - f3 + 0.0625F, f * 0.5F, 0.5F + f3 - 0.0625F, 0.5F + f3 - 0.0625F);
         this.renderBlocks2.setOverrideBlockTexture(this.iIcon);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
         this.renderBlocks2.clearOverrideBlockTexture();
         this.renderBlocks2.unlockBlockBounds();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         this.renderBlocks2.setOverrideBlockTexture(Blocks.planks.getIcon(1, 2));
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F - f3, 0.5F - f3, f + 1.0E-4F, f + 0.5F - f3, 0.5F + f3);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F + f3 - f, 0.5F - f3, f + 1.0E-4F, 0.5F + f3, 0.5F + f3);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F - f3, 0.5F - f3, f, 0.5F + f3, f + 0.5F - f3);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.overrideBlockBounds(0.0, 0.5F - f3, 0.5F + f3 - f, f, 0.5F + f3, 0.5F + f3);
         this.renderBlocks2.renderBlockAsItem(planks, 0, 1.0F);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         this.renderBlocks2.unlockBlockBounds();
         this.renderBlocks2.clearOverrideBlockTexture();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public void render2(EntityItemFrame entityItemFrame) {
@@ -146,46 +148,46 @@ public class RenderItemFrame extends Render {
             Item item = entityItem.getEntityItem().getItem();
             entityItem.getEntityItem().stackSize = 1;
             entityItem.hoverStart = 0.0F;
-            GL11.glPushMatrix();
-            GL11.glTranslatef(-0.453125F * Direction.offsetX[entityItemFrame.hangingDirection], -0.18F, -0.453125F * Direction.offsetZ[entityItemFrame.hangingDirection]);
-            GL11.glRotatef(180.0F + entityItemFrame.rotationYaw, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-90 * entityItemFrame.getRotation(), 0.0F, 0.0F, 1.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(-0.453125F * Direction.offsetX[entityItemFrame.hangingDirection], -0.18F, -0.453125F * Direction.offsetZ[entityItemFrame.hangingDirection]);
+            GLCompat.glRotatef(180.0F + entityItemFrame.rotationYaw, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(-90 * entityItemFrame.getRotation(), 0.0F, 0.0F, 1.0F);
             switch (entityItemFrame.getRotation()) {
                 case 1:
-                    GL11.glTranslatef(-0.16F, -0.16F, 0.0F);
+                    GLCompat.glTranslatef(-0.16F, -0.16F, 0.0F);
                     break;
                 case 2:
-                    GL11.glTranslatef(0.0F, -0.32F, 0.0F);
+                    GLCompat.glTranslatef(0.0F, -0.32F, 0.0F);
                     break;
                 case 3:
-                    GL11.glTranslatef(0.16F, -0.16F, 0.0F);
+                    GLCompat.glTranslatef(0.16F, -0.16F, 0.0F);
             }
 
             if (!Reflector.postForgeBusEvent(Reflector.RenderItemInFrameEvent_Constructor, entityItemFrame, this)) {
                 if (item == Items.filled_map) {
                     this.renderManager.renderEngine.bindTexture(mapBackgroundTextures);
                     Tessellator instance = Tessellator.instance;
-                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     float f = 0.0078125F;
-                    GL11.glScalef(f, f, f);
+                    GLCompat.glScalef(f, f, f);
                     switch (entityItemFrame.getRotation()) {
                         case 0:
-                            GL11.glTranslatef(-64.0F, -87.0F, -1.5F);
+                            GLCompat.glTranslatef(-64.0F, -87.0F, -1.5F);
                             break;
                         case 1:
-                            GL11.glTranslatef(-66.5F, -84.5F, -1.5F);
+                            GLCompat.glTranslatef(-66.5F, -84.5F, -1.5F);
                             break;
                         case 2:
-                            GL11.glTranslatef(-64.0F, -82.0F, -1.5F);
+                            GLCompat.glTranslatef(-64.0F, -82.0F, -1.5F);
                             break;
                         case 3:
-                            GL11.glTranslatef(-61.5F, -84.5F, -1.5F);
+                            GLCompat.glTranslatef(-61.5F, -84.5F, -1.5F);
                     }
 
-                    GL11.glNormal3f(0.0F, 0.0F, -1.0F);
+                    GLCompat.glNormal3f(0.0F, 0.0F, -1.0F);
                     MapData mapData = Items.filled_map.getMapData(entityItem.getEntityItem(), entityItemFrame.worldObj);
-                    GL11.glTranslatef(0.0F, 0.0F, -1.0F);
+                    GLCompat.glTranslatef(0.0F, 0.0F, -1.0F);
                     if (mapData != null) {
                         this.minecraft.entityRenderer.getMapItemRenderer().draw(mapData, true);
                     }
@@ -225,7 +227,7 @@ public class RenderItemFrame extends Render {
                 }
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 
@@ -239,19 +241,19 @@ public class RenderItemFrame extends Render {
                 String displayName = entityItemFrame.getDisplayedItem().getDisplayName();
                 if (entityItemFrame.isSneaking()) {
                     FontRenderer fontRendererFromRenderManager = this.getFontRendererFromRenderManager();
-                    GL11.glPushMatrix();
-                    GL11.glTranslatef((float)d + 0.0F, (float)d2 + entityItemFrame.height + 0.5F, (float)d3);
-                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
-                    GL11.glScalef(-f2, -f2, f2);
-                    GL11.glDisable(2896);
-                    GL11.glTranslatef(0.0F, 0.25F / f2, 0.0F);
-                    GL11.glDepthMask(false);
-                    GL11.glEnable(3042);
-                    GL11.glBlendFunc(770, 771);
+                    GLCompat.glPushMatrix();
+                    GLCompat.glTranslatef((float)d + 0.0F, (float)d2 + entityItemFrame.height + 0.5F, (float)d3);
+                    GLCompat.glNormal3f(0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glScalef(-f2, -f2, f2);
+                    GLCompat.glDisable(2896);
+                    GLCompat.glTranslatef(0.0F, 0.25F / f2, 0.0F);
+                    GLCompat.glDepthMask(false);
+                    GLCompat.glEnable(3042);
+                    GLCompat.glBlendFunc(770, 771);
                     Tessellator instance = Tessellator.instance;
-                    GL11.glDisable(3553);
+                    GLCompat.glDisable(3553);
                     instance.startDrawingQuads();
                     int n = fontRendererFromRenderManager.getStringWidth(displayName) / 2;
                     instance.setColorRGBA_F(0.0F, 0.0F, 0.0F, 0.25F);
@@ -260,13 +262,13 @@ public class RenderItemFrame extends Render {
                     instance.addVertex(n + 1, 8.0, 0.0);
                     instance.addVertex(n + 1, -1.0, 0.0);
                     instance.draw();
-                    GL11.glEnable(3553);
-                    GL11.glDepthMask(true);
+                    GLCompat.glEnable(3553);
+                    GLCompat.glDepthMask(true);
                     fontRendererFromRenderManager.drawString(displayName, -fontRendererFromRenderManager.getStringWidth(displayName) / 2, 0, 553648127);
-                    GL11.glEnable(2896);
-                    GL11.glDisable(3042);
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glPopMatrix();
+                    GLCompat.glEnable(2896);
+                    GLCompat.glDisable(3042);
+                    GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GLCompat.glPopMatrix();
                 } else {
                     this.renderLivingLabel(entityItemFrame, displayName, d, d2, d3, 64);
                 }

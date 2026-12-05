@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -53,8 +55,8 @@ public class GuiRepair extends GuiContainer implements ICrafting {
 
     @Override
     public void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        GL11.glDisable(2896);
-        GL11.glDisable(3042);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(3042);
         this.fontRendererObj.drawString(I18n.format("container.repair"), 60, 6, 4210752);
         if (this.anvil.maximumCost > 0) {
             int n = 8453920;
@@ -86,7 +88,7 @@ public class GuiRepair extends GuiContainer implements ICrafting {
             }
         }
 
-        GL11.glEnable(2896);
+        GLCompat.glEnable(2896);
     }
 
     @Override
@@ -118,14 +120,14 @@ public class GuiRepair extends GuiContainer implements ICrafting {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) throws java.io.IOException {
         super.drawScreen(mouseX, mouseY, partialTicks);
-        GL11.glDisable(2896);
-        GL11.glDisable(3042);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(3042);
         this.nameField.drawTextBox();
     }
 
     @Override
     public void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(anvilResource);
         int n = (this.width - this.xSize) / 2;
         int n2 = (this.height - this.ySize) / 2;

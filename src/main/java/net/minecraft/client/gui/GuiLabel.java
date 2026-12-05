@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -23,9 +25,9 @@ public class GuiLabel extends Gui {
 
     public void drawLabel(Minecraft mc, int mouseX, int mouseY) {
         if (this.visible) {
-            GL11.glEnable(3042);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-            GL11.glBlendFunc(770, 771);
+            GLCompat.glBlendFunc(770, 771);
             this.drawLabelBackground(mc, mouseX, mouseY);
             int n = this.y + this.height / 2 + this.borderThickness / 2;
             int n2 = n - this.list.size() * 10 / 2;

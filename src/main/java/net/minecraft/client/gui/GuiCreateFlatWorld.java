@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderItem;
@@ -108,7 +110,7 @@ public class GuiCreateFlatWorld extends GuiScreen {
 
         public void render(int n, int n2, ItemStack itemStack) {
             this.process3(n + 1, n2 + 1);
-            GL11.glEnable(32826);
+            GLCompat.glEnable(32826);
             if (itemStack != null) {
                 RenderHelper.enableGUIStandardItemLighting();
                 GuiCreateFlatWorld.renderItem
@@ -116,7 +118,7 @@ public class GuiCreateFlatWorld extends GuiScreen {
                 RenderHelper.disableStandardItemLighting();
             }
 
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
         }
 
         public void process3(int n, int n2) {
@@ -124,7 +126,7 @@ public class GuiCreateFlatWorld extends GuiScreen {
         }
 
         public void process(int n, int n2, int n3, int n4) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GuiCreateFlatWorld.this.mc.getTextureManager().bindTexture(Gui.statIcons);
             float f = 0.0078125F;
             float f2 = 0.0078125F;

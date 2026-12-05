@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
@@ -15,12 +17,12 @@ public class WaypointRenderer extends Render {
 
     public void renderBeam(Waypoint waypoint, double d, double d2, double d3, float f, double d4) {
         Tessellator instance = Tessellator.instance;
-        GL11.glDisable(3553);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
-        GL11.glDepthMask(false);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 1);
+        GLCompat.glDisable(3553);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(2912);
+        GLCompat.glDepthMask(false);
+        GLCompat.glEnable(3042);
+        GLCompat.glBlendFunc(770, 1);
         short s = 256;
         float f2 = 0.06F;
         double d5 = 1.05;
@@ -69,11 +71,11 @@ public class WaypointRenderer extends Render {
             instance.draw();
         }
 
-        GL11.glDisable(3042);
-        GL11.glEnable(2912);
-        GL11.glEnable(2896);
-        GL11.glEnable(3553);
-        GL11.glDepthMask(true);
+        GLCompat.glDisable(3042);
+        GLCompat.glEnable(2912);
+        GLCompat.glEnable(2896);
+        GLCompat.glEnable(3553);
+        GLCompat.glDepthMask(true);
     }
 
     @Override
@@ -86,7 +88,7 @@ public class WaypointRenderer extends Render {
     }
 
     public void renderLabel(Waypoint waypoint, String str, double d, double d2, double d3, int n, double d4) {
-        GL11.glAlphaFunc(516, 0.1F);
+        GLCompat.glAlphaFunc(516, 0.1F);
         if (d4 <= this.minimapSettings.waypointMaxDistance || this.minimapSettings.waypointMaxDistance < 0) {
             str = str + " [" + (int)d4 + "m]";
             double d5 = this.minimapSettings.mc.gameSettings.getOptionFloatValue(Options.RENDER_DISTANCE) * 16.0F * 0.75;
@@ -100,26 +102,26 @@ public class WaypointRenderer extends Render {
 
             FontRenderer fontRendererFromRenderManager = this.getFontRendererFromRenderManager();
             float f = ((float)d6 * 0.1F + 1.0F) * 0.0266F;
-            GL11.glPushMatrix();
-            GL11.glTranslatef((float)d + 0.5F, (float)d2 + 1.3F, (float)d3 + 0.5F);
-            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
-            GL11.glScalef(-f, -f, f);
-            GL11.glDisable(2896);
-            GL11.glDisable(2912);
-            GL11.glDepthMask(false);
-            GL11.glDisable(2929);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef((float)d + 0.5F, (float)d2 + 1.3F, (float)d3 + 0.5F);
+            GLCompat.glNormal3f(0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+            GLCompat.glScalef(-f, -f, f);
+            GLCompat.glDisable(2896);
+            GLCompat.glDisable(2912);
+            GLCompat.glDepthMask(false);
+            GLCompat.glDisable(2929);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFunc(770, 771);
             Tessellator instance = Tessellator.instance;
             byte b = 0;
-            GL11.glDisable(3553);
+            GLCompat.glDisable(3553);
             int n2 = fontRendererFromRenderManager.getStringWidth(str) / 2;
             int waypointBoxPadding = this.minimapSettings.waypointBoxPadding;
-            GL11.glEnable(2929);
+            GLCompat.glEnable(2929);
             if (d4 < d5) {
-                GL11.glDepthMask(true);
+                GLCompat.glDepthMask(true);
             }
 
             float f2 = d4 < 30.0 ? (float)d4 / 30.0F : 1.0F;
@@ -127,8 +129,8 @@ public class WaypointRenderer extends Render {
                 f2 = 0.2F;
             }
 
-            GL11.glEnable(32823);
-            GL11.glPolygonOffset(1.0F, 3.0F);
+            GLCompat.glEnable(32823);
+            GLCompat.glPolygonOffset(1.0F, 3.0F);
             instance.startDrawingQuads();
             instance.setColorRGBA_F(0.0F, 0.0F, 0.0F, 0.4F * f2);
             instance.addVertex(-n2 - waypointBoxPadding, -waypointBoxPadding + b, 0.0);
@@ -137,7 +139,7 @@ public class WaypointRenderer extends Render {
             instance.addVertex(n2 + waypointBoxPadding, -waypointBoxPadding + b, 0.0);
             instance.draw();
             if (this.minimapSettings.waypointBorder) {
-                GL11.glPolygonOffset(1.0F, 2.0F);
+                GLCompat.glPolygonOffset(1.0F, 2.0F);
                 float f3 = 0.9F * f2;
                 this.drawColoredQuad(instance, -n2 - waypointBoxPadding, -waypointBoxPadding + b, n2 + waypointBoxPadding, -waypointBoxPadding + 1 + b, waypoint, f3);
                 this.drawColoredQuad(instance, -n2 - waypointBoxPadding, 8 + waypointBoxPadding + b, n2 + waypointBoxPadding, 9 + waypointBoxPadding + b, waypoint, f3);
@@ -145,17 +147,17 @@ public class WaypointRenderer extends Render {
                 this.drawColoredQuad(instance, n2 + waypointBoxPadding - 1, -waypointBoxPadding + b, n2 + waypointBoxPadding, 9 + waypointBoxPadding + b, waypoint, f3);
             }
 
-            GL11.glDisable(32823);
-            GL11.glEnable(3553);
+            GLCompat.glDisable(32823);
+            GLCompat.glEnable(3553);
             int n3 = 16777215 | (int)(255.0F * f2) << 24;
             fontRendererFromRenderManager.drawString(str, -n2, b, n3, this.minimapSettings.waypointTextShadow);
-            GL11.glEnable(2929);
-            GL11.glDepthMask(true);
-            GL11.glEnable(2912);
-            GL11.glEnable(2896);
-            GL11.glDisable(3042);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glPopMatrix();
+            GLCompat.glEnable(2929);
+            GLCompat.glDepthMask(true);
+            GLCompat.glEnable(2912);
+            GLCompat.glEnable(2896);
+            GLCompat.glDisable(3042);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glPopMatrix();
         }
     }
 

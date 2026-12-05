@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelEnderCrystal;
 import net.minecraft.client.renderer.entity.Render;
@@ -20,13 +22,13 @@ public class RenderEnderCrystal extends Render {
 
     public void doRender(EntityEnderCrystal entityEnderCrystal, double d, double d2, double d3, float f, float f2) {
         float f3 = entityEnderCrystal.innerRotation + f2;
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
         this.bindTexture(enderCrystalTextures);
         float f4 = MathHelper.sin(f3 * 0.2F) / 2.0F + 0.5F;
         f4 += f4 * f4;
         this.model.render(entityEnderCrystal, 0.0F, f3 * 3.0F, f4 * 0.2F, 0.0F, 0.0F, 0.0625F);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public ResourceLocation getEntityTexture(EntityEnderCrystal entityEnderCrystal) {

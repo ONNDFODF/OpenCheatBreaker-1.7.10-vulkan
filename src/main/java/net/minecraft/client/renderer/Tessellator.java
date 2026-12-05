@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.EventBus;
 import com.cheatbreaker.client.event.TessellatorColorOpaqueEvent;
@@ -93,51 +95,51 @@ public class Tessellator {
             ((Buffer)this.byteBuffer).limit(this.rawBufferIndex * 4);
             if (this.hasTexture) {
                 ((Buffer)this.floatBuffer).position(3);
-                GL11.glTexCoordPointer(2, 32, this.floatBuffer);
-                GL11.glEnableClientState(32888);
+                GLCompat.glTexCoordPointer(2, 32, this.floatBuffer);
+                GLCompat.glEnableClientState(32888);
             }
 
             if (this.hasBrightness) {
                 OpenGlHelper.setClientActiveTexture(OpenGlHelper.lightmapTexUnit);
                 ((Buffer)this.shortBuffer).position(14);
-                GL11.glTexCoordPointer(2, 32, this.shortBuffer);
-                GL11.glEnableClientState(32888);
+                GLCompat.glTexCoordPointer(2, 32, this.shortBuffer);
+                GLCompat.glEnableClientState(32888);
                 OpenGlHelper.setClientActiveTexture(OpenGlHelper.defaultTexUnit);
             }
 
             if (this.hasColor) {
                 ((Buffer)this.byteBuffer).position(20);
-                GL11.glColorPointer(4, true, 32, this.byteBuffer);
-                GL11.glEnableClientState(32886);
+                GLCompat.glColorPointer(4, true, 32, this.byteBuffer);
+                GLCompat.glEnableClientState(32886);
             }
 
             if (this.hasNormals) {
                 ((Buffer)this.byteBuffer).position(24);
-                GL11.glNormalPointer(32, this.byteBuffer);
-                GL11.glEnableClientState(32885);
+                GLCompat.glNormalPointer(32, this.byteBuffer);
+                GLCompat.glEnableClientState(32885);
             }
 
             ((Buffer)this.floatBuffer).position(0);
-            GL11.glVertexPointer(3, 32, this.floatBuffer);
-            GL11.glEnableClientState(32884);
-            GL11.glDrawArrays(this.drawMode, 0, this.vertexCount);
-            GL11.glDisableClientState(32884);
+            GLCompat.glVertexPointer(3, 32, this.floatBuffer);
+            GLCompat.glEnableClientState(32884);
+            GLCompat.glDrawArrays(this.drawMode, 0, this.vertexCount);
+            GLCompat.glDisableClientState(32884);
             if (this.hasTexture) {
-                GL11.glDisableClientState(32888);
+                GLCompat.glDisableClientState(32888);
             }
 
             if (this.hasBrightness) {
                 OpenGlHelper.setClientActiveTexture(OpenGlHelper.lightmapTexUnit);
-                GL11.glDisableClientState(32888);
+                GLCompat.glDisableClientState(32888);
                 OpenGlHelper.setClientActiveTexture(OpenGlHelper.defaultTexUnit);
             }
 
             if (this.hasColor) {
-                GL11.glDisableClientState(32886);
+                GLCompat.glDisableClientState(32886);
             }
 
             if (this.hasNormals) {
-                GL11.glDisableClientState(32885);
+                GLCompat.glDisableClientState(32885);
             }
         }
 
@@ -420,17 +422,17 @@ public class Tessellator {
             int n4 = n * 4;
             int n5 = n3 * 4;
             ((Buffer)this.floatBuffer).position(3);
-            GL11.glTexCoordPointer(2, 32, this.floatBuffer);
+            GLCompat.glTexCoordPointer(2, 32, this.floatBuffer);
             OpenGlHelper.setClientActiveTexture(OpenGlHelper.lightmapTexUnit);
             ((Buffer)this.shortBuffer).position(14);
-            GL11.glTexCoordPointer(2, 32, this.shortBuffer);
-            GL11.glEnableClientState(32888);
+            GLCompat.glTexCoordPointer(2, 32, this.shortBuffer);
+            GLCompat.glEnableClientState(32888);
             OpenGlHelper.setClientActiveTexture(OpenGlHelper.defaultTexUnit);
             ((Buffer)this.byteBuffer).position(20);
-            GL11.glColorPointer(4, true, 32, this.byteBuffer);
+            GLCompat.glColorPointer(4, true, 32, this.byteBuffer);
             ((Buffer)this.floatBuffer).position(0);
-            GL11.glVertexPointer(3, 32, this.floatBuffer);
-            GL11.glDrawArrays(this.drawMode, n4, n5);
+            GLCompat.glVertexPointer(3, 32, this.floatBuffer);
+            GLCompat.glDrawArrays(this.drawMode, n4, n5);
         }
     }
 

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.event.ScaledResolutionEvent7;
@@ -215,7 +217,7 @@ public class ScoreboardMod extends AbstractHudMod {
                 );
         }
 
-        GL11.glTranslatef(0.0F, this.hudHeight, 0.0F);
+        GLCompat.glTranslatef(0.0F, this.hudHeight, 0.0F);
         int n = 0;
 
         for (Score score : (Iterable<Score>)sortedScores) {

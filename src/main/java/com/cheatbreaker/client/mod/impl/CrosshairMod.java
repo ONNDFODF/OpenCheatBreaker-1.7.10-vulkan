@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.ScaledResolutionIntEvent;
 import com.cheatbreaker.client.mod.AbstractMod;
@@ -69,7 +71,7 @@ public class CrosshairMod extends AbstractMod {
 
         float f3 = f / floatValue;
         float f4 = f2 / floatValue;
-        GL11.glScalef(floatValue, floatValue, floatValue);
+        GLCompat.glScalef(floatValue, floatValue, floatValue);
         float floatValue2 = this.size.getFloatValue();
         float floatValue3 = this.gap.getFloatValue();
         float floatValue4 = this.thickness.getFloatValue();
@@ -79,7 +81,7 @@ public class CrosshairMod extends AbstractMod {
         boolean booleanValue = this.outline.getBooleanValue();
         GlStateManager.color((intValue >> 16 & 0xFF) / 255.0F, (intValue >> 8 & 0xFF) / 255.0F, (intValue & 0xFF) / 255.0F, (intValue >> 24 & 0xFF) / 255.0F);
         this.mc.getTextureManager().bindTexture(Gui.icons);
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
         if ((Boolean)this.usePackCrosshair.getValue()) {
             if ((Boolean)this.vanillaBlending.getValue()) {
                 OpenGlHelper.glBlendFunc(775, 769, 1, 0);
@@ -242,7 +244,7 @@ public class CrosshairMod extends AbstractMod {
     @Override
     public void renderPreview(int n, int n2, int n3, int n4) {
         GlStateManager.pushMatrix();
-        GL11.glScalef(2.0F, 2.0F, 0.0F);
+        GLCompat.glScalef(2.0F, 2.0F, 0.0F);
         float f = 6.0F;
         float f2 = 4.0F;
         float f3 = 2.0F;

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.ClientTickEvent;
 import com.cheatbreaker.client.event.RenderGlobalFloatEvent;
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
@@ -579,8 +581,8 @@ public class LyricsHudMod extends AbstractMod {
         font.setUnicodeFlag(true);
 
         try {
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GLCompat.glEnable(GL11.GL_BLEND);
+            GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             this.renderPov(event.getScaledResolution());
         } catch (Throwable throwable) {
             this.logError("pov", throwable);
@@ -655,8 +657,8 @@ public class LyricsHudMod extends AbstractMod {
         this.worldCaps = GlCaps.save();
 
         try {
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GLCompat.glEnable(GL11.GL_BLEND);
+            GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             this.prepareTextState();
             float glowAmount = this.glowStrength.getFloatValue();
 
@@ -690,7 +692,7 @@ public class LyricsHudMod extends AbstractMod {
             this.logError("3d", throwable);
         } finally {
             this.glowPass = false;
-            GL11.glDepthMask(true);
+            GLCompat.glDepthMask(true);
 
             if (this.worldCaps != null) {
                 GlCaps.restore(this.worldCaps);
@@ -740,25 +742,25 @@ public class LyricsHudMod extends AbstractMod {
     /** 对应 LegacyGfx.prepareTextState + LegacyWorld.begin：关光照贴图、开混合、关深度 */
     private void prepareTextState() {
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GLCompat.glDisable(GL11.GL_TEXTURE_2D);
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
-        GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_FOG);
-        GL11.glDisable(GL11.GL_ALPHA_TEST);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glDepthMask(false);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glEnable(GL11.GL_TEXTURE_2D);
+        GLCompat.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
+        GLCompat.glDisable(GL11.GL_LIGHTING);
+        GLCompat.glDisable(GL11.GL_FOG);
+        GLCompat.glDisable(GL11.GL_ALPHA_TEST);
+        GLCompat.glDisable(GL11.GL_CULL_FACE);
+        GLCompat.glEnable(GL11.GL_BLEND);
+        GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GLCompat.glDisable(GL11.GL_DEPTH_TEST);
+        GLCompat.glDepthMask(false);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void restoreTextState() {
-        GL11.glDepthMask(true);
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDepthMask(true);
+        GLCompat.glEnable(GL11.GL_DEPTH_TEST);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private float strW(String text) {
@@ -1011,15 +1013,15 @@ public class LyricsHudMod extends AbstractMod {
         }
 
         float s = 0.03F * this.scale.getFloatValue() * (this.distance.getFloatValue() / 6.5F);
-        GL11.glPushMatrix();
-        GL11.glTranslated(rx, ry + lift, rz);
-        GL11.glRotatef(-yaw, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(pitch, 1.0F, 0.0F, 0.0F);
-        GL11.glScalef(-s, -s, s);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslated(rx, ry + lift, rz);
+        GLCompat.glRotatef(-yaw, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(pitch, 1.0F, 0.0F, 0.0F);
+        GLCompat.glScalef(-s, -s, s);
 
         this.drawAnimated(f.lines, pos - f.startMs, f.revealMs, alphaMul, this.wordPop.getBooleanValue() ? f.charTimes : null);
         this.drawTranslation(f.translation, pos - f.startMs, f.revealMs, alphaMul, f.lines.size() * LINE_HEIGHT / 2.0F + 2.5F, TRANSLATION_SCALE);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     private void drawFading(long pos) {
@@ -1123,11 +1125,11 @@ public class LyricsHudMod extends AbstractMod {
         float baseline = y + 7.6F;
 
         if (shadow) {
-            GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.45F * a);
+            GLCompat.glColor4f(0.0F, 0.0F, 0.0F, 0.45F * a);
             CjkFont.drawCharTransformed(c, x + 0.6F, baseline + 0.6F, LYRIC_SIZE, CjkFont.LYRIC, px, py, rot, sc, dx, dy);
         }
 
-        GL11.glColor4f(r, g, b, a);
+        GLCompat.glColor4f(r, g, b, a);
         CjkFont.drawCharTransformed(c, x, baseline, LYRIC_SIZE, CjkFont.LYRIC, px, py, rot, sc, dx, dy);
     }
 
@@ -1237,9 +1239,9 @@ public class LyricsHudMod extends AbstractMod {
 
         int seed = lines.hashCode();
         long frame = System.currentTimeMillis() * Math.max(1, this.wiggleFps.getIntValue()) / 1000L;
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, top, 0.0F);
-        GL11.glScalef(scale, scale, 1.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(0.0F, top, 0.0F);
+        GLCompat.glScalef(scale, scale, 1.0F);
         List<Glyph> glyphs = new ArrayList<Glyph>();
         float y = 0.0F;
 
@@ -1284,7 +1286,7 @@ public class LyricsHudMod extends AbstractMod {
 
         CjkFont.endBatch();
 
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     /* ------------------------------------------------------------------ */
@@ -1590,10 +1592,10 @@ public class LyricsHudMod extends AbstractMod {
     }
 
     private void drawCentered(String text, float centerX, float y, float textScale, int color) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef(centerX, y, 0.0F);
-        GL11.glScalef(textScale, textScale, 1.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(centerX, y, 0.0F);
+        GLCompat.glScalef(textScale, textScale, 1.0F);
         this.mc.fontRendererObj.drawString(text, -this.mc.fontRendererObj.getStringWidth(text) / 2.0F, 0.0F, color, true);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 }

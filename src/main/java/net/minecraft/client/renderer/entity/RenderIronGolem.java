@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelIronGolem;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.texture.TextureMap;
@@ -33,29 +35,29 @@ public class RenderIronGolem extends RenderLiving {
             float f4 = 13.0F;
             float f5 = entityIronGolem.limbSwing - entityIronGolem.limbSwingAmount * (1.0F - f3) + 6.0F;
             float f6 = (Math.abs(f5 % f4 - f4 * 0.5F) - f4 * 0.25F) / (f4 * 0.25F);
-            GL11.glRotatef(6.5F * f6, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(6.5F * f6, 0.0F, 0.0F, 1.0F);
         }
     }
 
     public void renderEquippedItems(EntityIronGolem entityIronGolem, float f) {
         super.renderEquippedItems(entityIronGolem, f);
         if (entityIronGolem.getHoldRoseTick() != 0) {
-            GL11.glEnable(32826);
-            GL11.glPushMatrix();
-            GL11.glRotatef(5.0F + 180.0F * this.ironGolemModel.ironGolemRightArm.rotateAngleX / (float) Math.PI, 1.0F, 0.0F, 0.0F);
-            GL11.glTranslatef(-0.6875F, 1.25F, -0.9375F);
-            GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glEnable(32826);
+            GLCompat.glPushMatrix();
+            GLCompat.glRotatef(5.0F + 180.0F * this.ironGolemModel.ironGolemRightArm.rotateAngleX / (float) Math.PI, 1.0F, 0.0F, 0.0F);
+            GLCompat.glTranslatef(-0.6875F, 1.25F, -0.9375F);
+            GLCompat.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
             float f2 = 0.8F;
-            GL11.glScalef(f2, -f2, f2);
+            GLCompat.glScalef(f2, -f2, f2);
             int brightnessForRender = entityIronGolem.getBrightnessForRender(f);
             int n = brightnessForRender % 65536;
             int n2 = brightnessForRender / 65536;
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n / 1.0F, n2 / 1.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(TextureMap.locationBlocksTexture);
             this.renderBlocks.renderBlockAsItem(Blocks.red_flower, 0, 1.0F);
-            GL11.glPopMatrix();
-            GL11.glDisable(32826);
+            GLCompat.glPopMatrix();
+            GLCompat.glDisable(32826);
         }
     }
 

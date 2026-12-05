@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -32,7 +34,7 @@ public class RenderHorse extends RenderLiving {
             f2 *= 0.92F;
         }
 
-        GL11.glScalef(f2, f2, f2);
+        GLCompat.glScalef(f2, f2, f2);
         super.preRenderCallback(entityHorse, f);
     }
 

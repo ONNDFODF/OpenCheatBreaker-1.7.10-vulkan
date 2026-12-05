@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.cosmetic.SkinModel;
 import com.cheatbreaker.client.ui.notification.Notification;
 import java.awt.image.BufferedImage;
@@ -58,27 +60,27 @@ public class PlayerViewer {
         }
 
         float f7 = 70.0F;
-        GL11.glEnable(2903);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(f, f2, 50.0F);
-        GL11.glScalef(-f7, f7, f7);
-        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        GLCompat.glEnable(2903);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(f, f2, 50.0F);
+        GLCompat.glScalef(-f7, f7, f7);
+        GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
         float renderYawOffset = previewPlayer2.renderYawOffset;
-        GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
         RenderHelper.enableStandardItemLighting();
-        GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-((float)Math.atan(f4 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(-((float)Math.atan(f4 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
         previewPlayer2.renderYawOffset = (float)Math.atan(f3 / 40.0F) * 20.0F - yaw;
         previewPlayer2.rotationYaw = (float)Math.atan(f3 / 40.0F) * 40.0F - yaw;
         previewPlayer2.rotationPitch = -((float)Math.atan(f4 / 40.0F)) * 20.0F;
         previewPlayer2.rotationYawHead = previewPlayer2.rotationYaw;
         previewPlayer2.prevRotationYawHead = previewPlayer2.rotationYaw;
-        GL11.glTranslatef(0.0F, previewPlayer2.yOffset - 0.7F, 0.0F);
+        GLCompat.glTranslatef(0.0F, previewPlayer2.yOffset - 0.7F, 0.0F);
         RenderManager.instance.playerViewY = 180.0F;
         if (flag && !dragging) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.9F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 0.9F);
         } else {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         RenderManager.instance.renderEntityWithPosYaw(previewPlayer2, 0.0, 0.0, 0.0, 0.0F, 1.0F);
@@ -87,11 +89,11 @@ public class PlayerViewer {
         previewPlayer2.rotationPitch = 0.0F;
         previewPlayer2.prevRotationYawHead = 0.0F;
         previewPlayer2.rotationYawHead = 0.0F;
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         RenderHelper.disableStandardItemLighting();
-        GL11.glDisable(32826);
+        GLCompat.glDisable(32826);
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
     }
 

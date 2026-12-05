@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.audio.SoundCategory;
@@ -105,7 +107,7 @@ public class GuiScreenOptionsSounds extends GuiScreen {
                     this.displayString = this.text + ": " + GuiScreenOptionsSounds.this.getSoundVolume(this.soundCategory);
                 }
 
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 drawTexturedRect(this.xPosition + (int)(this.floatValue2 * (this.width - 8)), this.yPosition, 0.0F, 66.0F, 4, 20);
                 drawTexturedRect(this.xPosition + (int)(this.floatValue2 * (this.width - 8)) + 4, this.yPosition, 196.0F, 66.0F, 4, 20);
             }

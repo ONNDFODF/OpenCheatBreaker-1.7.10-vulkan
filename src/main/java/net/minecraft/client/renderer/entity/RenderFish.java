@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.IntEvent3;
 import com.cheatbreaker.client.event.SimpleEvent31;
@@ -16,10 +18,10 @@ public class RenderFish extends Render {
     public static ResourceLocation PARTICLES = new ResourceLocation("textures/particle/particles.png");
 
     public void doRender(EntityFishHook entityFishHook, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
-        GL11.glEnable(32826);
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glEnable(32826);
+        GLCompat.glScalef(0.5F, 0.5F, 0.5F);
         this.bindEntityTexture(entityFishHook);
         Tessellator instance = Tessellator.instance;
         byte b = 1;
@@ -31,8 +33,8 @@ public class RenderFish extends Render {
         float f7 = 1.0F;
         float f8 = 0.5F;
         float f9 = 0.5F;
-        GL11.glRotatef(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
         instance.startDrawingQuads();
         instance.setNormal(0.0F, 1.0F, 0.0F);
         instance.addVertexWithUV(0.0F - f8, 0.0F - f9, 0.0, f3, f6);
@@ -40,8 +42,8 @@ public class RenderFish extends Render {
         instance.addVertexWithUV(f7 - f8, 1.0F - f9, 0.0, f4, f5);
         instance.addVertexWithUV(0.0F - f8, 1.0F - f9, 0.0, f3, f5);
         instance.draw();
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
+        GLCompat.glDisable(32826);
+        GLCompat.glPopMatrix();
         if (entityFishHook.angler != null) {
             float swingProgress = entityFishHook.angler.getSwingProgress(f2);
             float sin = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
@@ -69,8 +71,8 @@ public class RenderFish extends Render {
             double d11 = (float)(d4 - d8);
             double d12 = (float)(d5 - d9);
             double d13 = (float)(d6 - d10);
-            GL11.glDisable(3553);
-            GL11.glDisable(2896);
+            GLCompat.glDisable(3553);
+            GLCompat.glDisable(2896);
             instance.startDrawing(3);
             int n = -16777216;
             IntEvent3 intEvent3 = new IntEvent3(n);
@@ -86,8 +88,8 @@ public class RenderFish extends Render {
 
             instance.draw();
             CheatBreaker.getInstance().getEventBus().handleEvent(new SimpleEvent31());
-            GL11.glEnable(2896);
-            GL11.glEnable(3553);
+            GLCompat.glEnable(2896);
+            GLCompat.glEnable(3553);
         }
     }
 

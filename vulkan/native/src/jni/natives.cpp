@@ -20,6 +20,8 @@
 #include <algorithm>
 #include <initializer_list>
 
+#include "jni/window_size.h"
+
 using namespace at;
 
 #define RENDERER()            \
@@ -37,7 +39,10 @@ AT_EXPORT(void, initialize)(JNIEnv *env, jclass, jlong window, jlong getInstance
         system.createSurface = reinterpret_cast<decltype(system.createSurface)>(createSurface);
         system.destroySurface = reinterpret_cast<decltype(system.destroySurface)>(destroySurface);
         system.getInstanceProcAddr = reinterpret_cast<decltype(system.getInstanceProcAddr)>(getInstanceProcAddr);
-        system.windowSize = reinterpret_cast<WindowSizeFunction>(windowSize);
+        // OpenCheatBreaker：windowSize 传 0 时用 GetClientRect 的默认实现（jni/window_size.cpp）
+        system.windowSize = windowSize != 0
+                                ? reinterpret_cast<WindowSizeFunction>(windowSize)
+                                : &at::jni::defaultWindowSize;
         system.nativeWindow = pointer<void>(nativeWindow);
         Renderer::initialize(system, validation, jvm::string(env, cacheFile));
     });

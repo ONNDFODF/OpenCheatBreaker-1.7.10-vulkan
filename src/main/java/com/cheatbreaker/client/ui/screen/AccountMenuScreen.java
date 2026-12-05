@@ -1,5 +1,9 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GluCompat;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import java.io.File;
 import java.util.ArrayList;
@@ -13,7 +17,6 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.optifine.GlStateManager;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.Project;
 
 public abstract class AccountMenuScreen extends UIScreen {
     public String text = "";
@@ -58,21 +61,21 @@ public abstract class AccountMenuScreen extends UIScreen {
         // 原本这里是 panorama 天空盒：解绑 FBO → 256x256 视口画 6 面全景截图 →
         // 复制 7 次做模糊叠加 → 重新绑定 FBO → 再用全屏 quad 采样那张纹理。
         // 现改为纯色背景，直接在当前 FBO 上清一个深色底（GUI 随后画在上面）。
-        GL11.glClearColor(0.07F, 0.07F, 0.09F, 1.0F);
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        GLCompat.glClearColor(0.07F, 0.07F, 0.09F, 1.0F);
+        GLCompat.glClear(GL11.GL_COLOR_BUFFER_BIT);
     }
 
     public void copyToSkyboxTexture() {
         this.mc.getTextureManager().bindTexture(this.resourceLocation);
-        GL11.glTexParameteri(3553, 10241, 9729);
-        GL11.glTexParameteri(3553, 10240, 9729);
-        GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
+        GLCompat.glTexParameteri(3553, 10241, 9729);
+        GLCompat.glTexParameteri(3553, 10240, 9729);
+        GLCompat.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
         GlStateManager.enableBlend();
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         GlStateManager.colorMask(true, true, true, false);
         Tessellator instance = Tessellator.instance;
         instance.startDrawingQuads();
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
         byte b = 3;
 
         for (int i = 0; i < b; i++) {
@@ -87,7 +90,7 @@ public abstract class AccountMenuScreen extends UIScreen {
         }
 
         instance.draw();
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
         GlStateManager.colorMask(true, true, true, true);
     }
 
@@ -104,7 +107,7 @@ public abstract class AccountMenuScreen extends UIScreen {
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
-        Project.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
+        GluCompat.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
         GlStateManager.matrixMode(5888);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
@@ -112,8 +115,8 @@ public abstract class AccountMenuScreen extends UIScreen {
         GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
         GlStateManager.enableBlend();
-        GL11.glDisable(3008);
-        GL11.glDisable(2884);
+        GLCompat.glDisable(3008);
+        GLCompat.glDisable(2884);
         GlStateManager.depthMask(false);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         byte b = 8;
@@ -123,7 +126,7 @@ public abstract class AccountMenuScreen extends UIScreen {
             float f2 = ((float)(i % b) / b - 0.5F) / 64.0F;
             float f3 = ((float)(i / b) / b - 0.5F) / 64.0F;
             float f4 = 0.0F;
-            GL11.glTranslatef(f2, f3, f4);
+            GLCompat.glTranslatef(f2, f3, f4);
             GlStateManager.rotate(MathHelper.sin((panoramaTimer + f) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(-(panoramaTimer + f) * 0.39240506F * 0.2548387F, 0.0F, 1.0F, 0.0F);
 
@@ -172,8 +175,8 @@ public abstract class AccountMenuScreen extends UIScreen {
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
         GlStateManager.depthMask(true);
-        GL11.glEnable(2884);
-        GL11.glEnable(2929);
+        GLCompat.glEnable(2884);
+        GLCompat.glEnable(2929);
     }
 
     @Override

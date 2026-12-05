@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.emote;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.cosmetic.Cosmetic;
 import com.cheatbreaker.client.cosmetic.CosmeticType;
@@ -108,16 +110,16 @@ public class BlockModelParser {
     }
 
     public void render() {
-        GL11.glPushMatrix();
-        GL11.glTranslatef(this.translation[0] / 16.0F, this.translation[1] / 16.0F, this.translation[2] / 16.0F);
-        GL11.glRotatef(this.rotation[1], 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(this.rotation[0], 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(this.rotation[2], 0.0F, 0.0F, 1.0F);
-        GL11.glScalef(this.scale[0], this.scale[1], this.scale[2]);
-        GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(this.translation[0] / 16.0F, this.translation[1] / 16.0F, this.translation[2] / 16.0F);
+        GLCompat.glRotatef(this.rotation[1], 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(this.rotation[0], 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(this.rotation[2], 0.0F, 0.0F, 1.0F);
+        GLCompat.glScalef(this.scale[0], this.scale[1], this.scale[2]);
+        GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
         Tessellator instance = Tessellator.instance;
-        boolean glIsEnabled = GL11.glIsEnabled(2884);
-        GL11.glEnable(2884);
+        boolean glIsEnabled = GLCompat.glIsEnabled(2884);
+        GLCompat.glEnable(2884);
 
         try {
             for (Entry entry : this.quads.entrySet()) {
@@ -137,10 +139,10 @@ public class BlockModelParser {
             }
         } finally {
             if (!glIsEnabled) {
-                GL11.glDisable(2884);
+                GLCompat.glDisable(2884);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 
@@ -192,12 +194,12 @@ public class BlockModelParser {
     }
 
     public void renderScaled() {
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 0.25F, 0.0F);
-        GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glScalef(0.625F, 0.625F, 0.625F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(0.0F, 0.25F, 0.0F);
+        GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glScalef(0.625F, 0.625F, 0.625F);
         this.render();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public static BlockModelParser loadModel(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) throws java.io.IOException {
@@ -363,12 +365,12 @@ public class BlockModelParser {
     }
 
     public void renderOnHead(ModelRenderer modelRenderer, float f) {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         modelRenderer.postRender(f);
-        GL11.glTranslatef(0.0F, -0.25F, 0.0F);
-        GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glScalef(0.625F, -0.625F, -0.625F);
+        GLCompat.glTranslatef(0.0F, -0.25F, 0.0F);
+        GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glScalef(0.625F, -0.625F, -0.625F);
         this.render();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 }

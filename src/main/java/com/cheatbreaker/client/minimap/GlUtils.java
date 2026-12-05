@@ -1,5 +1,9 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.render.GLCapabilities;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import java.awt.image.BufferedImage;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
@@ -11,20 +15,19 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GLContext;
 
 public class GlUtils {
     public static IntBuffer imageBuffer = GLAllocation.createDirectIntBuffer(4194304);
     public static int framebufferId = 0;
-    public static boolean framebufferSupported = GLContext.getCapabilities().GL_EXT_framebuffer_object && GLContext.getCapabilities().OpenGL14;
+    public static boolean framebufferSupported = GLCapabilities.getCapabilities().GL_EXT_framebuffer_object && GLCapabilities.getCapabilities().OpenGL14;
     public static int framebufferTexture = 0;
     public static TextureManager textureManager;
-    public static boolean stencilSupported = GL11.glGetInteger(3413) > 0;
+    public static boolean stencilSupported = GLCompat.glGetInteger(3413) > 0;
     public static Tessellator tessellator = Tessellator.instance;
     public static int previousFramebuffer = 0;
 
     public static void bindTextureId(int n) {
-        GL11.glBindTexture(3553, n);
+        GLCompat.glBindTexture(3553, n);
     }
 
     public static void bindTextureByName(String str) {
@@ -48,21 +51,21 @@ public class GlUtils {
     }
 
     public static void bindFramebuffer() {
-        previousFramebuffer = GL11.glGetInteger(36006);
+        previousFramebuffer = GLCompat.glGetInteger(36006);
         EXTFramebufferObject.glBindFramebufferEXT(36160, framebufferId);
     }
 
     public static int uploadTexture(BufferedImage bufferedImage) {
-        int glGenTextures = GL11.glGenTextures();
+        int glGenTextures = GLCompat.glGenTextures();
         int width = bufferedImage.getWidth();
         int height = bufferedImage.getHeight();
         int[] ints = new int[width * height];
         bufferedImage.getRGB(0, 0, width, height, ints, 0, width);
-        GL11.glBindTexture(3553, glGenTextures);
+        GLCompat.glBindTexture(3553, glGenTextures);
         ((Buffer)imageBuffer).clear();
         imageBuffer.put(ints, 0, width * height);
         ((Buffer)imageBuffer).position(0).limit(width * height);
-        GL11.glTexImage2D(3553, 0, 6408, width, height, 0, 32993, 33639, imageBuffer);
+        GLCompat.glTexImage2D(3553, 0, 6408, width, height, 0, 32993, 33639, imageBuffer);
         return glGenTextures;
     }
 
@@ -71,7 +74,7 @@ public class GlUtils {
     }
 
     public static void deleteTexture(int n) {
-        GL11.glDeleteTextures(n);
+        GLCompat.glDeleteTextures(n);
     }
 
     public static void drawQuad(int n, int n2) {
@@ -79,19 +82,19 @@ public class GlUtils {
     }
 
     public static void setupFramebuffer() {
-        previousFramebuffer = GL11.glGetInteger(36006);
+        previousFramebuffer = GLCompat.glGetInteger(36006);
         framebufferId = EXTFramebufferObject.glGenFramebuffersEXT();
-        framebufferTexture = GL11.glGenTextures();
+        framebufferTexture = GLCompat.glGenTextures();
         short s = 256;
         short s2 = 256;
         EXTFramebufferObject.glBindFramebufferEXT(36160, framebufferId);
         ByteBuffer createByteBuffer = BufferUtils.createByteBuffer(4 * s * s2);
-        GL11.glBindTexture(3553, framebufferTexture);
-        GL11.glTexParameteri(3553, 10242, 10496);
-        GL11.glTexParameteri(3553, 10243, 10496);
-        GL11.glTexParameteri(3553, 10241, 9729);
-        GL11.glTexParameteri(3553, 10240, 9729);
-        GL11.glTexImage2D(3553, 0, 6408, s, s2, 0, 6408, 5120, createByteBuffer);
+        GLCompat.glBindTexture(3553, framebufferTexture);
+        GLCompat.glTexParameteri(3553, 10242, 10496);
+        GLCompat.glTexParameteri(3553, 10243, 10496);
+        GLCompat.glTexParameteri(3553, 10241, 9729);
+        GLCompat.glTexParameteri(3553, 10240, 9729);
+        GLCompat.glTexImage2D(3553, 0, 6408, s, s2, 0, 6408, 5120, createByteBuffer);
         EXTFramebufferObject.glFramebufferTexture2DEXT(36160, 36064, 3553, framebufferTexture, 0);
         int glGenRenderbuffersEXT = EXTFramebufferObject.glGenRenderbuffersEXT();
         EXTFramebufferObject.glBindRenderbufferEXT(36161, glGenRenderbuffersEXT);

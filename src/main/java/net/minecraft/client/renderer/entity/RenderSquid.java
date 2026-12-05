@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -26,11 +28,11 @@ public class RenderSquid extends RenderLiving {
     public void rotateCorpse(EntitySquid entitySquid, float f, float f2, float f3) {
         float f4 = entitySquid.prevSquidPitch + (entitySquid.squidPitch - entitySquid.prevSquidPitch) * f3;
         float f5 = entitySquid.prevSquidYaw + (entitySquid.squidYaw - entitySquid.prevSquidYaw) * f3;
-        GL11.glTranslatef(0.0F, 0.5F, 0.0F);
-        GL11.glRotatef(180.0F - f2, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(f4, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(f5, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(0.0F, -1.2F, 0.0F);
+        GLCompat.glTranslatef(0.0F, 0.5F, 0.0F);
+        GLCompat.glRotatef(180.0F - f2, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(f4, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(f5, 0.0F, 1.0F, 0.0F);
+        GLCompat.glTranslatef(0.0F, -1.2F, 0.0F);
     }
 
     public float handleRotationFloat(EntitySquid entitySquid, float f) {

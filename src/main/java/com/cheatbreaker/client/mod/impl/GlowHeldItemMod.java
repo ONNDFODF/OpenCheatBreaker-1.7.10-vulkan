@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.mod.AbstractMod;
 import com.cheatbreaker.client.mod.ModCategory;
 import com.cheatbreaker.client.mod.setting.Setting;
@@ -155,15 +157,15 @@ public class GlowHeldItemMod extends AbstractMod {
         }
 
         // Querying the binding is a pipeline sync; only shader packs render into an offscreen target.
-        if (Config.isShaders() && GL11.glGetInteger(FRAMEBUFFER_BINDING) != mc.getFramebuffer().framebufferObject) {
+        if (Config.isShaders() && GLCompat.glGetInteger(FRAMEBUFFER_BINDING) != mc.getFramebuffer().framebufferObject) {
             return false;
         }
 
         // glClear honours the scissor box, so a scissor left on by anything earlier would keep
         // last frame's mask alive and show up as a ghost trailing the sword.
-        this.scissorWasEnabled = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+        this.scissorWasEnabled = GLCompat.glIsEnabled(GL11.GL_SCISSOR_TEST);
         if (this.scissorWasEnabled) {
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            GLCompat.glDisable(GL11.GL_SCISSOR_TEST);
         }
 
         boolean rim = this.isRimStyle();
@@ -224,7 +226,7 @@ public class GlowHeldItemMod extends AbstractMod {
     private void restoreScissor() {
         if (this.scissorWasEnabled) {
             this.scissorWasEnabled = false;
-            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            GLCompat.glEnable(GL11.GL_SCISSOR_TEST);
         }
     }
 
@@ -265,14 +267,14 @@ public class GlowHeldItemMod extends AbstractMod {
         }
 
         this.shellCaps = GlCaps.save();
-        GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_ALPHA_TEST);
-        GL11.glEnable(GL11.GL_BLEND);
+        GLCompat.glDisable(GL11.GL_LIGHTING);
+        GLCompat.glDisable(GL11.GL_ALPHA_TEST);
+        GLCompat.glEnable(GL11.GL_BLEND);
         // SRC_ALPHA * ONE, not ONE * ONE: the item quad has fully transparent texels and additive
         // blending would add their colour too, turning the whole quad into a white slab.
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-        GL11.glDepthMask(false);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GLCompat.glDepthMask(false);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.shellPass = true;
         return true;
     }
@@ -305,12 +307,12 @@ public class GlowHeldItemMod extends AbstractMod {
         for (int i = 0; i < 8; i++) {
             float d = (i & 1) == 0 ? distance : distance * 0.55F;
             double angle = (Math.PI * 2.0D) * (i / 8.0D);
-            GL11.glPushMatrix();
-            GL11.glTranslatef((float)(Math.cos(angle) * d), (float)(Math.sin(angle) * d), 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef((float)(Math.cos(angle) * d), (float)(Math.sin(angle) * d), 0.0F);
             try {
                 itemRenderer.renderItemInFirstPerson(partialTicks);
             } finally {
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
         }
     }
@@ -321,7 +323,7 @@ public class GlowHeldItemMod extends AbstractMod {
         }
 
         this.shellPass = false;
-        GL11.glDepthMask(true);
+        GLCompat.glDepthMask(true);
         if (this.shellCaps != null) {
             GlCaps.restore(this.shellCaps);
             this.shellCaps = null;

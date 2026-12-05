@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -128,10 +130,10 @@ public class GuiWinGame extends GuiScreen {
         int n3 = this.width / 2 - n2 / 2;
         int n4 = this.height + 50;
         float f = -((float)this.totalTicks + partialTicks) * this.speed;
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)0.0f, (float)f, (float)0.0f);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef((float)0.0f, (float)f, (float)0.0f);
         this.mc.getTextureManager().bindTexture(MINECRAFT_TEXTURE);
-        GL11.glColor4f((float)1.0f, (float)1.0f, (float)1.0f, (float)1.0f);
+        GLCompat.glColor4f((float)1.0f, (float)1.0f, (float)1.0f, (float)1.0f);
         GuiWinGame.drawTexturedRect(n3, n4, 0.0f, 0.0f, 155, 44);
         GuiWinGame.drawTexturedRect(n3 + 155, n4, 0.0f, 45.0f, 155, 44);
         tessellator.setColorOpaque_I(0xFFFFFF);
@@ -139,7 +141,7 @@ public class GuiWinGame extends GuiScreen {
         for (n = 0; n < this.credits.size(); ++n) {
             float f2;
             if (n == this.credits.size() - 1 && (f2 = (float)n5 + f - (float)(this.height / 2 - 6)) < 0.0f) {
-                GL11.glTranslatef((float)0.0f, (float)(-f2), (float)0.0f);
+                GLCompat.glTranslatef((float)0.0f, (float)(-f2), (float)0.0f);
             }
             if ((float)n5 + f + 12.0f + 8.0f > 0.0f && (float)n5 + f < (float)this.height) {
                 String string = (String)this.credits.get(n);
@@ -152,10 +154,10 @@ public class GuiWinGame extends GuiScreen {
             }
             n5 += 12;
         }
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         this.mc.getTextureManager().bindTexture(VIGNETTE_TEXTURE);
-        GL11.glEnable((int)3042);
-        GL11.glBlendFunc((int)0, (int)769);
+        GLCompat.glEnable((int)3042);
+        GLCompat.glBlendFunc((int)0, (int)769);
         tessellator.startDrawingQuads();
         tessellator.setColorRGBA_F(1.0f, 1.0f, 1.0f, 1.0f);
         n = this.width;
@@ -165,7 +167,7 @@ public class GuiWinGame extends GuiScreen {
         tessellator.addVertexWithUV(n, 0.0, floatValue, 1.0, 0.0);
         tessellator.addVertexWithUV(0.0, 0.0, floatValue, 0.0, 0.0);
         tessellator.draw();
-        GL11.glDisable((int)3042);
+        GLCompat.glDisable((int)3042);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 }

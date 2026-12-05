@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -39,19 +41,19 @@ public class ModelQuadruped extends ModelBase {
         this.setRotationAngles(f, f2, f3, f4, f5, f6, entity);
         if (this.isChild) {
             float f7 = 2.0F;
-            GL11.glPushMatrix();
-            GL11.glTranslatef(0.0F, this.floatValue * f6, this.floatValue2 * f6);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(0.0F, this.floatValue * f6, this.floatValue2 * f6);
             this.head.render(f6);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
-            GL11.glTranslatef(0.0F, 24.0F * f6, 0.0F);
+            GLCompat.glPopMatrix();
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
+            GLCompat.glTranslatef(0.0F, 24.0F * f6, 0.0F);
             this.body.render(f6);
             this.leg1.render(f6);
             this.leg2.render(f6);
             this.leg3.render(f6);
             this.leg4.render(f6);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         } else {
             this.head.render(f6);
             this.body.render(f6);

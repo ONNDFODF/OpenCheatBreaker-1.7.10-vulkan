@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.common.collect.Lists;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -480,7 +482,7 @@ public class TextureAtlasSprite implements IIcon {
 
     public void deleteOwnTexture() {
         if (this.glOwnTextureId >= 0) {
-            GL11.glDeleteTextures(this.glOwnTextureId);
+            GLCompat.glDeleteTextures(this.glOwnTextureId);
             this.glOwnTextureId = -1;
         }
     }

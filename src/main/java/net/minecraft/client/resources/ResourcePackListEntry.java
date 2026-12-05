@@ -1,5 +1,7 @@
 package net.minecraft.client.resources;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -22,12 +24,12 @@ public abstract class ResourcePackListEntry implements IGuiListEntry {
     @Override
     public void drawEntry(int n, int n2, int n3, int n4, int n5, Tessellator tessellator, int n6, int n7, boolean flag) {
         this.run();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         Gui.drawModalRectWithCustomSizedTexture(n2, n3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         if ((this.client.gameSettings.touchscreen || flag) && this.alwaysTrue()) {
             this.client.getTextureManager().bindTexture(RESOURCE_PACKS_TEX);
             Gui.drawRect(n2, n3, n2 + 32, n3 + 32, -1601138544);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             int n8 = n6 - n2;
             int n9 = n7 - n3;
             if (this.hasResourcePackEntry()) {

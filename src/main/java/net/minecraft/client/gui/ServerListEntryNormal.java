@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.manager.BlockedServer;
 import com.cheatbreaker.client.manager.BlockedServerLevel;
@@ -82,7 +84,7 @@ public class ServerListEntryNormal implements IGuiListEntry {
             });
         }
 
-        GL11.glColor4f(0.85F, 0.85F, 0.85F, 1.0F);
+        GLCompat.glColor4f(0.85F, 0.85F, 0.85F, 1.0F);
         if (this.serverInfo.check()) {
             float f = 16.0F;
             float f2 = 8.0F;
@@ -90,19 +92,19 @@ public class ServerListEntryNormal implements IGuiListEntry {
             float f4 = 0.0F;
             float f5 = n2 - 20;
             float f6 = n3 + 14;
-            GL11.glEnable(3042);
+            GLCompat.glEnable(3042);
             Minecraft.getMinecraft().renderEngine.bindTexture(this.cbPng);
-            GL11.glBegin(7);
-            GL11.glTexCoord2d(f3 / 5.0F, f4 / 5.0F);
-            GL11.glVertex2d(f5, f6);
-            GL11.glTexCoord2d(f3 / 5.0F, (f4 + 5.0F) / 5.0F);
-            GL11.glVertex2d(f5, f6 + f2);
-            GL11.glTexCoord2d((f3 + 5.0F) / 5.0F, (f4 + 5.0F) / 5.0F);
-            GL11.glVertex2d(f5 + f, f6 + f2);
-            GL11.glTexCoord2d((f3 + 5.0F) / 5.0F, f4 / 5.0F);
-            GL11.glVertex2d(f5 + f, f6);
-            GL11.glEnd();
-            GL11.glDisable(3042);
+            GLCompat.glBegin(7);
+            GLCompat.glTexCoord2d(f3 / 5.0F, f4 / 5.0F);
+            GLCompat.glVertex2d(f5, f6);
+            GLCompat.glTexCoord2d(f3 / 5.0F, (f4 + 5.0F) / 5.0F);
+            GLCompat.glVertex2d(f5, f6 + f2);
+            GLCompat.glTexCoord2d((f3 + 5.0F) / 5.0F, (f4 + 5.0F) / 5.0F);
+            GLCompat.glVertex2d(f5 + f, f6 + f2);
+            GLCompat.glTexCoord2d((f3 + 5.0F) / 5.0F, f4 / 5.0F);
+            GLCompat.glVertex2d(f5 + f, f6);
+            GLCompat.glEnd();
+            GLCompat.glDisable(3042);
         }
 
         String toLowerCase = this.serverInfo.serverIP.toLowerCase();
@@ -112,7 +114,7 @@ public class ServerListEntryNormal implements IGuiListEntry {
                 String toLowerCase2 = str.toLowerCase();
                 if (toLowerCase.endsWith(toLowerCase2)) {
                     this.flag = blockedServer.isFlag() || blockedServer.getBlockedServerLevel() == BlockedServerLevel.BLOCK;
-                    GL11.glColor4f(0.9F, this.flag ? 0.0F : 0.8F, 0.0F, 1.0F);
+                    GLCompat.glColor4f(0.9F, this.flag ? 0.0F : 0.8F, 0.0F, 1.0F);
                     RenderUtils.drawSquareTextureViaRenderEngine(
                         this.flag ? this.delete64Png : this.error64Png, 5.0F, n2 - 17, n3 + (this.serverInfo.check() ? 4 : 12)
                     );
@@ -121,7 +123,7 @@ public class ServerListEntryNormal implements IGuiListEntry {
             }
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         boolean flag2 = this.serverInfo.version > 5;
         boolean flag3 = this.serverInfo.version < 5;
         boolean flag4 = (flag2 || flag3) && this.serverInfo.version != -1332;
@@ -182,7 +184,7 @@ public class ServerListEntryNormal implements IGuiListEntry {
             str3 = "Pinging...";
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(Gui.icons);
         Gui.drawModalRectWithCustomSizedTexture(n2 + n4 - 15, n3, b * 10, 176 + n8 * 8, 10, 8, 256.0F, 256.0F);
         if (this.serverInfo.getBase64EncodedIconData() != null && !this.serverInfo.getBase64EncodedIconData().equals(this.iconUri)) {
@@ -212,7 +214,7 @@ public class ServerListEntryNormal implements IGuiListEntry {
         if (minecraft.gameSettings.touchscreen || flag) {
             minecraft.getTextureManager().bindTexture(resourcePacksPng);
             Gui.drawRect(n2, n3, n2 + 32, n3 + 32, -1601138544);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             int n11 = n6 - n2;
             int n12 = n7 - n3;
             boolean checkServerListEntryNormal2 = this.parent.checkServerListEntryNormal2(this);

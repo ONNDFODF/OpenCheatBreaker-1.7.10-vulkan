@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.Random;
 import net.minecraft.client.model.ModelDragon;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -31,9 +33,9 @@ public class RenderDragon extends RenderLiving {
     public void rotateCorpse(EntityDragon entityDragon, float f, float f2, float f3) {
         float f4 = (float)entityDragon.getMovementOffsets(7, f3)[0];
         float f5 = (float)(entityDragon.getMovementOffsets(5, f3)[1] - entityDragon.getMovementOffsets(10, f3)[1]);
-        GL11.glRotatef(-f4, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(f5 * 10.0F, 1.0F, 0.0F, 0.0F);
-        GL11.glTranslatef(0.0F, 0.0F, 1.0F);
+        GLCompat.glRotatef(-f4, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(f5 * 10.0F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glTranslatef(0.0F, 0.0F, 1.0F);
         if (entityDragon.deathTime > 0) {
             float f6 = (entityDragon.deathTime + f3 - 1.0F) / 20.0F * 1.6F;
             f6 = MathHelper.sqrt_float(f6);
@@ -41,34 +43,34 @@ public class RenderDragon extends RenderLiving {
                 f6 = 1.0F;
             }
 
-            GL11.glRotatef(f6 * this.getDeathMaxRotation(entityDragon), 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(f6 * this.getDeathMaxRotation(entityDragon), 0.0F, 0.0F, 1.0F);
         }
     }
 
     public void renderModel(EntityDragon entityDragon, float f, float f2, float f3, float f4, float f5, float f6) {
         if (entityDragon.deathTicks > 0) {
             float f7 = entityDragon.deathTicks / 200.0F;
-            GL11.glDepthFunc(515);
-            GL11.glEnable(3008);
-            GL11.glAlphaFunc(516, f7);
+            GLCompat.glDepthFunc(515);
+            GLCompat.glEnable(3008);
+            GLCompat.glAlphaFunc(516, f7);
             this.bindTexture(enderDragonExplodingTextures);
             this.mainModel.render(entityDragon, f, f2, f3, f4, f5, f6);
-            GL11.glAlphaFunc(516, 0.1F);
-            GL11.glDepthFunc(514);
+            GLCompat.glAlphaFunc(516, 0.1F);
+            GLCompat.glDepthFunc(514);
         }
 
         this.bindEntityTexture(entityDragon);
         this.mainModel.render(entityDragon, f, f2, f3, f4, f5, f6);
         if (entityDragon.hurtTime > 0) {
-            GL11.glDepthFunc(514);
-            GL11.glDisable(3553);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
-            GL11.glColor4f(1.0F, 0.0F, 0.0F, 0.5F);
+            GLCompat.glDepthFunc(514);
+            GLCompat.glDisable(3553);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFunc(770, 771);
+            GLCompat.glColor4f(1.0F, 0.0F, 0.0F, 0.5F);
             this.mainModel.render(entityDragon, f, f2, f3, f4, f5, f6);
-            GL11.glEnable(3553);
-            GL11.glDisable(3042);
-            GL11.glDepthFunc(515);
+            GLCompat.glEnable(3553);
+            GLCompat.glDisable(3042);
+            GLCompat.glDepthFunc(515);
         }
     }
 
@@ -84,15 +86,15 @@ public class RenderDragon extends RenderLiving {
             float f7 = (float)(entityDragon.healingEnderCrystal.posZ - entityDragon.posZ - (entityDragon.prevPosZ - entityDragon.posZ) * (1.0F - f2));
             float f8 = MathHelper.sqrt_float(f5 * f5 + f7 * f7);
             float f9 = MathHelper.sqrt_float(f5 * f5 + f6 * f6 + f7 * f7);
-            GL11.glPushMatrix();
-            GL11.glTranslatef((float)d, (float)d2 + 2.0F, (float)d3);
-            GL11.glRotatef((float)(-Math.atan2(f7, f5)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef((float)(-Math.atan2(f8, f6)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef((float)d, (float)d2 + 2.0F, (float)d3);
+            GLCompat.glRotatef((float)(-Math.atan2(f7, f5)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef((float)(-Math.atan2(f8, f6)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
             Tessellator instance = Tessellator.instance;
             RenderHelper.disableStandardItemLighting();
-            GL11.glDisable(2884);
+            GLCompat.glDisable(2884);
             this.bindTexture(enderDragonCrystalBeamTextures);
-            GL11.glShadeModel(7425);
+            GLCompat.glShadeModel(7425);
             float f10 = 0.0F - (entityDragon.ticksExisted + f2) * 0.01F;
             float f11 = MathHelper.sqrt_float(f5 * f5 + f6 * f6 + f7 * f7) / 32.0F - (entityDragon.ticksExisted + f2) * 0.01F;
             instance.startDrawing(5);
@@ -109,10 +111,10 @@ public class RenderDragon extends RenderLiving {
             }
 
             instance.draw();
-            GL11.glEnable(2884);
-            GL11.glShadeModel(7424);
+            GLCompat.glEnable(2884);
+            GLCompat.glShadeModel(7424);
             RenderHelper.enableStandardItemLighting();
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 
@@ -132,23 +134,23 @@ public class RenderDragon extends RenderLiving {
             }
 
             Random random = new Random(432L);
-            GL11.glDisable(3553);
-            GL11.glShadeModel(7425);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 1);
-            GL11.glDisable(3008);
-            GL11.glEnable(2884);
-            GL11.glDepthMask(false);
-            GL11.glPushMatrix();
-            GL11.glTranslatef(0.0F, -1.0F, -2.0F);
+            GLCompat.glDisable(3553);
+            GLCompat.glShadeModel(7425);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFunc(770, 1);
+            GLCompat.glDisable(3008);
+            GLCompat.glEnable(2884);
+            GLCompat.glDepthMask(false);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(0.0F, -1.0F, -2.0F);
 
             for (int i = 0; i < (f2 + f2 * f2) / 2.0F * 60.0F; i++) {
-                GL11.glRotatef(random.nextFloat() * 360.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(random.nextFloat() * 360.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(random.nextFloat() * 360.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(random.nextFloat() * 360.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(random.nextFloat() * 360.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(random.nextFloat() * 360.0F + f2 * 90.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(random.nextFloat() * 360.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(random.nextFloat() * 360.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(random.nextFloat() * 360.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(random.nextFloat() * 360.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(random.nextFloat() * 360.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(random.nextFloat() * 360.0F + f2 * 90.0F, 0.0F, 0.0F, 1.0F);
                 instance.startDrawing(6);
                 float f4 = random.nextFloat() * 20.0F + 5.0F + f3 * 10.0F;
                 float f5 = random.nextFloat() * 2.0F + 1.0F + f3 * 2.0F;
@@ -162,21 +164,21 @@ public class RenderDragon extends RenderLiving {
                 instance.draw();
             }
 
-            GL11.glPopMatrix();
-            GL11.glDepthMask(true);
-            GL11.glDisable(2884);
-            GL11.glDisable(3042);
-            GL11.glShadeModel(7424);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(3553);
-            GL11.glEnable(3008);
+            GLCompat.glPopMatrix();
+            GLCompat.glDepthMask(true);
+            GLCompat.glDisable(2884);
+            GLCompat.glDisable(3042);
+            GLCompat.glShadeModel(7424);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glEnable(3553);
+            GLCompat.glEnable(3008);
             RenderHelper.enableStandardItemLighting();
         }
     }
 
     public int shouldRenderPass(EntityDragon entityDragon, int n, float f) {
         if (n == 1) {
-            GL11.glDepthFunc(515);
+            GLCompat.glDepthFunc(515);
         }
 
         if (n != 0) {
@@ -184,17 +186,17 @@ public class RenderDragon extends RenderLiving {
         }
 
         this.bindTexture(enderDragonEyesTextures);
-        GL11.glEnable(3042);
-        GL11.glDisable(3008);
-        GL11.glBlendFunc(1, 1);
-        GL11.glDisable(2896);
-        GL11.glDepthFunc(514);
+        GLCompat.glEnable(3042);
+        GLCompat.glDisable(3008);
+        GLCompat.glBlendFunc(1, 1);
+        GLCompat.glDisable(2896);
+        GLCompat.glDepthFunc(514);
         char c = '\uf0f0';
         int n2 = c % 65536;
         int n3 = c / 65536;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n2 / 1.0F, n3 / 1.0F);
-        GL11.glEnable(2896);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glEnable(2896);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (Config.isShaders()) {
             Shaders.beginSpiderEyes();
         }

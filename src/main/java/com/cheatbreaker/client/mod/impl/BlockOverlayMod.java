@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.BlockEvent;
 import com.cheatbreaker.client.event.DoubleEvent2;
 import com.cheatbreaker.client.event.DrawSelectionBoxEvent;
@@ -78,18 +80,18 @@ public class BlockOverlayMod extends AbstractMod {
             float f3 = (colorValue >> 8 & 0xFF) / 255.0F;
             float f4 = (colorValue & 0xFF) / 255.0F;
             if (this.dashedLines.getBooleanValue()) {
-                GL11.glPushAttrib(8192);
-                GL11.glLineStipple(this.lineDistance.getIntValue(), (short)-21846);
-                GL11.glEnable(2852);
-                GL11.glBegin(1);
-                GL11.glEnd();
+                GLCompat.glPushAttrib(8192);
+                GLCompat.glLineStipple(this.lineDistance.getIntValue(), (short)-21846);
+                GLCompat.glEnable(2852);
+                GLCompat.glBegin(1);
+                GLCompat.glEnd();
             }
 
             GlStateManager.color(f2, f3, f4, f);
         });
         this.addEventHandler(SimpleEvent19.class, simpleEvent19 -> {
             if (this.dashedLines.getBooleanValue()) {
-                GL11.glPopAttrib();
+                GLCompat.glPopAttrib();
             }
         });
         this.addEventHandler(

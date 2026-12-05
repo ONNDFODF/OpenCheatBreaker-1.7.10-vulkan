@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.minecraft.util.Vec3;
@@ -11,31 +13,31 @@ public class RenderHelper {
     public static Vec3 vec3_2 = Vec3.createVectorHelper(-0.2F, 1.0, 0.7F).normalize();
 
     public static void disableStandardItemLighting() {
-        GL11.glDisable(2896);
-        GL11.glDisable(16384);
-        GL11.glDisable(16385);
-        GL11.glDisable(2903);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(16384);
+        GLCompat.glDisable(16385);
+        GLCompat.glDisable(2903);
     }
 
     public static void enableStandardItemLighting() {
-        GL11.glEnable(2896);
-        GL11.glEnable(16384);
-        GL11.glEnable(16385);
-        GL11.glEnable(2903);
-        GL11.glColorMaterial(1032, 5634);
+        GLCompat.glEnable(2896);
+        GLCompat.glEnable(16384);
+        GLCompat.glEnable(16385);
+        GLCompat.glEnable(2903);
+        GLCompat.glColorMaterial(1032, 5634);
         float f = 0.4F;
         float f2 = 0.6F;
         float f3 = 0.0F;
-        GL11.glLight(16384, 4611, setColorBuffer(vec3.xCoord, vec3.yCoord, vec3.zCoord, 0.0));
-        GL11.glLight(16384, 4609, setColorBuffer(f2, f2, f2, 1.0F));
-        GL11.glLight(16384, 4608, setColorBuffer(0.0F, 0.0F, 0.0F, 1.0F));
-        GL11.glLight(16384, 4610, setColorBuffer(f3, f3, f3, 1.0F));
-        GL11.glLight(16385, 4611, setColorBuffer(vec3_2.xCoord, vec3_2.yCoord, vec3_2.zCoord, 0.0));
-        GL11.glLight(16385, 4609, setColorBuffer(f2, f2, f2, 1.0F));
-        GL11.glLight(16385, 4608, setColorBuffer(0.0F, 0.0F, 0.0F, 1.0F));
-        GL11.glLight(16385, 4610, setColorBuffer(f3, f3, f3, 1.0F));
-        GL11.glShadeModel(7424);
-        GL11.glLightModel(2899, setColorBuffer(f, f, f, 1.0F));
+        GLCompat.glLight(16384, 4611, setColorBuffer(vec3.xCoord, vec3.yCoord, vec3.zCoord, 0.0));
+        GLCompat.glLight(16384, 4609, setColorBuffer(f2, f2, f2, 1.0F));
+        GLCompat.glLight(16384, 4608, setColorBuffer(0.0F, 0.0F, 0.0F, 1.0F));
+        GLCompat.glLight(16384, 4610, setColorBuffer(f3, f3, f3, 1.0F));
+        GLCompat.glLight(16385, 4611, setColorBuffer(vec3_2.xCoord, vec3_2.yCoord, vec3_2.zCoord, 0.0));
+        GLCompat.glLight(16385, 4609, setColorBuffer(f2, f2, f2, 1.0F));
+        GLCompat.glLight(16385, 4608, setColorBuffer(0.0F, 0.0F, 0.0F, 1.0F));
+        GLCompat.glLight(16385, 4610, setColorBuffer(f3, f3, f3, 1.0F));
+        GLCompat.glShadeModel(7424);
+        GLCompat.glLightModel(2899, setColorBuffer(f, f, f, 1.0F));
     }
 
     public static FloatBuffer setColorBuffer(double d, double d2, double d3, double d4) {
@@ -50,10 +52,10 @@ public class RenderHelper {
     }
 
     public static void enableGUIStandardItemLighting() {
-        GL11.glPushMatrix();
-        GL11.glRotatef(-30.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(165.0F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glRotatef(-30.0F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(165.0F, 1.0F, 0.0F, 0.0F);
         enableStandardItemLighting();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 }

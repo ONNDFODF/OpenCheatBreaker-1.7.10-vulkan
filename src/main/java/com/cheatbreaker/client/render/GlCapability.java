@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.render;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import org.lwjgl.opengl.GL11;
 
 public class GlCapability {
@@ -22,9 +24,9 @@ public class GlCapability {
         if (flag != this.enabled) {
             this.enabled = flag;
             if (flag) {
-                GL11.glEnable(this.capability);
+                GLCompat.glEnable(this.capability);
             } else {
-                GL11.glDisable(this.capability);
+                GLCompat.glDisable(this.capability);
             }
         }
     }

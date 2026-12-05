@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.minimap.MapData.BiomeLabel;
 import com.cheatbreaker.client.mod.ModForceState;
 import com.cheatbreaker.client.mod.impl.ZansMinimapMod;
@@ -150,10 +152,10 @@ public class MinimapMap implements IMap, Runnable {
     public void drawSquareMapFrame(int n, int n2) {
         try {
             GlUtils.bindTextureId(this.colorManager.getMapImageTextureId());
-            GL11.glTexParameteri(3553, 10241, 9729);
-            GL11.glTexParameteri(3553, 10240, 9729);
-            GL11.glTexParameteri(3553, 10242, 10496);
-            GL11.glTexParameteri(3553, 10243, 10496);
+            GLCompat.glTexParameteri(3553, 10241, 9729);
+            GLCompat.glTexParameteri(3553, 10240, 9729);
+            GLCompat.glTexParameteri(3553, 10242, 10496);
+            GLCompat.glTexParameteri(3553, 10243, 10496);
             GlUtils.startDrawingQuads();
             GlUtils.drawQuad(n, n2);
             GlUtils.startDrawing();
@@ -179,14 +181,14 @@ public class MinimapMap implements IMap, Runnable {
         double d2 = this.mc.displayHeight / n;
         this.scaledWidth = MathHelper.ceiling_double_int(d);
         this.scaledHeight = MathHelper.ceiling_double_int(d2);
-        GL11.glMatrixMode(5889);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, d, d2, 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
+        GLCompat.glOrtho(0.0, d, d2, 0.0, 1000.0, 3000.0);
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
+        GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
         if (this.minimapSettings.mapCorner != 0 && this.minimapSettings.mapCorner != 3) {
             this.minimapCenterX = this.scaledWidth - 37;
         } else {
@@ -199,18 +201,18 @@ public class MinimapMap implements IMap, Runnable {
             this.minimapCenterY = 37;
         }
 
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 0);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glEnable(3042);
+        GLCompat.glBlendFunc(770, 0);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (!this.minimapSettings.hide && (ZansMinimapMod.modForceState == ModForceState.NEUTRAL || ZansMinimapMod.modForceState == ModForceState.ALLOWED)) {
-            GL11.glEnable(2929);
+            GLCompat.glEnable(2929);
             if (this.fullscreenMap) {
                 this.drawFullscreenMap(this.scaledWidth, this.scaledHeight);
             } else {
                 this.drawMapTexture(this.minimapCenterX, this.minimapCenterY, n);
             }
 
-            GL11.glDisable(2929);
+            GLCompat.glDisable(2929);
             if (this.radar != null && this.minimapSettings.radarAllowed && !this.fullscreenMap) {
                 this.radarContext.set(n, this.minimapCenterX, this.minimapCenterY, this.zoom);
                 this.radar.onTickInGame(mc, this.radarContext);
@@ -243,13 +245,13 @@ public class MinimapMap implements IMap, Runnable {
         if (this.welcomeState > 0) {
         }
 
-        GL11.glDepthMask(true);
-        GL11.glEnable(2929);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glMatrixMode(5889);
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(5888);
-        GL11.glPopMatrix();
+        GLCompat.glDepthMask(true);
+        GLCompat.glEnable(2929);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glPopMatrix();
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glPopMatrix();
     }
 
     public void checkChatForPermissions() {
@@ -378,26 +380,26 @@ public class MinimapMap implements IMap, Runnable {
             f2 = 64.0F;
         }
 
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 1.0F);
-        GL11.glTranslated(f2 * Math.sin(Math.toRadians(-(f - 90.0))), f2 * FastTrig.cos(Math.toRadians(-(f - 90.0))), 0.0);
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(0.5F, 0.5F, 1.0F);
+        GLCompat.glTranslated(f2 * Math.sin(Math.toRadians(-(f - 90.0))), f2 * FastTrig.cos(Math.toRadians(-(f - 90.0))), 0.0);
         this.write("N", n * 2 - 2, n2 * 2 - 4, 16777215);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 1.0F);
-        GL11.glTranslated(f2 * Math.sin(Math.toRadians(-f)), f2 * FastTrig.cos(Math.toRadians(-f)), 0.0);
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(0.5F, 0.5F, 1.0F);
+        GLCompat.glTranslated(f2 * Math.sin(Math.toRadians(-f)), f2 * FastTrig.cos(Math.toRadians(-f)), 0.0);
         this.write("E", n * 2 - 2, n2 * 2 - 4, 16777215);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 1.0F);
-        GL11.glTranslated(f2 * Math.sin(Math.toRadians(-(f + 90.0))), f2 * FastTrig.cos(Math.toRadians(-(f + 90.0))), 0.0);
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(0.5F, 0.5F, 1.0F);
+        GLCompat.glTranslated(f2 * Math.sin(Math.toRadians(-(f + 90.0))), f2 * FastTrig.cos(Math.toRadians(-(f + 90.0))), 0.0);
         this.write("S", n * 2 - 2, n2 * 2 - 4, 16777215);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
-        GL11.glScalef(0.5F, 0.5F, 1.0F);
-        GL11.glTranslated(f2 * Math.sin(Math.toRadians(-(f + 180.0))), f2 * FastTrig.cos(Math.toRadians(-(f + 180.0))), 0.0);
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(0.5F, 0.5F, 1.0F);
+        GLCompat.glTranslated(f2 * Math.sin(Math.toRadians(-(f + 180.0))), f2 * FastTrig.cos(Math.toRadians(-(f + 180.0))), 0.0);
         this.write("W", n * 2 - 2, n2 * 2 - 4, 16777215);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     @Override
@@ -871,8 +873,8 @@ public class MinimapMap implements IMap, Runnable {
     public void drawRoundMapFrame(int n, int n2) {
         try {
             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/images/roundmap.png"));
-            GL11.glTexParameteri(3553, 10241, 9729);
-            GL11.glTexParameteri(3553, 10240, 9729);
+            GLCompat.glTexParameteri(3553, 10241, 9729);
+            GLCompat.glTexParameteri(3553, 10240, 9729);
             GlUtils.startDrawingQuads();
             GlUtils.drawQuad(n, n2);
             GlUtils.startDrawing();
@@ -915,14 +917,14 @@ public class MinimapMap implements IMap, Runnable {
 
         GlUtils.bindTextureId(this.mapImages[this.zoom].textureId);
         if (this.minimapSettings.filtering) {
-            GL11.glTexParameteri(3553, 10241, 9729);
-            GL11.glTexParameteri(3553, 10240, 9729);
+            GLCompat.glTexParameteri(3553, 10241, 9729);
+            GLCompat.glTexParameteri(3553, 10240, 9729);
         }
 
-        GL11.glPushMatrix();
-        GL11.glTranslatef(n / 2.0F, n2 / 2.0F, 0.0F);
-        GL11.glRotatef(this.northRotate, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(-(n / 2.0F), -(n2 / 2.0F), 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(n / 2.0F, n2 / 2.0F, 0.0F);
+        GLCompat.glRotatef(this.northRotate, 0.0F, 0.0F, 1.0F);
+        GLCompat.glTranslatef(-(n / 2.0F), -(n2 / 2.0F), 0.0F);
         GlUtils.startDrawingQuads();
         int n3 = n / 2 - 128;
         int n4 = n2 / 2 - 128;
@@ -931,13 +933,13 @@ public class MinimapMap implements IMap, Runnable {
         GlUtils.drawVertexIntTex(n3 + 256, n4, 67.0, 1.0, 0.0);
         GlUtils.drawVertexIntTex(n3, n4, 67.0, 0.0, 0.0);
         GlUtils.startDrawing();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         if (this.minimapSettings.biomeOverlay > 0) {
             int pow = (int)Math.pow(2.0, 3 - this.zoom);
             int pow2 = (int)Math.pow(2.0, this.zoom);
             pow2 *= pow2;
             ArrayList biomeLabels = this.mapData[this.zoom].getBiomeLabels();
-            GL11.glDisable(2929);
+            GLCompat.glDisable(2929);
 
             for (int i = 0; i < biomeLabels.size(); i++) {
                 BiomeLabel biomeLabel = (BiomeLabel)biomeLabels.get(i);
@@ -954,7 +956,7 @@ public class MinimapMap implements IMap, Runnable {
                 }
             }
 
-            GL11.glEnable(2929);
+            GLCompat.glEnable(2929);
         }
     }
 
@@ -1003,22 +1005,22 @@ public class MinimapMap implements IMap, Runnable {
 
     public void render(int n, int n2) {
         try {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glBlendFunc(770, 771);
-            GL11.glPushMatrix();
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glBlendFunc(770, 771);
+            GLCompat.glPushMatrix();
             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/images/mmarrow.png"));
-            GL11.glTexParameteri(3553, 10241, 9729);
-            GL11.glTexParameteri(3553, 10240, 9729);
-            GL11.glTranslatef(n, n2, 0.0F);
-            GL11.glRotatef(this.direction, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(-n, -n2, 0.0F);
+            GLCompat.glTexParameteri(3553, 10241, 9729);
+            GLCompat.glTexParameteri(3553, 10240, 9729);
+            GLCompat.glTranslatef(n, n2, 0.0F);
+            GLCompat.glRotatef(this.direction, 0.0F, 0.0F, 1.0F);
+            GLCompat.glTranslatef(-n, -n2, 0.0F);
             GlUtils.startDrawingQuads();
             GlUtils.drawQuadSized(n, n2, 16);
             GlUtils.startDrawing();
         } catch (Exception e) {
             this.statusMessage = "Error: minimap arrow not found!";
         } finally {
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 
@@ -1230,7 +1232,7 @@ public class MinimapMap implements IMap, Runnable {
         boolean flag = this.mc.thePlayer.getPosition(0.0F).yCoord >= this.world.getHorizon();
         float[] floats = new float[16];
         FloatBuffer createFloatBuffer = BufferUtils.createFloatBuffer(16);
-        GL11.glGetFloat(3106, createFloatBuffer);
+        GLCompat.glGetFloat(3106, createFloatBuffer);
         createFloatBuffer.get(floats);
         double d = floats[0];
         double d2 = floats[1];
@@ -1835,7 +1837,7 @@ public class MinimapMap implements IMap, Runnable {
     }
 
     public void drawWelcomeScreen(int n, int n2) {
-        GL11.glBlendFunc(770, 771);
+        GLCompat.glBlendFunc(770, 771);
         int n3 = 0;
         byte b = 2;
         String str = this.welcomeLines[0];
@@ -1852,8 +1854,8 @@ public class MinimapMap implements IMap, Runnable {
         int n6 = (int)((n2 + 5) / 2.0);
         String str2 = this.welcomeLines[this.welcomeLines.length - 1];
         int stringWidth2 = this.getStringWidth(str2);
-        GL11.glDisable(3553);
-        GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.7F);
+        GLCompat.glDisable(3553);
+        GLCompat.glColor4f(0.0F, 0.0F, 0.0F, 0.7F);
         double d = n5 - stringWidth / 2.0 - b;
         double d2 = n5 + stringWidth / 2.0 + b;
         double d3 = n6 - (n4 - 1) / 2.0 * 10.0 - b - 20.0;
@@ -1869,7 +1871,7 @@ public class MinimapMap implements IMap, Runnable {
         d3 = n6 + (n4 - 1) / 2.0 * 10.0 - b + 10.0;
         d4 = n6 + (n4 - 1) / 2.0 * 10.0 + b + 20.0;
         this.drawQuad(d, d2, d3, d4);
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
         this.write(str, n5 - stringWidth / 2, n6 - (n4 - 1) * 10 / 2 - 19, 16777215);
 
         for (int i = 1; i < n4; i++) {
@@ -1892,8 +1894,8 @@ public class MinimapMap implements IMap, Runnable {
         }
 
         if (!this.minimapSettings.hide && !this.fullscreenMap) {
-            GL11.glPushMatrix();
-            GL11.glScalef(0.5F, 0.5F, 1.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(0.5F, 0.5F, 1.0F);
             String str = "";
             str = this.formatCoordinate(MinecraftHelper.getBlockX()) + ", " + this.formatCoordinate(MinecraftHelper.getBlockZ());
             int n4 = this.getStringWidth(str) / 2;
@@ -1906,7 +1908,7 @@ public class MinimapMap implements IMap, Runnable {
                 this.write(this.statusMessage, n * 2 - n4, n3 * 2 + 19, 16777215);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         } else {
             String str = "";
             str = "("
@@ -1942,25 +1944,25 @@ public class MinimapMap implements IMap, Runnable {
         this.lastScale = n3;
         this.lastSquareMap = this.minimapSettings.squareMap;
         if (GlUtils.stencilSupported) {
-            GL11.glColorMask(false, false, false, true);
-            GL11.glBindTexture(3553, 0);
-            GL11.glBlendFunc(0, 0);
-            GL11.glColor3f(0.0F, 0.0F, 255.0F);
-            GL11.glBegin(7);
-            GL11.glVertex2f(n - 47, n2 + 47);
-            GL11.glVertex2f(n + 47, n2 + 47);
-            GL11.glVertex2f(n + 47, n2 - 47);
-            GL11.glVertex2f(n - 47, n2 - 47);
-            GL11.glEnd();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glColorMask(true, true, true, true);
-            GL11.glBlendFunc(770, 771);
+            GLCompat.glColorMask(false, false, false, true);
+            GLCompat.glBindTexture(3553, 0);
+            GLCompat.glBlendFunc(0, 0);
+            GLCompat.glColor3f(0.0F, 0.0F, 255.0F);
+            GLCompat.glBegin(7);
+            GLCompat.glVertex2f(n - 47, n2 + 47);
+            GLCompat.glVertex2f(n + 47, n2 + 47);
+            GLCompat.glVertex2f(n + 47, n2 - 47);
+            GLCompat.glVertex2f(n - 47, n2 - 47);
+            GLCompat.glEnd();
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColorMask(true, true, true, true);
+            GLCompat.glBlendFunc(770, 771);
             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/" + (this.minimapSettings.squareMap ? "images/square.png" : "images/circle.png")));
             GlUtils.startDrawingQuads();
             GlUtils.drawQuad(n, n2);
             GlUtils.startDrawing();
-            GL11.glColorMask(true, true, true, true);
-            GL11.glBlendFunc(772, 773);
+            GLCompat.glColorMask(true, true, true, true);
+            GLCompat.glBlendFunc(772, 773);
             synchronized (this.bufferLock) {
                 if (this.imageChanged) {
                     this.imageChanged = false;
@@ -1976,44 +1978,44 @@ public class MinimapMap implements IMap, Runnable {
             this.percentX *= f;
             this.percentY *= f;
             if (this.zoom == 3) {
-                GL11.glPushMatrix();
-                GL11.glScalef(0.5F, 0.5F, 1.0F);
+                GLCompat.glPushMatrix();
+                GLCompat.glScalef(0.5F, 0.5F, 1.0F);
                 GlUtils.bindTextureId(this.mapImages[this.zoom].textureId);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             } else {
                 GlUtils.bindTextureId(this.mapImages[this.zoom].textureId);
             }
 
-            GL11.glPushMatrix();
-            GL11.glTranslatef(n, n2, 0.0F);
-            GL11.glRotatef(this.minimapSettings.squareMap ? this.northRotate : -this.direction + this.northRotate, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(-n, -n2, 0.0F);
-            GL11.glTranslatef(-this.percentX, -this.percentY, 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(n, n2, 0.0F);
+            GLCompat.glRotatef(this.minimapSettings.squareMap ? this.northRotate : -this.direction + this.northRotate, 0.0F, 0.0F, 1.0F);
+            GLCompat.glTranslatef(-n, -n2, 0.0F);
+            GLCompat.glTranslatef(-this.percentX, -this.percentY, 0.0F);
             if (this.minimapSettings.filtering) {
-                GL11.glTexParameteri(3553, 10241, 9729);
-                GL11.glTexParameteri(3553, 10240, 9729);
+                GLCompat.glTexParameteri(3553, 10241, 9729);
+                GLCompat.glTexParameteri(3553, 10240, 9729);
             }
         } else if (GlUtils.framebufferSupported) {
-            GL11.glBindTexture(3553, 0);
-            GL11.glPushAttrib(22528);
-            GL11.glViewport(0, 0, 256, 256);
-            GL11.glMatrixMode(5889);
-            GL11.glPushMatrix();
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, 256.0, 256.0, 0.0, 1000.0, 3000.0);
-            GL11.glMatrixMode(5888);
-            GL11.glPushMatrix();
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+            GLCompat.glBindTexture(3553, 0);
+            GLCompat.glPushAttrib(22528);
+            GLCompat.glViewport(0, 0, 256, 256);
+            GLCompat.glMatrixMode(5889);
+            GLCompat.glPushMatrix();
+            GLCompat.glLoadIdentity();
+            GLCompat.glOrtho(0.0, 256.0, 256.0, 0.0, 1000.0, 3000.0);
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glPushMatrix();
+            GLCompat.glLoadIdentity();
+            GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
             GlUtils.bindFramebuffer();
-            GL11.glDepthMask(false);
-            GL11.glDisable(2929);
+            GLCompat.glDepthMask(false);
+            GLCompat.glDisable(2929);
             if (flag) {
-                GL11.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-                GL11.glClear(16384);
+                GLCompat.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+                GLCompat.glClear(16384);
             }
 
-            GL11.glBlendFunc(770, 0);
+            GLCompat.glBlendFunc(770, 0);
             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/" + (this.minimapSettings.squareMap ? "images/square.png" : "images/circle.png")));
             GlUtils.startDrawingQuads();
             GlUtils.drawVertexTex(0.0, 256.0, 1.0, 0.0, 0.0);
@@ -2021,7 +2023,7 @@ public class MinimapMap implements IMap, Runnable {
             GlUtils.drawVertexTex(256.0, 0.0, 1.0, 1.0, 1.0);
             GlUtils.drawVertexTex(0.0, 0.0, 1.0, 0.0, 1.0);
             GlUtils.startDrawing();
-            GL14.glBlendFuncSeparate(1, 0, 774, 0);
+            GLCompat.glBlendFuncSeparate(1, 0, 774, 0);
             synchronized (this.bufferLock) {
                 if (this.imageChanged) {
                     this.imageChanged = false;
@@ -2037,45 +2039,45 @@ public class MinimapMap implements IMap, Runnable {
             this.percentX *= f;
             this.percentY *= f;
             if (this.zoom == 3) {
-                GL11.glPushMatrix();
-                GL11.glScalef(0.5F, 0.5F, 1.0F);
+                GLCompat.glPushMatrix();
+                GLCompat.glScalef(0.5F, 0.5F, 1.0F);
                 GlUtils.bindTextureId(this.mapImages[this.zoom].textureId);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             } else {
                 GlUtils.bindTextureId(this.mapImages[this.zoom].textureId);
             }
 
             if (this.minimapSettings.filtering) {
-                GL11.glTexParameteri(3553, 10241, 9729);
-                GL11.glTexParameteri(3553, 10240, 9729);
+                GLCompat.glTexParameteri(3553, 10241, 9729);
+                GLCompat.glTexParameteri(3553, 10240, 9729);
             }
 
-            GL11.glTranslatef(128.0F, 128.0F, 0.0F);
+            GLCompat.glTranslatef(128.0F, 128.0F, 0.0F);
             if (this.minimapSettings.squareMap) {
-                GL11.glRotatef(-this.northRotate, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(-this.northRotate, 0.0F, 0.0F, 1.0F);
             } else {
-                GL11.glRotatef(this.direction - this.northRotate, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(this.direction - this.northRotate, 0.0F, 0.0F, 1.0F);
             }
 
-            GL11.glTranslatef(-128.0F, -128.0F, 0.0F);
-            GL11.glTranslatef(-this.percentX * 4.0F, this.percentY * 4.0F, 0.0F);
+            GLCompat.glTranslatef(-128.0F, -128.0F, 0.0F);
+            GLCompat.glTranslatef(-this.percentX * 4.0F, this.percentY * 4.0F, 0.0F);
             GlUtils.startDrawingQuads();
             GlUtils.drawVertexTex(0.0, 256.0, 1.0, 0.0, 0.0);
             GlUtils.drawVertexTex(256.0, 256.0, 1.0, 1.0, 0.0);
             GlUtils.drawVertexTex(256.0, 0.0, 1.0, 1.0, 1.0);
             GlUtils.drawVertexTex(0.0, 0.0, 1.0, 0.0, 1.0);
             GlUtils.startDrawing();
-            GL11.glDepthMask(true);
-            GL11.glEnable(2929);
+            GLCompat.glDepthMask(true);
+            GLCompat.glEnable(2929);
             GlUtils.unbindFramebuffer();
-            GL11.glMatrixMode(5889);
-            GL11.glPopMatrix();
-            GL11.glMatrixMode(5888);
-            GL11.glPopMatrix();
-            GL11.glPopAttrib();
-            GL11.glPushMatrix();
-            GL11.glBlendFunc(770, 0);
-            GL11.glEnable(3008);
+            GLCompat.glMatrixMode(5889);
+            GLCompat.glPopMatrix();
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glPopMatrix();
+            GLCompat.glPopAttrib();
+            GLCompat.glPushMatrix();
+            GLCompat.glBlendFunc(770, 0);
+            GLCompat.glEnable(3008);
             GlUtils.bindTextureId(GlUtils.framebufferTexture);
         } else {
             if (this.minimapSettings.squareMap) {
@@ -2127,34 +2129,34 @@ public class MinimapMap implements IMap, Runnable {
             this.percentY = (float)(MinecraftHelper.getPlayerZ() - this.lastImageZ);
             this.percentX *= f;
             this.percentY *= f;
-            GL11.glBlendFunc(770, 0);
+            GLCompat.glBlendFunc(770, 0);
             if (this.zoom == 3) {
-                GL11.glPushMatrix();
-                GL11.glScalef(0.5F, 0.5F, 1.0F);
+                GLCompat.glPushMatrix();
+                GLCompat.glScalef(0.5F, 0.5F, 1.0F);
                 GlUtils.bindTextureId(this.minimapSettings.squareMap ? this.mapImages[this.zoom].textureId : this.roundMapImage.textureId);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             } else {
                 GlUtils.bindTextureId(this.minimapSettings.squareMap ? this.mapImages[this.zoom].textureId : this.roundMapImage.textureId);
             }
 
             if (this.minimapSettings.filtering) {
-                GL11.glTexParameteri(3553, 10241, 9729);
-                GL11.glTexParameteri(3553, 10240, 9729);
+                GLCompat.glTexParameteri(3553, 10241, 9729);
+                GLCompat.glTexParameteri(3553, 10240, 9729);
             }
 
-            GL11.glPushMatrix();
-            GL11.glTranslatef(n, n2, 0.0F);
-            GL11.glRotatef(this.minimapSettings.squareMap ? this.northRotate : -this.direction + this.northRotate, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(-n, -n2, 0.0F);
-            GL11.glTranslatef(-this.percentX, -this.percentY, 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(n, n2, 0.0F);
+            GLCompat.glRotatef(this.minimapSettings.squareMap ? this.northRotate : -this.direction + this.northRotate, 0.0F, 0.0F, 1.0F);
+            GLCompat.glTranslatef(-n, -n2, 0.0F);
+            GLCompat.glTranslatef(-this.percentX, -this.percentY, 0.0F);
         }
 
         GlUtils.startDrawingQuads();
         GlUtils.drawQuad(n, n2);
         GlUtils.startDrawing();
-        GL11.glPopMatrix();
-        GL11.glBlendFunc(770, 771);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glPopMatrix();
+        GLCompat.glBlendFunc(770, 771);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.minimapSettings.squareMap) {
             this.drawSquareMapFrame(n, n2);
         } else {
@@ -2189,56 +2191,56 @@ public class MinimapMap implements IMap, Runnable {
 
                 if (flag2) {
                     try {
-                        GL11.glPushMatrix();
-                        GL11.glColor3f(waypoint.red, waypoint.green, waypoint.blue);
+                        GLCompat.glPushMatrix();
+                        GLCompat.glColor3f(waypoint.red, waypoint.green, waypoint.blue);
                         if (n3 >= 3) {
                             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/images/marker" + waypoint.imageSuffix + ".png"));
                         } else {
                             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/images/marker" + waypoint.imageSuffix + "Small.png"));
                         }
 
-                        GL11.glTexParameteri(3553, 10241, 9729);
-                        GL11.glTexParameteri(3553, 10240, 9729);
-                        GL11.glTranslatef(n, n2, 0.0F);
-                        GL11.glRotatef(-toDegrees + this.northRotate, 0.0F, 0.0F, 1.0F);
-                        GL11.glTranslatef(-n, -n2, 0.0F);
-                        GL11.glTranslated(0.0, -sqrt, 0.0);
+                        GLCompat.glTexParameteri(3553, 10241, 9729);
+                        GLCompat.glTexParameteri(3553, 10240, 9729);
+                        GLCompat.glTranslatef(n, n2, 0.0F);
+                        GLCompat.glRotatef(-toDegrees + this.northRotate, 0.0F, 0.0F, 1.0F);
+                        GLCompat.glTranslatef(-n, -n2, 0.0F);
+                        GLCompat.glTranslated(0.0, -sqrt, 0.0);
                         GlUtils.startDrawingQuads();
                         GlUtils.drawQuadSized(n, n2, 16);
                         GlUtils.startDrawing();
                     } catch (Exception e) {
                         this.statusMessage = "Error: marker overlay not found!";
                     } finally {
-                        GL11.glPopMatrix();
+                        GLCompat.glPopMatrix();
                     }
                 } else {
                     try {
-                        GL11.glPushMatrix();
-                        GL11.glColor3f(waypoint.red, waypoint.green, waypoint.blue);
+                        GLCompat.glPushMatrix();
+                        GLCompat.glColor3f(waypoint.red, waypoint.green, waypoint.blue);
                         if (n3 >= 3) {
                             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/images/waypoint" + waypoint.imageSuffix + ".png"));
                         } else {
                             GlUtils.bindTextureLocation(new ResourceLocation("voxelmap/images/waypoint" + waypoint.imageSuffix + "Small.png"));
                         }
 
-                        GL11.glTexParameteri(3553, 10241, 9729);
-                        GL11.glTexParameteri(3553, 10240, 9729);
-                        GL11.glRotatef(-toDegrees + this.northRotate, 0.0F, 0.0F, 1.0F);
-                        GL11.glTranslated(0.0, -sqrt, 0.0);
-                        GL11.glRotatef(-(-toDegrees + this.northRotate), 0.0F, 0.0F, 1.0F);
+                        GLCompat.glTexParameteri(3553, 10241, 9729);
+                        GLCompat.glTexParameteri(3553, 10240, 9729);
+                        GLCompat.glRotatef(-toDegrees + this.northRotate, 0.0F, 0.0F, 1.0F);
+                        GLCompat.glTranslated(0.0, -sqrt, 0.0);
+                        GLCompat.glRotatef(-(-toDegrees + this.northRotate), 0.0F, 0.0F, 1.0F);
                         GlUtils.startDrawingQuads();
                         GlUtils.drawQuadSized(n, n2, 16);
                         GlUtils.startDrawing();
                     } catch (Exception e) {
                         this.statusMessage = "Error: waypoint overlay not found!";
                     } finally {
-                        GL11.glPopMatrix();
+                        GLCompat.glPopMatrix();
                     }
                 }
             }
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     public void drawQuad(double d, double d2, double d3, double d4) {

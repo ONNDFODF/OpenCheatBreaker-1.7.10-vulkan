@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.ListScaledResolutionEvent;
 import com.cheatbreaker.client.font.CustomFontRenderer;
@@ -164,7 +166,7 @@ public class ModsScreen extends GuiScreen {
 
             GlStateManager.pushMatrix();
             float f2 = f / abstractMod.getHudScale();
-            GL11.glScalef(f2, f2, f2);
+            GLCompat.glScalef(f2, f2, f2);
             if (flag) {
                 boolean flag7 = this.dragHandle != null && this.dragHandle.abstractHudMod == abstractMod && this.dragHandle.screenCorner == ScreenCorner.LEFT_BOTTOM
                     || n3 == 0
@@ -193,16 +195,16 @@ public class ModsScreen extends GuiScreen {
                 GlStateManager.pushMatrix();
                 float f3 = 4.0F;
                 if (this.intValue == -1 && flag9) {
-                    GL11.glTranslatef(0.0F, 0.0F, 0.0F);
+                    GLCompat.glTranslatef(0.0F, 0.0F, 0.0F);
                     Gui.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
                 } else if (this.intValue == -1 && flag7) {
-                    GL11.glTranslatef(abstractMod.hudWidth / f2, 0.0F, 0.0F);
+                    GLCompat.glTranslatef(abstractMod.hudWidth / f2, 0.0F, 0.0F);
                     Gui.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
                 } else if (this.intValue == -1 && flag10) {
-                    GL11.glTranslatef(abstractMod.hudWidth / f2, abstractMod.hudHeight / f2, 0.0F);
+                    GLCompat.glTranslatef(abstractMod.hudWidth / f2, abstractMod.hudHeight / f2, 0.0F);
                     Gui.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
                 } else if (this.intValue == -1 && flag8) {
-                    GL11.glTranslatef(0.0F, abstractMod.hudHeight / f2, 0.0F);
+                    GLCompat.glTranslatef(0.0F, abstractMod.hudHeight / f2, 0.0F);
                     Gui.drawRect(-f3 / 2.0F, -f3 / 2.0F, f3 / 2.0F, f3 / 2.0F, -16711936);
                 }
 
@@ -263,10 +265,10 @@ public class ModsScreen extends GuiScreen {
         boolean flag2 = flag ? f2 > 1.0F : f2 / 4.0F > 0.0F;
         if (flag2 && this.showBackground) {
             GlStateManager.color(1.0F, 1.0F, 1.0F, f2);
-            GL11.glTranslatef(f3, 0.0F, 0.0F);
+            GLCompat.glTranslatef(f3, 0.0F, 0.0F);
         } else if (!this.showBackground) {
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glTranslatef(f4, 0.0F, 0.0F);
+            GLCompat.glTranslatef(f4, 0.0F, 0.0F);
         }
 
         RenderUtils.drawTexture(new ResourceLocation("client/logo_white.png"), n / 2 - 14.0F, n2 / 2 - 47.0F - 22.0F * this.intValue3, 28.0F, 15.0F);
@@ -898,7 +900,7 @@ public class ModsScreen extends GuiScreen {
         }
 
         GlStateManager.pushMatrix();
-        GL11.glScalef(f2, f2, f2);
+        GLCompat.glScalef(f2, f2, f2);
         int n3 = (int)(this.width / f2);
         int n4 = (int)(this.height / f2);
         this.eye64Png.render(n, n2, f);
@@ -914,7 +916,7 @@ public class ModsScreen extends GuiScreen {
 
         if (abstractMod == null) {
             GlStateManager.pushMatrix();
-            GL11.glEnable(3089);
+            GLCompat.glEnable(3089);
             RenderUtils.scissorScaled(n3 / 2 - 185, n4 / 2 + 15, n3 / 2 + 185, n4 - 20, scaledResolution.getScaleFactor() * f2, n4);
 
             for (Panel panel : this.panels) {
@@ -923,7 +925,7 @@ public class ModsScreen extends GuiScreen {
                 }
             }
 
-            GL11.glDisable(3089);
+            GLCompat.glDisable(3089);
             GlStateManager.popMatrix();
         }
 
@@ -1056,8 +1058,8 @@ public class ModsScreen extends GuiScreen {
 
     public void drawHelpOverlay(float f) {
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(4.0F, this.height - 245.0F * f, 0.0F);
-        GL11.glScalef(f, f, f);
+        GLCompat.glTranslatef(4.0F, this.height - 245.0F * f, 0.0F);
+        GLCompat.glScalef(f, f, f);
         Gui.drawRect(0.0F, 0.0F, 240.0F, 200.0F, -1895825408);
         CheatBreaker.getInstance().getFontManager().ubuntuM16.drawString("Shortcuts & Movement", 4.0F, 2.0F, -1);
         Gui.drawRect(4.0F, 12.0F, 234.0F, 12.5F, 1342177279);

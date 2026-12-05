@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.render.GlStateCache;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -178,15 +180,15 @@ public abstract class SlotList {
             int n8 = n7 + i * this.slotHeight;
             int n9 = this.slotHeight - 4;
             int n10 = n8 + n9 + 2;
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateCache.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateCache.enableBlend();
             GlStateCache.glPushMatrix();
-            GL11.glEnable(3089);
+            GLCompat.glEnable(3089);
             ScaledResolution scaledResolution = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
             RenderUtils.scissor(this.left, this.top + 1, this.intValue2, this.bottom, scaledResolution);
             this.drawSlot(i, n5, n8, n9, n, n2, this.left <= n && n < n5 && n8 - 2 <= n2 && n2 < n10);
-            GL11.glDisable(3089);
+            GLCompat.glDisable(3089);
             GlStateCache.glPopMatrix();
         }
 
@@ -210,8 +212,8 @@ public abstract class SlotList {
         }
 
         GlStateCache.setShadeModel(7424);
-        GL11.glEnable(3553);
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3553);
+        GLCompat.glEnable(3008);
         Gui.floatValue = 1.0F;
         Gui.drawVerticalGradient(this.left, this.top, n3, this.top + 5, -16777216, 0);
         Gui.drawVerticalGradient(this.left, this.bottom - 5, n3, this.bottom, 0, -16777216);

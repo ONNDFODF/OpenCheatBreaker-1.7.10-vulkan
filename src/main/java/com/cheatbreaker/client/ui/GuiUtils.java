@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -89,18 +91,18 @@ public class GuiUtils {
             if (itemStack.isItemDamaged() && flag) {
                 int round = (int)Math.round(13.0 - itemStack.getCurrentDurability() * 13.0 / itemStack.getMaxDurability());
                 int round2 = (int)Math.round(255.0 - itemStack.getCurrentDurability() * 255.0 / itemStack.getMaxDurability());
-                GL11.glDisable(2896);
-                GL11.glDisable(2929);
-                GL11.glDisable(3553);
+                GLCompat.glDisable(2896);
+                GLCompat.glDisable(2929);
+                GLCompat.glDisable(3553);
                 Tessellator instance = Tessellator.instance;
                 int n3 = 255 - round2 << 16 | round2 << 8;
                 int n4 = (255 - round2) / 4 << 16 | 16128;
                 drawRect(instance, n + 2, n2 + 13, 13, 2, 0);
                 drawRect(instance, n + 2, n2 + 13, 12, 1, n4);
                 drawRect(instance, n + 2, n2 + 13, round, 1, n3);
-                GL11.glEnable(3553);
-                GL11.glEnable(2896);
-                GL11.glEnable(2929);
+                GLCompat.glEnable(3553);
+                GLCompat.glEnable(2896);
+                GLCompat.glEnable(2929);
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             }
 
@@ -114,11 +116,11 @@ public class GuiUtils {
 
                 if (n3 > 1) {
                     String str = "" + n3;
-                    GL11.glDisable(2896);
-                    GL11.glDisable(2929);
+                    GLCompat.glDisable(2896);
+                    GLCompat.glDisable(2929);
                     fontRenderer.drawShadowedString(str, n + 19 - 2 - fontRenderer.getStringWidth(str), n2 + 6 + 3, 16777215);
-                    GL11.glEnable(2896);
-                    GL11.glEnable(2929);
+                    GLCompat.glEnable(2896);
+                    GLCompat.glEnable(2929);
                 }
             }
         }

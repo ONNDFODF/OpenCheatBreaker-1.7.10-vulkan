@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelBoat;
 import net.minecraft.entity.Entity;
@@ -18,9 +20,9 @@ public class RenderBoat extends Render {
     }
 
     public void doRender(EntityBoat entityBoat, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
-        GL11.glRotatef(180.0F - f, 0.0F, 1.0F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glRotatef(180.0F - f, 0.0F, 1.0F, 0.0F);
         float f3 = entityBoat.getTimeSinceHit() - f2;
         float f4 = entityBoat.getDamageTaken() - f2;
         if (f4 < 0.0F) {
@@ -28,16 +30,16 @@ public class RenderBoat extends Render {
         }
 
         if (f3 > 0.0F) {
-            GL11.glRotatef(MathHelper.sin(f3) * f3 * f4 / 10.0F * entityBoat.getForwardDirection(), 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(MathHelper.sin(f3) * f3 * f4 / 10.0F * entityBoat.getForwardDirection(), 1.0F, 0.0F, 0.0F);
         }
 
         float f5 = 0.75F;
-        GL11.glScalef(f5, f5, f5);
-        GL11.glScalef(1.0F / f5, 1.0F / f5, 1.0F / f5);
+        GLCompat.glScalef(f5, f5, f5);
+        GLCompat.glScalef(1.0F / f5, 1.0F / f5, 1.0F / f5);
         this.bindEntityTexture(entityBoat);
-        GL11.glScalef(-1.0F, -1.0F, 1.0F);
+        GLCompat.glScalef(-1.0F, -1.0F, 1.0F);
         this.modelBoat.render(entityBoat, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public ResourceLocation getEntityTexture(EntityBoat entityBoat) {

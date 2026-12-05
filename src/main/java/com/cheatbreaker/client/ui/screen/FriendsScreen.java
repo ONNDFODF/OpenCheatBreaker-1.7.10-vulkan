@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.StringBooleanIntEvent;
 import com.cheatbreaker.client.friend.FriendOnlineStatus;
@@ -131,7 +133,7 @@ public class FriendsScreen extends UIScreen {
 
     @Override
     public void drawScreenScaled(float f, float f2) {
-        GL11.glClear(256);
+        GLCompat.glClear(256);
         this.drawBlurredBackground(this.getScaledWidth(), this.getScaledHeight());
         drawRect(0.0F, 0.0F, 140.0F, this.getScaledHeight(), -14671840);
         drawRect(140.0F, 0.0F, 141.0F, this.getScaledHeight(), -15395563);

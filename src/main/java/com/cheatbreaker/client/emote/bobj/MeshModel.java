@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.emote.bobj;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.emote.AnimationAction;
 import com.cheatbreaker.client.emote.MeshMaterial;
 import com.cheatbreaker.client.emote.ModelData;
@@ -30,8 +32,8 @@ public class MeshModel {
             renderableMesh.render(this.mc, map == null ? null : (MeshMaterial)map.get(renderableMesh.name));
         }
 
-        GL15.glBindBuffer(34962, 0);
-        GL15.glBindBuffer(34963, 0);
+        GLCompat.glBindBuffer(34962, 0);
+        GLCompat.glBindBuffer(34963, 0);
     }
 
     public void setModelData(ModelData modelData) {

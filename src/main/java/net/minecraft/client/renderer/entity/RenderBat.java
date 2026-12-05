@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBat;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -32,7 +34,7 @@ public class RenderBat extends RenderLiving {
     }
 
     public void preRenderCallback(EntityBat entityBat, float f) {
-        GL11.glScalef(0.35F, 0.35F, 0.35F);
+        GLCompat.glScalef(0.35F, 0.35F, 0.35F);
     }
 
     public void renderLivingAt(EntityBat entityBat, double d, double d2, double d3) {
@@ -41,9 +43,9 @@ public class RenderBat extends RenderLiving {
 
     public void rotateCorpse(EntityBat entityBat, float f, float f2, float f3) {
         if (!entityBat.getIsBatHanging()) {
-            GL11.glTranslatef(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
+            GLCompat.glTranslatef(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
         } else {
-            GL11.glTranslatef(0.0F, -0.1F, 0.0F);
+            GLCompat.glTranslatef(0.0F, -0.1F, 0.0F);
         }
 
         super.rotateCorpse(entityBat, f, f2, f3);

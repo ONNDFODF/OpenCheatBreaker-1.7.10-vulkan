@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import org.apache.logging.log4j.LogManager;
 import org.lwjgl.opengl.GL11;
@@ -305,7 +307,7 @@ public class GuiScreenBook extends GuiScreen
     
     @Override
     public void drawScreen(final int mouseX, final int mouseY, final float partialTicks) throws java.io.IOException {
-        GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+        GLCompat.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         this.mc.getTextureManager().bindTexture(GuiScreenBook.bookGuiTextures);
         final int width = this.width;
         this.getClass();
@@ -382,7 +384,7 @@ public class GuiScreenBook extends GuiScreen
         public void drawButton(final Minecraft mc, final int mouseX, final int mouseY) {
             if (this.visible) {
                 final boolean b = mouseX >= this.xPosition && mouseY >= this.yPosition && mouseX < this.xPosition + this.width && mouseY < this.yPosition + this.height;
-                GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+                GLCompat.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
                 mc.getTextureManager().bindTexture(GuiScreenBook.bookGuiTextures);
                 int n = 0;
                 int n2 = 192;

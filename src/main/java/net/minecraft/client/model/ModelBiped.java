@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.cosmetic.CosmeticType;
 import com.cheatbreaker.client.cosmetic.WingModel;
@@ -102,33 +104,33 @@ public class ModelBiped extends ModelBase {
 
         if (this.isChild) {
             float f7 = 2.0F;
-            GL11.glPushMatrix();
-            GL11.glScalef(1.5F / f7, 1.5F / f7, 1.5F / f7);
-            GL11.glTranslatef(0.0F, 16.0F * f6, 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(1.5F / f7, 1.5F / f7, 1.5F / f7);
+            GLCompat.glTranslatef(0.0F, 16.0F * f6, 0.0F);
             this.bipedHead.render(f6);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
-            GL11.glTranslatef(0.0F, 24.0F * f6, 0.0F);
+            GLCompat.glPopMatrix();
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
+            GLCompat.glTranslatef(0.0F, 24.0F * f6, 0.0F);
             this.bipedBody.render(f6);
             this.bipedRightArm.render(f6);
             this.bipedLeftArm.render(f6);
             this.bipedRightLeg.render(f6);
             this.bipedLeftLeg.render(f6);
             this.bipedHeadwear.render(f6);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         } else {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             if (entity.isSneaking()) {
-                GL11.glTranslatef(0.0F, 0.2F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.2F, 0.0F);
             }
 
             if (CheatBreaker.isAprilFoolsEnabled() && CheatBreaker.getInstance().getKeybindSettings().aprilFools.getBooleanValue()) {
                 float floatValue = CheatBreaker.getInstance().getKeybindSettings().theScale.getFloatValue();
-                GL11.glPushMatrix();
-                GL11.glScalef(floatValue, floatValue, floatValue);
+                GLCompat.glPushMatrix();
+                GLCompat.glScalef(floatValue, floatValue, floatValue);
                 this.bipedHead.render(f6);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             } else {
                 this.bipedHead.render(f6);
             }
@@ -140,15 +142,15 @@ public class ModelBiped extends ModelBase {
             this.bipedLeftLeg.render(f6);
             if (CheatBreaker.isAprilFoolsEnabled() && CheatBreaker.getInstance().getKeybindSettings().aprilFools.getBooleanValue()) {
                 float floatValue = CheatBreaker.getInstance().getKeybindSettings().theScale.getFloatValue();
-                GL11.glPushMatrix();
-                GL11.glScalef(floatValue, floatValue, floatValue);
+                GLCompat.glPushMatrix();
+                GLCompat.glScalef(floatValue, floatValue, floatValue);
                 this.bipedHeadwear.render(f6);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             } else {
                 this.bipedHeadwear.render(f6);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
         HitColorMod hitColorMod = CheatBreaker.getInstance().getModManager().hitColorMod;
@@ -168,13 +170,13 @@ public class ModelBiped extends ModelBase {
 
         BlockModelParser blockModelParser = !this.flag && (!isFlag || hitColorMod.checkSetting(hitColorMod.affectHats)) ? BlockModelParser.forEntity(entity) : null;
         if (blockModelParser != null) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             if (entity.isSneaking()) {
-                GL11.glTranslatef(0.0F, 0.2F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.2F, 0.0F);
             }
 
             blockModelParser.renderOnHead(this.bipedHead, f6);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             if (entity instanceof AbstractClientPlayer) {
                 Minecraft.getMinecraft().getTextureManager().bindTexture(((AbstractClientPlayer)entity).getLocationSkin());
             }

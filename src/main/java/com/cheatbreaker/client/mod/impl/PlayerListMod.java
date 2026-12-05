@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.event.ScaledResolutionEvent7;
@@ -123,7 +125,7 @@ public class PlayerListMod extends AbstractHudMod {
             }
 
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(3008);
+            GLCompat.glEnable(3008);
             if (i < playerInfoList.size()) {
                 GuiPlayerInfo guiPlayerInfo = (GuiPlayerInfo)playerInfoList.get(i);
                 ScorePlayerTeam playersTeam = this.mc.theWorld.getScoreboard().getPlayersTeam(guiPlayerInfo.name);
@@ -178,7 +180,7 @@ public class PlayerListMod extends AbstractHudMod {
                 if (drawCheatbreakerLogo) {
                     if (this.nameTextShadow.getBooleanValue()) {
                         if (circleLogo) {
-                            GL11.glColor4f(f / 4.0F, f2 / 4.0F, f3 / 4.0F, 1.0F);
+                            GLCompat.glColor4f(f / 4.0F, f2 / 4.0F, f3 / 4.0F, 1.0F);
                             RenderUtils.drawSquareTextureViaRenderEngine(RenderUtils.logoCircle1Png, 3.6F, n6 + 1.5F, n7 + 0.8F);
                         } else {
                             GlStateManager.color(f / 4.0F, f2 / 4.0F, f3 / 4.0F, 1.0F);

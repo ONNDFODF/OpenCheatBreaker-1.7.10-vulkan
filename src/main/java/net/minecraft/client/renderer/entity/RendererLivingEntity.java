@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.EntityLivingBaseRendererLivingEntityDoubleFloatIntEvent;
 import com.cheatbreaker.client.event.FloatEvent4;
@@ -62,8 +64,8 @@ public abstract class RendererLivingEntity extends Render {
 
     public void doRender(EntityLivingBase entityLivingBase, double d, double d2, double d3, float f, float f2) {
         if (CheatBreaker.getInstance().getKeybindSettings().shouldRenderEntity(entityLivingBase)) {
-            GL11.glPushMatrix();
-            GL11.glDisable(2884);
+            GLCompat.glPushMatrix();
+            GLCompat.glDisable(2884);
             this.mainModel.swingProgress = this.getSwingProgress(entityLivingBase, f2);
             if (this.renderPassModel != null) {
                 this.renderPassModel.swingProgress = this.mainModel.swingProgress;
@@ -105,10 +107,10 @@ public abstract class RendererLivingEntity extends Render {
                 float handleRotationFloat = this.handleRotationFloat(entityLivingBase, f2);
                 this.rotateCorpse(entityLivingBase, handleRotationFloat, interpolateRotation, f2);
                 float f4 = 0.0625F;
-                GL11.glEnable(32826);
-                GL11.glScalef(-1.0F, -1.0F, 1.0F);
+                GLCompat.glEnable(32826);
+                GLCompat.glScalef(-1.0F, -1.0F, 1.0F);
                 this.preRenderCallback(entityLivingBase, f2);
-                GL11.glTranslatef(0.0F, -24.0F * f4 - 0.0078125F, 0.0F);
+                GLCompat.glTranslatef(0.0F, -24.0F * f4 - 0.0078125F, 0.0F);
                 float f5 = entityLivingBase.prevLimbSwingAmount + (entityLivingBase.limbSwingAmount - entityLivingBase.prevLimbSwingAmount) * f2;
                 float f6 = entityLivingBase.limbSwing - entityLivingBase.limbSwingAmount * (1.0F - f2);
                 if (entityLivingBase.isChild()) {
@@ -119,7 +121,7 @@ public abstract class RendererLivingEntity extends Render {
                     f5 = 1.0F;
                 }
 
-                GL11.glEnable(3008);
+                GLCompat.glEnable(3008);
                 this.mainModel.setLivingAnimations(entityLivingBase, f6, f5, f2);
                 this.renderModel(entityLivingBase, f6, f5, handleRotationFloat, interpolateRotation2 - interpolateRotation, f3, f4);
 
@@ -141,54 +143,54 @@ public abstract class RendererLivingEntity extends Render {
                         if ((shouldRenderPass & 15) == 15 && enchantmentGlintMod.isEnabled() && (Boolean)enchantmentGlintMod.armor.glint.getValue()) {
                             float f7 = entityLivingBase.ticksExisted + f2;
                             this.bindTexture(RES_ITEM_GLINT);
-                            GL11.glEnable(3042);
+                            GLCompat.glEnable(3042);
                             float f8 = 0.5F;
-                            GL11.glColor4f(f8, f8, f8, 1.0F);
-                            GL11.glDepthFunc(514);
-                            GL11.glDepthMask(false);
+                            GLCompat.glColor4f(f8, f8, f8, 1.0F);
+                            GLCompat.glDepthFunc(514);
+                            GLCompat.glDepthMask(false);
 
                             for (int j = 0; j < 2; j++) {
-                                GL11.glDisable(2896);
+                                GLCompat.glDisable(2896);
                                 int colorValue = enchantmentGlintMod.armor.glintColor.getColorValue();
                                 float f9 = (colorValue >> 24 & 0xFF) / 255.0F;
                                 float f10 = (colorValue >> 16 & 0xFF) / 255.0F;
                                 float f11 = (colorValue >> 8 & 0xFF) / 255.0F;
                                 float f12 = (colorValue & 0xFF) / 255.0F;
                                 float f13 = f9 * 0.76F;
-                                GL11.glColor4f(f10 * f13, f11 * f13, f12 * f13, 1.0F);
-                                GL11.glBlendFunc(768, 1);
-                                GL11.glMatrixMode(5890);
-                                GL11.glLoadIdentity();
+                                GLCompat.glColor4f(f10 * f13, f11 * f13, f12 * f13, 1.0F);
+                                GLCompat.glBlendFunc(768, 1);
+                                GLCompat.glMatrixMode(5890);
+                                GLCompat.glLoadIdentity();
                                 float f14 = f7 * (0.001F + j * 0.003F) * 20.0F;
                                 float f15 = 0.33333334F;
-                                GL11.glScalef(f15, f15, f15);
-                                GL11.glRotatef(30.0F - j * 60.0F, 0.0F, 0.0F, 1.0F);
-                                GL11.glTranslatef(0.0F, f14, 0.0F);
-                                GL11.glMatrixMode(5888);
+                                GLCompat.glScalef(f15, f15, f15);
+                                GLCompat.glRotatef(30.0F - j * 60.0F, 0.0F, 0.0F, 1.0F);
+                                GLCompat.glTranslatef(0.0F, f14, 0.0F);
+                                GLCompat.glMatrixMode(5888);
                                 this.renderPassModel.render(entityLivingBase, f6, f5, handleRotationFloat, interpolateRotation2 - interpolateRotation, f3, f4);
                             }
 
-                            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                            GL11.glMatrixMode(5890);
-                            GL11.glDepthMask(true);
-                            GL11.glLoadIdentity();
-                            GL11.glMatrixMode(5888);
-                            GL11.glEnable(2896);
-                            GL11.glDisable(3042);
-                            GL11.glDepthFunc(515);
+                            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                            GLCompat.glMatrixMode(5890);
+                            GLCompat.glDepthMask(true);
+                            GLCompat.glLoadIdentity();
+                            GLCompat.glMatrixMode(5888);
+                            GLCompat.glEnable(2896);
+                            GLCompat.glDisable(3042);
+                            GLCompat.glDepthFunc(515);
                         }
 
-                        GL11.glDisable(3042);
-                        GL11.glEnable(3008);
+                        GLCompat.glDisable(3042);
+                        GLCompat.glEnable(3008);
                     }
                 }
 
-                GL11.glDepthMask(true);
+                GLCompat.glDepthMask(true);
                 this.renderEquippedItems(entityLivingBase, f2);
                 float brightness = entityLivingBase.getBrightness(f2);
                 int colorMultiplier = this.getColorMultiplier(entityLivingBase, brightness, f2);
                 OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-                GL11.glDisable(3553);
+                GLCompat.glDisable(3553);
                 OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
                 if ((colorMultiplier >> 24 & 0xFF) > 0 || entityLivingBase.hurtTime > 0 || entityLivingBase.deathTime > 0) {
                     flag = true;
@@ -197,20 +199,20 @@ public abstract class RendererLivingEntity extends Render {
                     );
                     CheatBreaker.getInstance().getEventBus().handleEvent(entityLivingBaseRendererLivingEntityDoubleFloatIntEvent);
                     if (!entityLivingBaseRendererLivingEntityDoubleFloatIntEvent.isCancelled()) {
-                        GL11.glDisable(3553);
-                        GL11.glDisable(3008);
-                        GL11.glEnable(3042);
-                        GL11.glBlendFunc(770, 771);
-                        GL11.glDepthFunc(514);
+                        GLCompat.glDisable(3553);
+                        GLCompat.glDisable(3008);
+                        GLCompat.glEnable(3042);
+                        GLCompat.glBlendFunc(770, 771);
+                        GLCompat.glDepthFunc(514);
                         if (entityLivingBase.hurtTime > 0 || entityLivingBase.deathTime > 0) {
-                            GL11.glColor4f(brightness, 0.0F, 0.0F, 0.4F);
+                            GLCompat.glColor4f(brightness, 0.0F, 0.0F, 0.4F);
                             this.mainModel.render(entityLivingBase, f6, f5, handleRotationFloat, interpolateRotation2 - interpolateRotation, f3, f4);
-                            GL11.glColor4f(brightness, 0.0F, 0.0F, 0.4F);
+                            GLCompat.glColor4f(brightness, 0.0F, 0.0F, 0.4F);
                             this.handleEntityLivingBase(entityLivingBase, f2);
 
                             for (int i = 0; i < 4; i++) {
                                 if (this.inheritRenderPass(entityLivingBase, i, f2) >= 0) {
-                                    GL11.glColor4f(brightness, 0.0F, 0.0F, 0.4F);
+                                    GLCompat.glColor4f(brightness, 0.0F, 0.0F, 0.4F);
                                     this.renderPassModel.render(entityLivingBase, f6, f5, handleRotationFloat, interpolateRotation2 - interpolateRotation, f3, f4);
                                 }
                             }
@@ -221,14 +223,14 @@ public abstract class RendererLivingEntity extends Render {
                             float f8 = (colorMultiplier >> 8 & 0xFF) / 255.0F;
                             float f9 = (colorMultiplier & 0xFF) / 255.0F;
                             float f10 = (colorMultiplier >> 24 & 0xFF) / 255.0F;
-                            GL11.glColor4f(f7, f8, f9, f10);
+                            GLCompat.glColor4f(f7, f8, f9, f10);
                             this.mainModel.render(entityLivingBase, f6, f5, handleRotationFloat, interpolateRotation2 - interpolateRotation, f3, f4);
-                            GL11.glColor4f(f7, f8, f9, f10);
+                            GLCompat.glColor4f(f7, f8, f9, f10);
                             this.handleEntityLivingBase(entityLivingBase, f2);
 
                             for (int i = 0; i < 4; i++) {
                                 if (this.inheritRenderPass(entityLivingBase, i, f2) >= 0) {
-                                    GL11.glColor4f(f7, f8, f9, f10);
+                                    GLCompat.glColor4f(f7, f8, f9, f10);
                                     this.renderPassModel.render(entityLivingBase, f6, f5, handleRotationFloat, interpolateRotation2 - interpolateRotation, f3, f4);
                                 }
                             }
@@ -238,21 +240,21 @@ public abstract class RendererLivingEntity extends Render {
                     flag = false;
                 }
 
-                GL11.glDepthFunc(515);
-                GL11.glDisable(3042);
-                GL11.glEnable(3008);
-                GL11.glEnable(3553);
-                GL11.glDisable(32826);
+                GLCompat.glDepthFunc(515);
+                GLCompat.glDisable(3042);
+                GLCompat.glEnable(3008);
+                GLCompat.glEnable(3553);
+                GLCompat.glDisable(32826);
             } catch (Exception e) {
                 flag = false;
                 logger.error("Couldn't render entity", e);
             }
 
             OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-            GL11.glEnable(3553);
+            GLCompat.glEnable(3553);
             OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
-            GL11.glEnable(2884);
-            GL11.glPopMatrix();
+            GLCompat.glEnable(2884);
+            GLCompat.glPopMatrix();
             this.passSpecialRender(entityLivingBase, d, d2, d3);
         }
     }
@@ -262,28 +264,28 @@ public abstract class RendererLivingEntity extends Render {
         if (!entityLivingBase.isInvisible()) {
             this.mainModel.render(entityLivingBase, f, f2, f3, f4, f5, f6);
         } else if (!entityLivingBase.isInvisibleToPlayer(Minecraft.getMinecraft().thePlayer)) {
-            GL11.glPushMatrix();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
-            GL11.glDepthMask(false);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
-            GL11.glAlphaFunc(516, 0.003921569F);
+            GLCompat.glPushMatrix();
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
+            GLCompat.glDepthMask(false);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFunc(770, 771);
+            GLCompat.glAlphaFunc(516, 0.003921569F);
             this.mainModel.render(entityLivingBase, f, f2, f3, f4, f5, f6);
-            GL11.glDisable(3042);
-            GL11.glAlphaFunc(516, 0.1F);
-            GL11.glPopMatrix();
-            GL11.glDepthMask(true);
+            GLCompat.glDisable(3042);
+            GLCompat.glAlphaFunc(516, 0.1F);
+            GLCompat.glPopMatrix();
+            GLCompat.glDepthMask(true);
         } else {
             this.mainModel.setRotationAngles(f, f2, f3, f4, f5, f6, entityLivingBase);
         }
     }
 
     public void renderLivingAt(EntityLivingBase entityLivingBase, double d, double d2, double d3) {
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
     }
 
     public void rotateCorpse(EntityLivingBase entityLivingBase, float f, float f2, float f3) {
-        GL11.glRotatef(180.0F - f2, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(180.0F - f2, 0.0F, 1.0F, 0.0F);
         if (entityLivingBase.deathTime > 0) {
             float f4 = (entityLivingBase.deathTime + f3 - 1.0F) / 20.0F * 1.6F;
             f4 = MathHelper.sqrt_float(f4);
@@ -291,12 +293,12 @@ public abstract class RendererLivingEntity extends Render {
                 f4 = 1.0F;
             }
 
-            GL11.glRotatef(f4 * this.getDeathMaxRotation(entityLivingBase), 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(f4 * this.getDeathMaxRotation(entityLivingBase), 0.0F, 0.0F, 1.0F);
         } else {
             String textWithoutFormattingCodes = EnumChatFormatting.getTextWithoutFormattingCodes(entityLivingBase.getCommandSenderName());
             if ((textWithoutFormattingCodes.equals("Dinnerbone") || textWithoutFormattingCodes.equals("Grumm")) && (!(entityLivingBase instanceof EntityPlayer) || !((EntityPlayer)entityLivingBase).getHideCape())) {
-                GL11.glTranslatef(0.0F, entityLivingBase.height + 0.1F, 0.0F);
-                GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(0.0F, entityLivingBase.height + 0.1F, 0.0F);
+                GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
             }
         }
     }
@@ -320,7 +322,7 @@ public abstract class RendererLivingEntity extends Render {
                 Random random = new Random(entityLivingBase.getEntityId());
 
                 for (int i = 0; i < arrowCountInEntity; i++) {
-                    GL11.glPushMatrix();
+                    GLCompat.glPushMatrix();
                     ModelRenderer randomModelBox = this.mainModel.getRandomModelBox(random);
                     ModelBox modelBox = (ModelBox)randomModelBox.cubeList.get(random.nextInt(randomModelBox.cubeList.size()));
                     randomModelBox.postRender(0.0625F);
@@ -330,7 +332,7 @@ public abstract class RendererLivingEntity extends Render {
                     float f2 = (modelBox.posX1 + (modelBox.posX2 - modelBox.posX1) * nextFloat) / 16.0F;
                     float f3 = (modelBox.posY1 + (modelBox.posY2 - modelBox.posY1) * nextFloat2) / 16.0F;
                     float f4 = (modelBox.posZ1 + (modelBox.posZ2 - modelBox.posZ1) * nextFloat3) / 16.0F;
-                    GL11.glTranslatef(f2, f3, f4);
+                    GLCompat.glTranslatef(f2, f3, f4);
                     nextFloat = nextFloat * 2.0F - 1.0F;
                     nextFloat2 = nextFloat2 * 2.0F - 1.0F;
                     nextFloat3 = nextFloat3 * 2.0F - 1.0F;
@@ -345,7 +347,7 @@ public abstract class RendererLivingEntity extends Render {
                     double d3 = 0.0;
                     float f6 = 0.0F;
                     this.renderManager.renderEntityWithPosYaw(entityArrow, d, d2, d3, f6, f);
-                    GL11.glPopMatrix();
+                    GLCompat.glPopMatrix();
                 }
             }
         }
@@ -390,7 +392,7 @@ public abstract class RendererLivingEntity extends Render {
             // The local player can carry a server-assigned UUID that is not the session one.
             findPlayerData = playerDataManager.getLocalPlayerData();
         }
-        GL11.glAlphaFunc(516, 0.1F);
+        GLCompat.glAlphaFunc(516, 0.1F);
         if (this.canRenderName(entityLivingBase) || entityLivingBase.equals(Minecraft.getMinecraft().thePlayer) && isEnabled && (Boolean)nametagMod.shownOwnNametag.getValue()) {
             float f = 1.6F;
             float f2 = 0.016666668F * f;
@@ -404,19 +406,19 @@ public abstract class RendererLivingEntity extends Render {
                     }
 
                     FontRenderer fontRendererFromRenderManager = this.getFontRendererFromRenderManager();
-                    GL11.glPushMatrix();
-                    GL11.glTranslatef((float)d + 0.0F, (float)d2 + entityLivingBase.height + 0.5F, (float)d3);
-                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
-                    GL11.glScalef(-f2, -f2, f2);
-                    GL11.glDisable(2896);
-                    GL11.glTranslatef(0.0F, 0.25F / f2, 0.0F);
-                    GL11.glDepthMask(false);
-                    GL11.glEnable(3042);
+                    GLCompat.glPushMatrix();
+                    GLCompat.glTranslatef((float)d + 0.0F, (float)d2 + entityLivingBase.height + 0.5F, (float)d3);
+                    GLCompat.glNormal3f(0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glScalef(-f2, -f2, f2);
+                    GLCompat.glDisable(2896);
+                    GLCompat.glTranslatef(0.0F, 0.25F / f2, 0.0F);
+                    GLCompat.glDepthMask(false);
+                    GLCompat.glEnable(3042);
                     OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                     Tessellator instance = Tessellator.instance;
-                    GL11.glDisable(3553);
+                    GLCompat.glDisable(3553);
                     boolean flag2 = (Boolean)nametagMod.stripColorFormatting.getValue() && isEnabled;
                     String str = flag2 ? this.formatText(formattedText) : formattedText;
                     int n = fontRendererFromRenderManager.getStringWidth(str) / 2;
@@ -439,13 +441,13 @@ public abstract class RendererLivingEntity extends Render {
                         instance.draw();
                     }
 
-                    GL11.glEnable(3553);
-                    GL11.glDepthMask(true);
+                    GLCompat.glEnable(3553);
+                    GLCompat.glDepthMask(true);
                     this.render(n, 0, n2, n3, fontRendererFromRenderManager, str, findPlayerData, nametagMod, flag, value, 32, ownPlayer);
-                    GL11.glEnable(2896);
-                    GL11.glDisable(3042);
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glPopMatrix();
+                    GLCompat.glEnable(2896);
+                    GLCompat.glDisable(3042);
+                    GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GLCompat.glPopMatrix();
                 } else {
                     this.renderOffsetLivingLabel(entityLivingBase, d, d2, d3, formattedText, f2, distanceSqToEntity);
                 }

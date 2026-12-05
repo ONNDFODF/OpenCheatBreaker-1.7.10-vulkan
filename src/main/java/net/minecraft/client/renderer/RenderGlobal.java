@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.BlockEvent;
 import com.cheatbreaker.client.event.DoubleEvent2;
@@ -221,14 +223,14 @@ public class RenderGlobal implements IWorldAccess {
         }
 
         this.starGLCallList = GLAllocation.generateDisplayLists(3);
-        GL11.glPushMatrix();
-        GL11.glNewList(this.starGLCallList, 4864);
+        GLCompat.glPushMatrix();
+        GLCompat.glNewList(this.starGLCallList, 4864);
         this.renderStars();
-        GL11.glEndList();
-        GL11.glPopMatrix();
+        GLCompat.glEndList();
+        GLCompat.glPopMatrix();
         Tessellator instance = Tessellator.instance;
         this.glSkyList = this.starGLCallList + 1;
-        GL11.glNewList(this.glSkyList, 4864);
+        GLCompat.glNewList(this.glSkyList, 4864);
         byte b3 = 64;
         int n3 = 256 / b3 + 2;
         float f = 16.0F;
@@ -244,9 +246,9 @@ public class RenderGlobal implements IWorldAccess {
             }
         }
 
-        GL11.glEndList();
+        GLCompat.glEndList();
         this.glSkyList2 = this.starGLCallList + 2;
-        GL11.glNewList(this.glSkyList2, 4864);
+        GLCompat.glNewList(this.glSkyList2, 4864);
         f = -16.0F;
         instance.startDrawingQuads();
 
@@ -260,7 +262,7 @@ public class RenderGlobal implements IWorldAccess {
         }
 
         instance.draw();
-        GL11.glEndList();
+        GLCompat.glEndList();
     }
 
     public void renderStars() {
@@ -486,11 +488,11 @@ public class RenderGlobal implements IWorldAccess {
                     this.rebuildDisplayListEntities();
                 }
 
-                GL11.glMatrixMode(5888);
-                GL11.glPushMatrix();
-                GL11.glTranslated(-d4, -d5, -d6);
-                GL11.glCallList(this.displayListEntities);
-                GL11.glPopMatrix();
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslated(-d4, -d5, -d6);
+                GLCompat.glCallList(this.displayListEntities);
+                GLCompat.glPopMatrix();
                 RenderManager.renderPosX = d4;
                 RenderManager.renderPosY = d5;
                 RenderManager.renderPosZ = d6;
@@ -504,7 +506,7 @@ public class RenderGlobal implements IWorldAccess {
             }
 
             if (Config.isFogOff() && this.mc.entityRenderer.fogStandard) {
-                GL11.glDisable(2912);
+                GLCompat.glDisable(2912);
             }
 
             for (int i = 0; i < this.theWorld.weatherEffects.size(); i++) {
@@ -650,8 +652,8 @@ public class RenderGlobal implements IWorldAccess {
 
     public void rebuildDisplayListEntities() {
         this.theWorld.theProfiler.startSection("staticentityrebuild");
-        GL11.glPushMatrix();
-        GL11.glNewList(this.displayListEntities, 4864);
+        GLCompat.glPushMatrix();
+        GLCompat.glNewList(this.displayListEntities, 4864);
         List loadedEntityList = this.theWorld.getLoadedEntityList();
         this.displayListEntitiesDirty = false;
 
@@ -662,8 +664,8 @@ public class RenderGlobal implements IWorldAccess {
             }
         }
 
-        GL11.glEndList();
-        GL11.glPopMatrix();
+        GLCompat.glEndList();
+        GLCompat.glPopMatrix();
         this.theWorld.theProfiler.endSection();
     }
 
@@ -847,7 +849,7 @@ public class RenderGlobal implements IWorldAccess {
         RenderHelper.disableStandardItemLighting();
         WrUpdates.preRender(this, entityLivingBase);
         if (this.mc.gameSettings.ofSmoothFps && n == 0) {
-            GL11.glFinish();
+            GLCompat.glFinish();
         }
 
         byte b = 0;
@@ -890,24 +892,24 @@ public class RenderGlobal implements IWorldAccess {
                     n4 = this.countSortedWorldRenderers;
                 }
 
-                GL11.glDisable(3553);
+                GLCompat.glDisable(3553);
                 if (Config.isShaders()) {
                     Shaders.disableTexture2D();
                 }
 
-                GL11.glDisable(2896);
-                GL11.glDisable(3008);
-                GL11.glDisable(2912);
+                GLCompat.glDisable(2896);
+                GLCompat.glDisable(3008);
+                GLCompat.glDisable(2912);
                 if (Config.isShaders()) {
                     Shaders.disableFog();
                 }
 
-                GL11.glColorMask(false, false, false, false);
-                GL11.glDepthMask(false);
+                GLCompat.glColorMask(false, false, false, false);
+                GLCompat.glDepthMask(false);
                 theProfiler.startSection("check");
                 this.checkOcclusionQueryResult(n6, n4, entityLivingBase.posX, entityLivingBase.posY, entityLivingBase.posZ);
                 theProfiler.endSection();
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 float f = 0.0F;
                 float f2 = 0.0F;
                 float f3 = 0.0F;
@@ -942,7 +944,7 @@ public class RenderGlobal implements IWorldAccess {
                             float f8 = f5 - f2;
                             float f9 = f6 - f3;
                             if (f7 != 0.0F || f8 != 0.0F || f9 != 0.0F) {
-                                GL11.glTranslatef(f7, f8, f9);
+                                GLCompat.glTranslatef(f7, f8, f9);
                                 f += f7;
                                 f2 += f8;
                                 f3 += f9;
@@ -959,25 +961,25 @@ public class RenderGlobal implements IWorldAccess {
                     }
                 }
 
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
                 if (this.mc.gameSettings.anaglyph) {
                     if (EntityRenderer.anaglyphField == 0) {
-                        GL11.glColorMask(false, true, true, true);
+                        GLCompat.glColorMask(false, true, true, true);
                     } else {
-                        GL11.glColorMask(true, false, false, true);
+                        GLCompat.glColorMask(true, false, false, true);
                     }
                 } else {
-                    GL11.glColorMask(true, true, true, true);
+                    GLCompat.glColorMask(true, true, true, true);
                 }
 
-                GL11.glDepthMask(true);
-                GL11.glEnable(3553);
+                GLCompat.glDepthMask(true);
+                GLCompat.glEnable(3553);
                 if (Config.isShaders()) {
                     Shaders.enableTexture2D();
                 }
 
-                GL11.glEnable(3008);
-                GL11.glEnable(2912);
+                GLCompat.glEnable(3008);
+                GLCompat.glEnable(2912);
                 if (Config.isShaders()) {
                     Shaders.enableFog();
                 }
@@ -1096,7 +1098,7 @@ public class RenderGlobal implements IWorldAccess {
         }
 
         if (Config.isFogOff() && this.mc.entityRenderer.fogStandard) {
-            GL11.glDisable(2912);
+            GLCompat.glDisable(2912);
         }
 
         int n8 = MathHelper.floor_double(d2);
@@ -1150,7 +1152,7 @@ public class RenderGlobal implements IWorldAccess {
         }
 
         if (Config.isFogOff() && this.mc.entityRenderer.fogStandard) {
-            GL11.glDisable(2912);
+            GLCompat.glDisable(2912);
         }
 
         ((Buffer)this.glListBuffer).flip();
@@ -1159,9 +1161,9 @@ public class RenderGlobal implements IWorldAccess {
         double d3 = renderViewEntity.lastTickPosY + (renderViewEntity.posY - renderViewEntity.lastTickPosY) * d;
         double d4 = renderViewEntity.lastTickPosZ + (renderViewEntity.posZ - renderViewEntity.lastTickPosZ) * d - WorldRenderer.globalChunkOffsetZ;
         this.mc.entityRenderer.enableLightmap(d);
-        GL11.glTranslatef((float)(-d2), (float)(-d3), (float)(-d4));
-        GL11.glCallLists(this.glListBuffer);
-        GL11.glTranslatef((float)d2, (float)d3, (float)d4);
+        GLCompat.glTranslatef((float)(-d2), (float)(-d3), (float)(-d4));
+        GLCompat.glCallLists(this.glListBuffer);
+        GLCompat.glTranslatef((float)d2, (float)d3, (float)d4);
         this.mc.entityRenderer.disableLightmap(d);
         return n4;
     }
@@ -1211,39 +1213,39 @@ public class RenderGlobal implements IWorldAccess {
                 return;
             }
 
-            GL11.glDisable(2912);
+            GLCompat.glDisable(2912);
             if (Config.isShaders()) {
                 Shaders.disableFog();
             }
 
-            GL11.glDisable(3008);
-            GL11.glEnable(3042);
+            GLCompat.glDisable(3008);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
             RenderHelper.disableStandardItemLighting();
-            GL11.glDepthMask(false);
+            GLCompat.glDepthMask(false);
             this.renderEngine.bindTexture(locationEndSkyPng);
             Tessellator instance = Tessellator.instance;
 
             for (int i = 0; i < 6; i++) {
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 if (i == 1) {
-                    GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
                 if (i == 2) {
-                    GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
                 if (i == 3) {
-                    GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
                 }
 
                 if (i == 4) {
-                    GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
                 }
 
                 if (i == 5) {
-                    GL11.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
                 }
 
                 instance.startDrawingQuads();
@@ -1253,19 +1255,19 @@ public class RenderGlobal implements IWorldAccess {
                 instance.addVertexWithUV(100.0, -100.0, 100.0, 16.0, 16.0);
                 instance.addVertexWithUV(100.0, -100.0, -100.0, 16.0, 0.0);
                 instance.draw();
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
 
-            GL11.glDepthMask(true);
-            GL11.glEnable(3553);
+            GLCompat.glDepthMask(true);
+            GLCompat.glEnable(3553);
             if (Config.isShaders()) {
                 Shaders.enableTexture2D();
             }
 
-            GL11.glEnable(3008);
-            GL11.glDisable(3042);
+            GLCompat.glEnable(3008);
+            GLCompat.glDisable(3042);
         } else if (this.mc.theWorld.provider.isSurfaceWorld()) {
-            GL11.glDisable(3553);
+            GLCompat.glDisable(3553);
             if (Config.isShaders()) {
                 Shaders.disableTexture2D();
             }
@@ -1290,44 +1292,44 @@ public class RenderGlobal implements IWorldAccess {
                 zCoord = f4;
             }
 
-            GL11.glColor3f(xCoord, yCoord, zCoord);
+            GLCompat.glColor3f(xCoord, yCoord, zCoord);
             Tessellator instance = Tessellator.instance;
-            GL11.glDepthMask(false);
-            GL11.glEnable(2912);
+            GLCompat.glDepthMask(false);
+            GLCompat.glEnable(2912);
             if (Config.isShaders()) {
                 Shaders.enableFog();
             }
 
-            GL11.glColor3f(xCoord, yCoord, zCoord);
+            GLCompat.glColor3f(xCoord, yCoord, zCoord);
             if (Config.isShaders()) {
                 Shaders.preSkyList();
             }
 
             if (Config.isSkyEnabled()) {
-                GL11.glCallList(this.glSkyList);
+                GLCompat.glCallList(this.glSkyList);
             }
 
-            GL11.glDisable(2912);
+            GLCompat.glDisable(2912);
             if (Config.isShaders()) {
                 Shaders.disableFog();
             }
 
-            GL11.glDisable(3008);
-            GL11.glEnable(3042);
+            GLCompat.glDisable(3008);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
             RenderHelper.disableStandardItemLighting();
             float[] calcSunriseSunsetColors = this.theWorld.provider.calcSunriseSunsetColors(this.theWorld.getCelestialAngle(f), f);
             if (calcSunriseSunsetColors != null && Config.isSunMoonEnabled()) {
-                GL11.glDisable(3553);
+                GLCompat.glDisable(3553);
                 if (Config.isShaders()) {
                     Shaders.disableTexture2D();
                 }
 
-                GL11.glShadeModel(7425);
-                GL11.glPushMatrix();
-                GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(MathHelper.sin(this.theWorld.getCelestialAngleRadians(f)) < 0.0F ? 180.0F : 0.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glShadeModel(7425);
+                GLCompat.glPushMatrix();
+                GLCompat.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(MathHelper.sin(this.theWorld.getCelestialAngleRadians(f)) < 0.0F ? 180.0F : 0.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
                 float f2 = calcSunriseSunsetColors[0];
                 float f3 = calcSunriseSunsetColors[1];
                 float f4 = calcSunriseSunsetColors[2];
@@ -1354,30 +1356,30 @@ public class RenderGlobal implements IWorldAccess {
                 }
 
                 instance.draw();
-                GL11.glPopMatrix();
-                GL11.glShadeModel(7424);
+                GLCompat.glPopMatrix();
+                GLCompat.glShadeModel(7424);
             }
 
-            GL11.glEnable(3553);
+            GLCompat.glEnable(3553);
             if (Config.isShaders()) {
                 Shaders.enableTexture2D();
             }
 
             OpenGlHelper.glBlendFunc(770, 1, 1, 0);
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             float f2 = 1.0F - this.theWorld.getRainStrength(f);
             float f3 = 0.0F;
             float f4 = 0.0F;
             float f5 = 0.0F;
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, f2);
-            GL11.glTranslatef(f3, f4, f5);
-            GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, f2);
+            GLCompat.glTranslatef(f3, f4, f5);
+            GLCompat.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             CustomSky.renderSky(this.theWorld, this.renderEngine, f);
             if (Config.isShaders()) {
                 Shaders.preCelestialRotate();
             }
 
-            GL11.glRotatef(this.theWorld.getCelestialAngle(f) * 360.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(this.theWorld.getCelestialAngle(f) * 360.0F, 1.0F, 0.0F, 0.0F);
             if (Config.isShaders()) {
                 Shaders.postCelestialRotate();
             }
@@ -1411,38 +1413,38 @@ public class RenderGlobal implements IWorldAccess {
                 instance.draw();
             }
 
-            GL11.glDisable(3553);
+            GLCompat.glDisable(3553);
             if (Config.isShaders()) {
                 Shaders.disableTexture2D();
             }
 
             float f7 = this.theWorld.getStarBrightness(f) * f2;
             if (f7 > 0.0F && Config.isStarsEnabled() && !CustomSky.hasSkyLayers(this.theWorld)) {
-                GL11.glColor4f(f7, f7, f7, f7);
-                GL11.glCallList(this.starGLCallList);
+                GLCompat.glColor4f(f7, f7, f7, f7);
+                GLCompat.glCallList(this.starGLCallList);
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(3042);
-            GL11.glEnable(3008);
-            GL11.glEnable(2912);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glDisable(3042);
+            GLCompat.glEnable(3008);
+            GLCompat.glEnable(2912);
             if (Config.isShaders()) {
                 Shaders.enableFog();
             }
 
-            GL11.glPopMatrix();
-            GL11.glDisable(3553);
+            GLCompat.glPopMatrix();
+            GLCompat.glDisable(3553);
             if (Config.isShaders()) {
                 Shaders.disableTexture2D();
             }
 
-            GL11.glColor3f(0.0F, 0.0F, 0.0F);
+            GLCompat.glColor3f(0.0F, 0.0F, 0.0F);
             double d = this.mc.thePlayer.getPosition(f).yCoord - this.theWorld.getHorizon();
             if (d < 0.0) {
-                GL11.glPushMatrix();
-                GL11.glTranslatef(0.0F, 12.0F, 0.0F);
-                GL11.glCallList(this.glSkyList2);
-                GL11.glPopMatrix();
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslatef(0.0F, 12.0F, 0.0F);
+                GLCompat.glCallList(this.glSkyList2);
+                GLCompat.glPopMatrix();
                 f4 = 1.0F;
                 f5 = -((float)(d + 65.0));
                 f6 = -f4;
@@ -1472,30 +1474,30 @@ public class RenderGlobal implements IWorldAccess {
             }
 
             if (this.theWorld.provider.isSkyColored()) {
-                GL11.glColor3f(xCoord * 0.2F + 0.04F, yCoord * 0.2F + 0.04F, zCoord * 0.6F + 0.1F);
+                GLCompat.glColor3f(xCoord * 0.2F + 0.04F, yCoord * 0.2F + 0.04F, zCoord * 0.6F + 0.1F);
             } else {
-                GL11.glColor3f(xCoord, yCoord, zCoord);
+                GLCompat.glColor3f(xCoord, yCoord, zCoord);
             }
 
             if (this.mc.gameSettings.renderDistanceChunks <= 4) {
-                GL11.glColor3f(this.mc.entityRenderer.fogColorRed, this.mc.entityRenderer.fogColorGreen, this.mc.entityRenderer.fogColorBlue);
+                GLCompat.glColor3f(this.mc.entityRenderer.fogColorRed, this.mc.entityRenderer.fogColorGreen, this.mc.entityRenderer.fogColorBlue);
             }
 
-            GL11.glPushMatrix();
-            GL11.glTranslatef(0.0F, -((float)(d - 16.0)), 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(0.0F, -((float)(d - 16.0)), 0.0F);
             FloatEvent5 floatEvent5 = new FloatEvent5(f);
             CheatBreaker.getInstance().getEventBus().handleEvent(floatEvent5);
             if (Config.isSkyEnabled() && !floatEvent5.isCancelled()) {
-                GL11.glCallList(this.glSkyList2);
+                GLCompat.glCallList(this.glSkyList2);
             }
 
-            GL11.glPopMatrix();
-            GL11.glEnable(3553);
+            GLCompat.glPopMatrix();
+            GLCompat.glEnable(3553);
             if (Config.isShaders()) {
                 Shaders.enableTexture2D();
             }
 
-            GL11.glDepthMask(true);
+            GLCompat.glDepthMask(true);
         }
     }
 
@@ -1516,16 +1518,16 @@ public class RenderGlobal implements IWorldAccess {
                 } else {
                     float f2 = f;
                     f = 0.0F;
-                    GL11.glDisable(2884);
+                    GLCompat.glDisable(2884);
                     float f3 = (float)(this.mc.renderViewEntity.lastTickPosY + (this.mc.renderViewEntity.posY - this.mc.renderViewEntity.lastTickPosY) * f);
                     byte b = 32;
                     int n = 256 / b;
                     Tessellator instance = Tessellator.instance;
                     this.renderEngine.bindTexture(locationCloudsPng);
-                    GL11.glEnable(3042);
+                    GLCompat.glEnable(3042);
                     OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                     if (this.isFancyGlListClouds || this.cloudTickCounter >= this.cloudTickCounterGlList + 20) {
-                        GL11.glNewList(this.glListClouds, 4864);
+                        GLCompat.glNewList(this.glListClouds, 4864);
                         Vec3 cloudColour = this.theWorld.getCloudColour(f);
                         float xCoord = (float)cloudColour.xCoord;
                         float yCoord = (float)cloudColour.yCoord;
@@ -1564,7 +1566,7 @@ public class RenderGlobal implements IWorldAccess {
                         }
 
                         instance.draw();
-                        GL11.glEndList();
+                        GLCompat.glEndList();
                         this.isFancyGlListClouds = false;
                         this.cloudTickCounterGlList = this.cloudTickCounter;
                         this.cloudPlayerX = this.mc.renderViewEntity.prevPosX;
@@ -1580,12 +1582,12 @@ public class RenderGlobal implements IWorldAccess {
                     float f4 = (float)(d - this.cloudPlayerX + d4 * 0.03);
                     float f5 = (float)(d2 - this.cloudPlayerY);
                     float f6 = (float)(d3 - this.cloudPlayerZ);
-                    GL11.glTranslatef(-f4, -f5, -f6);
-                    GL11.glCallList(this.glListClouds);
-                    GL11.glTranslatef(f4, f5, f6);
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glDisable(3042);
-                    GL11.glEnable(2884);
+                    GLCompat.glTranslatef(-f4, -f5, -f6);
+                    GLCompat.glCallList(this.glListClouds);
+                    GLCompat.glTranslatef(f4, f5, f6);
+                    GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GLCompat.glDisable(3042);
+                    GLCompat.glEnable(2884);
                 }
             }
         }
@@ -1598,7 +1600,7 @@ public class RenderGlobal implements IWorldAccess {
     public void renderCloudsFancy(float f) {
         float f2 = f;
         f = 0.0F;
-        GL11.glDisable(2884);
+        GLCompat.glDisable(2884);
         float f3 = (float)(this.mc.renderViewEntity.lastTickPosY + (this.mc.renderViewEntity.posY - this.mc.renderViewEntity.lastTickPosY) * f);
         Tessellator instance = Tessellator.instance;
         float f4 = 12.0F;
@@ -1613,10 +1615,10 @@ public class RenderGlobal implements IWorldAccess {
         d2 -= n * 2048;
         d3 -= n2 * 2048;
         this.renderEngine.bindTexture(locationCloudsPng);
-        GL11.glEnable(3042);
+        GLCompat.glEnable(3042);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         if (!this.isFancyGlListClouds || this.cloudTickCounter >= this.cloudTickCounterGlList + 20) {
-            GL11.glNewList(this.glListClouds, 4864);
+            GLCompat.glNewList(this.glListClouds, 4864);
             Vec3 cloudColour = this.theWorld.getCloudColour(f);
             float xCoord = (float)cloudColour.xCoord;
             float yCoord = (float)cloudColour.yCoord;
@@ -1640,19 +1642,19 @@ public class RenderGlobal implements IWorldAccess {
             byte b = 8;
             byte b2 = 4;
             float f12 = 9.765625E-4F;
-            GL11.glScalef(f4, 1.0F, f4);
+            GLCompat.glScalef(f4, 1.0F, f4);
 
             for (int i = 0; i < 2; i++) {
                 if (i == 0) {
-                    GL11.glColorMask(false, false, false, false);
+                    GLCompat.glColorMask(false, false, false, false);
                 } else if (this.mc.gameSettings.anaglyph) {
                     if (EntityRenderer.anaglyphField == 0) {
-                        GL11.glColorMask(false, true, true, true);
+                        GLCompat.glColorMask(false, true, true, true);
                     } else {
-                        GL11.glColorMask(true, false, false, true);
+                        GLCompat.glColorMask(true, false, false, true);
                     }
                 } else {
-                    GL11.glColorMask(true, true, true, true);
+                    GLCompat.glColorMask(true, true, true, true);
                 }
 
                 for (int j = -b2 + 1; j <= b2; j++) {
@@ -1763,7 +1765,7 @@ public class RenderGlobal implements IWorldAccess {
                 }
             }
 
-            GL11.glEndList();
+            GLCompat.glEndList();
             this.isFancyGlListClouds = true;
             this.cloudTickCounterGlList = this.cloudTickCounter;
             this.cloudPlayerX = this.mc.renderViewEntity.prevPosX;
@@ -1779,12 +1781,12 @@ public class RenderGlobal implements IWorldAccess {
         float f7 = (float)(d4 - this.cloudPlayerX + d7 * 0.03);
         float f8 = (float)(d5 - this.cloudPlayerY);
         float f9 = (float)(d6 - this.cloudPlayerZ);
-        GL11.glTranslatef(-f7, -f8, -f9);
-        GL11.glCallList(this.glListClouds);
-        GL11.glTranslatef(f7, f8, f9);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
-        GL11.glEnable(2884);
+        GLCompat.glTranslatef(-f7, -f8, -f9);
+        GLCompat.glCallList(this.glListClouds);
+        GLCompat.glTranslatef(f7, f8, f9);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(3042);
+        GLCompat.glEnable(2884);
     }
 
     public boolean updateRenderers(EntityLivingBase entityLivingBase, boolean flag) {
@@ -1890,12 +1892,12 @@ public class RenderGlobal implements IWorldAccess {
         if (!this.damagedBlocks.isEmpty()) {
             OpenGlHelper.glBlendFunc(774, 768, 1, 0);
             this.renderEngine.bindTexture(TextureMap.locationBlocksTexture);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
-            GL11.glPushMatrix();
-            GL11.glPolygonOffset(-3.0F, -3.0F);
-            GL11.glEnable(32823);
-            GL11.glAlphaFunc(516, 0.1F);
-            GL11.glEnable(3008);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
+            GLCompat.glPushMatrix();
+            GLCompat.glPolygonOffset(-3.0F, -3.0F);
+            GLCompat.glEnable(32823);
+            GLCompat.glAlphaFunc(516, 0.1F);
+            GLCompat.glEnable(3008);
             if (Config.isShaders()) {
                 Shaders.beginBlockDestroyProgress();
             }
@@ -1933,31 +1935,31 @@ public class RenderGlobal implements IWorldAccess {
                 Shaders.endBlockDestroyProgress();
             }
 
-            GL11.glDisable(3008);
-            GL11.glPolygonOffset(0.0F, 0.0F);
-            GL11.glDisable(32823);
-            GL11.glEnable(3008);
-            GL11.glDepthMask(true);
-            GL11.glPopMatrix();
+            GLCompat.glDisable(3008);
+            GLCompat.glPolygonOffset(0.0F, 0.0F);
+            GLCompat.glDisable(32823);
+            GLCompat.glEnable(3008);
+            GLCompat.glDepthMask(true);
+            GLCompat.glPopMatrix();
         }
     }
 
     public void drawSelectionBox(EntityPlayer entityPlayer, MovingObjectPosition movingObjectPosition, int n, float f) {
         if (n == 0 && movingObjectPosition.typeOfHit == MovingObjectType.BLOCK) {
-            GL11.glEnable(3042);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-            GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.4F);
+            GLCompat.glColor4f(0.0F, 0.0F, 0.0F, 0.4F);
             float f2 = 2.0F;
             FloatEvent8 floatEvent8 = new FloatEvent8(f2);
             CheatBreaker.getInstance().getEventBus().handleEvent(floatEvent8);
             f2 = floatEvent8.getFloatValue();
-            GL11.glLineWidth(f2);
-            GL11.glDisable(3553);
+            GLCompat.glLineWidth(f2);
+            GLCompat.glDisable(3553);
             if (Config.isShaders()) {
                 Shaders.disableTexture2D();
             }
 
-            GL11.glDepthMask(false);
+            GLCompat.glDepthMask(false);
             CheatBreaker.getInstance().getEventBus().handleEvent(new SimpleEvent15());
             double d = 0.002F;
             DoubleEvent2 doubleEvent2 = new DoubleEvent2(d);
@@ -1989,14 +1991,14 @@ public class RenderGlobal implements IWorldAccess {
                     .handleEvent(new DrawSelectionBoxEvent(block, this.theWorld, movingObjectPosition.blockX, movingObjectPosition.blockY, movingObjectPosition.blockZ, d, d2, d3, d4));
             }
 
-            GL11.glDepthMask(true);
-            GL11.glEnable(3553);
+            GLCompat.glDepthMask(true);
+            GLCompat.glEnable(3553);
             if (Config.isShaders()) {
                 Shaders.enableTexture2D();
             }
 
             GlStateManager.enableDepth();
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
         }
     }
 

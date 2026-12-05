@@ -1,5 +1,7 @@
 package net.minecraft.client.shader;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -154,11 +156,11 @@ public class ShaderGroup {
                         int jsonObjectIntegerFieldValue2 = JsonUtils.getJsonObjectIntegerFieldValue(elementAsJsonObject2, "height");
                         boolean jsonObjectBooleanFieldValue = JsonUtils.getJsonObjectBooleanFieldValue(elementAsJsonObject2, "bilinear");
                         if (jsonObjectBooleanFieldValue) {
-                            GL11.glTexParameteri(3553, 10241, 9729);
-                            GL11.glTexParameteri(3553, 10240, 9729);
+                            GLCompat.glTexParameteri(3553, 10241, 9729);
+                            GLCompat.glTexParameteri(3553, 10240, 9729);
                         } else {
-                            GL11.glTexParameteri(3553, 10241, 9728);
-                            GL11.glTexParameteri(3553, 10240, 9728);
+                            GLCompat.glTexParameteri(3553, 10241, 9728);
+                            GLCompat.glTexParameteri(3553, 10240, 9728);
                         }
 
                         addShader.addAuxFramebuffer(jsonObjectStringFieldValue4, texture.getGlTextureId(), jsonObjectIntegerFieldValue, jsonObjectIntegerFieldValue2);

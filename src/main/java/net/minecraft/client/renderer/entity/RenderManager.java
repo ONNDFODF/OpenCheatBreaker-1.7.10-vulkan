@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.EntityDoubleFloatEvent;
 import com.cheatbreaker.client.mod.impl.FreeLookHandler;
@@ -261,7 +263,7 @@ public class RenderManager {
         int n = brightnessForRender % 65536;
         int n2 = brightnessForRender / 65536;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n / 1.0F, n2 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         return this.doRenderEntity(entity, d - renderPosX, d2 - renderPosY, d3 - renderPosZ, f2, f, flag);
     }
 

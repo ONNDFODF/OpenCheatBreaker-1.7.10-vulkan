@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.font;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.util.ResourceLocation;
@@ -16,19 +18,19 @@ public class CachedStringPart {
     }
 
     public void glDeleteLists() {
-        GL11.glDeleteLists(this.displayList, 1);
+        GLCompat.glDeleteLists(this.displayList, 1);
     }
 
     public void render() {
         if (this.resourceLocation == null) {
-            GL11.glDisable(3553);
+            GLCompat.glDisable(3553);
         } else {
             textureManager.bindTexture(this.resourceLocation);
         }
 
-        GL11.glCallList(this.displayList);
+        GLCompat.glCallList(this.displayList);
         if (this.resourceLocation == null) {
-            GL11.glEnable(3553);
+            GLCompat.glEnable(3553);
         }
     }
 }

@@ -1,5 +1,10 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GluCompat;
+import yt.ren.astatine.render.GLCapabilities;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.util.FastTrig;
@@ -38,8 +43,6 @@ import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GLContext;
-import org.lwjgl.util.glu.Project;
 
 public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback {
     public static String OPENGL_WARNING_TEXT = "Please click " + EnumChatFormatting.UNDERLINE + "here" + EnumChatFormatting.RESET + " for more information.";
@@ -156,7 +159,7 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
 
         this.updateCounter = RANDOM.nextFloat();
         this.openGLWarning1 = "";
-        if (!GLContext.getCapabilities().OpenGL20 && !OpenGlHelper.areShadersSupported()) {
+        if (!GLCapabilities.getCapabilities().OpenGL20 && !OpenGlHelper.areShadersSupported()) {
             this.openGLWarning1 = I18n.format("title.oldgl1");
             this.openGLWarning2 = I18n.format("title.oldgl2");
             this.openGLWarningLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
@@ -221,7 +224,7 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
-        Project.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
+        GluCompat.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
         GlStateManager.matrixMode(5888);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
@@ -229,8 +232,8 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
         GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
         GlStateManager.enableBlend();
-        GL11.glDisable(3008);
-        GL11.glDisable(2884);
+        GLCompat.glDisable(3008);
+        GLCompat.glDisable(2884);
         GlStateManager.depthMask(false);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         byte b = 8;
@@ -240,7 +243,7 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
             float f2 = ((float)(i % b) / b - 0.5F) / 64.0F;
             float f3 = ((float)(i / b) / b - 0.5F) / 64.0F;
             float f4 = 0.0F;
-            GL11.glTranslatef(f2, f3, f4);
+            GLCompat.glTranslatef(f2, f3, f4);
             GlStateManager.rotate(MathHelper.sin((this.panoramaTimer + f) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(-(this.panoramaTimer + f) * 0.055882353F * 1.7894737F, 0.0F, 1.0F, 0.0F);
 
@@ -289,8 +292,8 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
         GlStateManager.depthMask(true);
-        GL11.glEnable(2884);
-        GL11.glEnable(2929);
+        GLCompat.glEnable(2884);
+        GLCompat.glEnable(2929);
     }
 
     @Override
@@ -299,15 +302,15 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
 
     public void rotateAndBlurSkybox(float f) {
         this.mc.getTextureManager().bindTexture(this.backgroundTexture);
-        GL11.glTexParameteri(3553, 10241, 9729);
-        GL11.glTexParameteri(3553, 10240, 9729);
-        GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
+        GLCompat.glTexParameteri(3553, 10241, 9729);
+        GLCompat.glTexParameteri(3553, 10240, 9729);
+        GLCompat.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
         GlStateManager.enableBlend();
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         GlStateManager.colorMask(true, true, true, false);
         Tessellator instance = Tessellator.instance;
         instance.startDrawingQuads();
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
         byte b = 3;
 
         for (int i = 0; i < b; i++) {
@@ -322,7 +325,7 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
         }
 
         instance.draw();
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
         GlStateManager.colorMask(true, true, true, true);
     }
 
@@ -382,15 +385,15 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
     public void renderSkybox(int n, int n2, float f) {
         // 原为 panorama 天空盒（解绑 FBO → 256x256 全景 → 7 次模糊 → 重绑 → 全屏 quad 采样）。
         // 现改为纯色背景。
-        GL11.glClearColor(0.07F, 0.07F, 0.09F, 1.0F);
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        GLCompat.glClearColor(0.07F, 0.07F, 0.09F, 1.0F);
+        GLCompat.glClear(GL11.GL_COLOR_BUFFER_BIT);
     }
 
     @Override
     public void drawScreen(int n, int n2, float f) throws IOException {
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
         this.renderSkybox(n, n2, f);
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
         Tessellator instance = Tessellator.instance;
         short s = 274;
         int n3 = this.width / 2 - s / 2;
@@ -398,22 +401,22 @@ public class ClassicMainMenuScreen extends GuiScreen implements GuiYesNoCallback
         drawVerticalGradient(0.0F, 0.0F, this.width, this.height, -2130706433, 16777215);
         drawVerticalGradient(0.0F, 0.0F, this.width, this.height, 0, Integer.MIN_VALUE);
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(this.width / 2 - 40, this.height / 4 - 40, 0.0F);
+        GLCompat.glTranslatef(this.width / 2 - 40, this.height / 4 - 40, 0.0F);
         byte b = 40;
-        GL11.glTranslatef(b, b, b);
+        GLCompat.glTranslatef(b, b, b);
         GlStateManager.rotate(this.logoRotation, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(-b, -b, -b);
+        GLCompat.glTranslatef(-b, -b, -b);
         RenderUtils.drawSquareTextureViaRenderEngine(this.logoOuterPng, b, 0.0F, 0.0F);
         GlStateManager.popMatrix();
         RenderUtils.drawSquareTextureViaRenderEngine(this.logoInnerPng, 40.0F, this.width / 2 - 40, this.height / 4 - 38);
         instance.setColorOpaque_I(-1);
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(this.width / 2 + 90, 70.0F, 0.0F);
+        GLCompat.glTranslatef(this.width / 2 + 90, 70.0F, 0.0F);
         GlStateManager.rotate(-20.0F, 0.0F, 0.0F, 1.0F);
         float f2 = 1.8F
             - MathHelper.abs(MathHelper.sin((float)(Minecraft.getSystemTime() % 1000L) / 1000.0F * 3.998391F * 0.78571427F * 2.0F) * 0.09589041F * 1.0428572F);
         f2 = f2 * 100.0F / (this.fontRendererObj.getStringWidth(this.splashText) + 32);
-        GL11.glScalef(f2, f2, f2);
+        GLCompat.glScalef(f2, f2, f2);
         GlStateManager.popMatrix();
         String str = "CheatBreaker- (" + CheatBreaker.getInstance().getCommitId() + "/" + CheatBreaker.getInstance().getBranch() + ")";
         this.drawString(this.fontRendererObj, str, 2, this.height - 10, -1);

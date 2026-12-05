@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.FloatEvent7;
 import com.cheatbreaker.client.mod.AbstractInternalMod;
 import com.cheatbreaker.client.mod.ModCategory;
@@ -15,7 +17,7 @@ public class VersionWatermarkMod extends AbstractInternalMod {
     public void onFloatEvent7(FloatEvent7 floatEvent7) {
         GlStateManager.pushMatrix();
         if (this.mc.isFullScreen() && !(this.mc.currentScreen instanceof GuiVideoSettings)) {
-            GL11.glScalef(1.0F / this.cheatBreaker.getUiManager().getFloatValue(), 1.0F / this.cheatBreaker.getUiManager().getFloatValue(), 1.0F);
+            GLCompat.glScalef(1.0F / this.cheatBreaker.getUiManager().getFloatValue(), 1.0F / this.cheatBreaker.getUiManager().getFloatValue(), 1.0F);
             this.cheatBreaker
                 .getFontManager()
                 .playRegular16

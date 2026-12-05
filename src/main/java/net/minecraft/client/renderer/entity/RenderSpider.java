@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelSpider;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.entity.Entity;
@@ -29,15 +31,15 @@ public class RenderSpider extends RenderLiving {
         }
 
         this.bindTexture(spiderEyesTextures);
-        GL11.glEnable(3042);
-        GL11.glDisable(3008);
-        GL11.glBlendFunc(1, 1);
-        GL11.glDepthMask(!entitySpider.isInvisible());
+        GLCompat.glEnable(3042);
+        GLCompat.glDisable(3008);
+        GLCompat.glBlendFunc(1, 1);
+        GLCompat.glDepthMask(!entitySpider.isInvisible());
         char c = '\uf0f0';
         int n2 = c % 65536;
         int n3 = c / 65536;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n2 / 1.0F, n3 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (Config.isShaders()) {
             Shaders.beginSpiderEyes();
         }

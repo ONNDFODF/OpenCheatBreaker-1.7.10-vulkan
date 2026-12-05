@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.network.packet.MessagePacket;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -212,7 +214,7 @@ public class ConsoleWindow extends DraggableElement {
         try {
             if (CheatBreaker.getInstance().getWebsocketController().isFlag()) {
                 GlStateManager.pushMatrix();
-                GL11.glEnable((int)3089);
+                GLCompat.glEnable((int)3089);
                 FriendsScreen friendsScreen = FriendsScreen.getFriendsScreen();
                 RenderUtils.scissorScaled((int)(this.x + 2.0f), (int)(this.y + 12.0f + 3.0f), (int)(this.x + this.width - 2.0f), (int)(this.y + this.height - 17.0f), (int)((float)friendsScreen.getScaledResolution().getScaleFactor() * friendsScreen.getUiScale()), (int)friendsScreen.getScaledHeight());
                 List<String> list = CheatBreaker.getInstance().getServerMessages();
@@ -228,7 +230,7 @@ public class ConsoleWindow extends DraggableElement {
                     }
                 }
                 this.scrollBar.setContentHeight(n + 4);
-                GL11.glDisable((int)3089);
+                GLCompat.glDisable((int)3089);
                 GlStateManager.popMatrix();
             }
         }

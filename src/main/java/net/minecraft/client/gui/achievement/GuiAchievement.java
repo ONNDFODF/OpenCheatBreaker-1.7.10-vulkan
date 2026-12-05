@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.achievement;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -45,23 +47,23 @@ public class GuiAchievement extends Gui {
     }
 
     public void updateAchievementWindowScale() {
-        GL11.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
+        GLCompat.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glLoadIdentity();
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glLoadIdentity();
         this.width = this.mc.displayWidth;
         this.height = this.mc.displayHeight;
         ScaledResolution scaledResolution = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
         this.width = scaledResolution.getScaledWidth();
         this.height = scaledResolution.getScaledHeight();
-        GL11.glClear(256);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+        GLCompat.glClear(256);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glLoadIdentity();
+        GLCompat.glOrtho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glLoadIdentity();
+        GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
     }
 
     public void updateAchievementWindow() {
@@ -80,8 +82,8 @@ public class GuiAchievement extends Gui {
             }
 
             this.updateAchievementWindowScale();
-            GL11.glDisable(2929);
-            GL11.glDepthMask(false);
+            GLCompat.glDisable(2929);
+            GLCompat.glDepthMask(false);
             double d2 = d * 2.0;
             if (d2 > 1.0) {
                 d2 = 2.0 - d2;
@@ -97,10 +99,10 @@ public class GuiAchievement extends Gui {
             d2 *= d2;
             int n = this.width - 160;
             int n2 = 0 - (int)(d2 * 36.0);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(3553);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glEnable(3553);
             this.mc.getTextureManager().bindTexture(achievementBg);
-            GL11.glDisable(2896);
+            GLCompat.glDisable(2896);
             drawTexturedRect(n, n2, 96.0F, 202.0F, 160, 32);
             if (this.permanentNotification) {
                 this.mc.fontRendererObj.drawSplitString(this.achievementDescription, n + 30, n2 + 7, 120, -1);
@@ -110,14 +112,14 @@ public class GuiAchievement extends Gui {
             }
 
             RenderHelper.enableGUIStandardItemLighting();
-            GL11.glDisable(2896);
-            GL11.glEnable(32826);
-            GL11.glEnable(2903);
-            GL11.glEnable(2896);
+            GLCompat.glDisable(2896);
+            GLCompat.glEnable(32826);
+            GLCompat.glEnable(2903);
+            GLCompat.glEnable(2896);
             this.renderItem.renderItemAndEffectIntoGUI(this.mc.fontRendererObj, this.mc.getTextureManager(), this.theAchievement.theItemStack, n + 8, n2 + 8);
-            GL11.glDisable(2896);
-            GL11.glDepthMask(true);
-            GL11.glEnable(2929);
+            GLCompat.glDisable(2896);
+            GLCompat.glDepthMask(true);
+            GLCompat.glEnable(2929);
         }
     }
 

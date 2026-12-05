@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.BlockIntEvent;
 import com.cheatbreaker.client.event.IntEvent3;
@@ -178,18 +180,18 @@ public class PackTweaksMod extends AbstractMod {
         });
         this.addEventHandler(IntEvent3.class, intEvent3 -> {
             intEvent3.setIntValue(this.rodStringColor.getColorValue());
-            GL11.glLineWidth(this.rodLineWidth.getIntValue());
+            GLCompat.glLineWidth(this.rodLineWidth.getIntValue());
             if (this.rodDashedLines.getBooleanValue()) {
-                GL11.glPushAttrib(8192);
-                GL11.glLineStipple(this.rodLineDistance.getIntValue(), (short)-21846);
-                GL11.glEnable(2852);
-                GL11.glBegin(1);
-                GL11.glEnd();
+                GLCompat.glPushAttrib(8192);
+                GLCompat.glLineStipple(this.rodLineDistance.getIntValue(), (short)-21846);
+                GLCompat.glEnable(2852);
+                GLCompat.glBegin(1);
+                GLCompat.glEnd();
             }
         });
         this.addEventHandler(SimpleEvent31.class, simpleEvent31 -> {
             if (this.rodDashedLines.getBooleanValue()) {
-                GL11.glPopAttrib();
+                GLCompat.glPopAttrib();
             }
         });
         this.setEnabledByDefault(true);
@@ -210,7 +212,7 @@ public class PackTweaksMod extends AbstractMod {
         }
 
         this.floatValue = (float)(this.floatValue + (f - this.floatValue) * 0.01);
-        GL11.glDisable(2929);
+        GLCompat.glDisable(2929);
         GlStateManager.depthMask(false);
         OpenGlHelper.glBlendFunc(0, 769, 1, 0);
         GlStateManager.color(0.0F, this.floatValue, this.floatValue, 1.0F);
@@ -223,7 +225,7 @@ public class PackTweaksMod extends AbstractMod {
         instance.addVertexWithUV(0.0, 0.0, -90.0, 0.0, 0.0);
         instance.draw();
         GlStateManager.depthMask(true);
-        GL11.glEnable(2929);
+        GLCompat.glEnable(2929);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
     }

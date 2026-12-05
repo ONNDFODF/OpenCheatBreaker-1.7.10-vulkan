@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.HudAlignment;
 import com.cheatbreaker.client.ui.AnchorPoint;
@@ -83,7 +85,7 @@ public class ArmorStatusEntry {
 
     public void render(float f, float f2) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glEnable(32826);
+        GLCompat.glEnable(32826);
         RenderHelper.enableStandardItemLighting();
         RenderHelper.enableGUIStandardItemLighting();
         ArmorStatusMod.renderItem.zLevel = -10.0F;
@@ -114,7 +116,7 @@ public class ArmorStatusEntry {
                 (Boolean)ArmorStatusMod.itemCount.getValue()
             );
             RenderHelper.disableStandardItemLighting();
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
             GlStateManager.disableBlend();
             this.mc
                 .fontRendererObj
@@ -145,7 +147,7 @@ public class ArmorStatusEntry {
                 (Boolean)ArmorStatusMod.itemCount.getValue()
             );
             RenderHelper.disableStandardItemLighting();
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
             GlStateManager.disableBlend();
             this.mc
                 .fontRendererObj

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.ClientTickEvent;
 import com.cheatbreaker.client.event.RenderDroppedItemEvent;
 import com.cheatbreaker.client.mod.AbstractMod;
@@ -40,7 +42,7 @@ public class ItemPhysicsMod extends AbstractMod {
             this.mc.renderEngine.bindTexture(this.mc.renderEngine.getResourceLocation(entityItem.getEntityItem().getItemSpriteNumber()));
             TextureUtil.saveAndSetTextureScaling(false, false, 1.0F);
             this.random.setSeed(187L);
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             byte b = 1;
             if (entityItem.getEntityItem().stackSize > 1) {
                 b = 2;
@@ -58,20 +60,20 @@ public class ItemPhysicsMod extends AbstractMod {
                 b = 5;
             }
 
-            GL11.glTranslatef((float)renderDroppedItemEvent.getX(), (float)renderDroppedItemEvent.getY(), (float)renderDroppedItemEvent.getZ());
-            GL11.glEnable(32826);
+            GLCompat.glTranslatef((float)renderDroppedItemEvent.getX(), (float)renderDroppedItemEvent.getY(), (float)renderDroppedItemEvent.getZ());
+            GLCompat.glEnable(32826);
             if (itemStack.getItemSpriteNumber() == 0
                 && itemStack.getItem() instanceof ItemBlock
                 && RenderBlocks.renderItemIn3d(Block.getBlockFromItem(itemStack.getItem()).getRenderType())) {
                 Block blockFromItem = Block.getBlockFromItem(itemStack.getItem());
                 if (renderDroppedItemEvent.getEntity().onGround) {
-                    GL11.glScalef(1.25F, 1.25F, 1.25F);
-                    GL11.glTranslatef(0.0F, 0.05F, 0.0F);
-                    GL11.glTranslatef(0.0F, 0.09F, 0.0F);
-                    GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glScalef(1.25F, 1.25F, 1.25F);
+                    GLCompat.glTranslatef(0.0F, 0.05F, 0.0F);
+                    GLCompat.glTranslatef(0.0F, 0.09F, 0.0F);
+                    GLCompat.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                 } else {
-                    GL11.glRotatef(entityItem.rotationYaw, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(entityItem.rotationPitch, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(entityItem.rotationYaw, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(entityItem.rotationPitch, 1.0F, 0.0F, 0.0F);
                 }
 
                 float f = 0.25F;
@@ -81,20 +83,20 @@ public class ItemPhysicsMod extends AbstractMod {
                 }
 
                 if (blockFromItem.getRenderBlockPass() > 0) {
-                    GL11.glAlphaFunc(516, 0.1F);
-                    GL11.glEnable(3042);
+                    GLCompat.glAlphaFunc(516, 0.1F);
+                    GLCompat.glEnable(3042);
                     OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                 }
 
-                GL11.glScalef(f, f, f);
+                GLCompat.glScalef(f, f, f);
 
                 for (int i = 0; i < b; i++) {
-                    GL11.glPushMatrix();
+                    GLCompat.glPushMatrix();
                     if (i > 0) {
                         float f2 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / f;
                         float f3 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / f;
                         float f4 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / f;
-                        GL11.glTranslatef(f2, f3, f4);
+                        GLCompat.glTranslatef(f2, f3, f4);
                     }
 
                     if (entityItem.rotationPitch > 360.0F) {
@@ -107,24 +109,24 @@ public class ItemPhysicsMod extends AbstractMod {
                     }
 
                     this.renderBlocks.renderBlockAsItem(blockFromItem, itemStack.getMetadata(), 1.0F);
-                    GL11.glPopMatrix();
+                    GLCompat.glPopMatrix();
                 }
 
                 if (blockFromItem.getRenderBlockPass() > 0) {
-                    GL11.glDisable(3042);
+                    GLCompat.glDisable(3042);
                 }
             } else if (itemStack.getItem().requiresMultipleRenderPasses()) {
                 if (renderDroppedItemEvent.getRenderItem().renderWithColor) {
-                    GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
-                    GL11.glTranslatef(0.0F, -0.05F, 0.0F);
+                    GLCompat.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
+                    GLCompat.glTranslatef(0.0F, -0.05F, 0.0F);
                 } else {
-                    GL11.glScalef(0.5F, 0.5F, 0.5F);
+                    GLCompat.glScalef(0.5F, 0.5F, 0.5F);
                 }
 
                 for (int i = 0; i <= 1; i++) {
                     if (!renderDroppedItemEvent.getEntity().onGround) {
-                        GL11.glRotatef((float)this.rotation, 0.0F, 1.0F, 0.0F);
-                        GL11.glRotatef((float)this.rotation, 1.0F, 0.0F, 0.0F);
+                        GLCompat.glRotatef((float)this.rotation, 0.0F, 1.0F, 0.0F);
+                        GLCompat.glRotatef((float)this.rotation, 1.0F, 0.0F, 0.0F);
                     }
 
                     this.random.setSeed(187L);
@@ -134,7 +136,7 @@ public class ItemPhysicsMod extends AbstractMod {
                         float f = (colorFromItemStack >> 16 & 0xFF) / 255.0F;
                         float f2 = (colorFromItemStack >> 8 & 0xFF) / 255.0F;
                         float f3 = (colorFromItemStack & 0xFF) / 255.0F;
-                        GL11.glColor4f(f, f2, f3, 1.0F);
+                        GLCompat.glColor4f(f, f2, f3, 1.0F);
                         renderDroppedItemEvent.getRenderItem().renderDroppedItem(entityItem, iconFromDamageForRenderPass, b, renderDroppedItemEvent.getPartialTicks(), f, f2, f3);
                     } else {
                         renderDroppedItemEvent.getRenderItem().renderDroppedItem(entityItem, iconFromDamageForRenderPass, b, renderDroppedItemEvent.getPartialTicks(), 1.0F, 1.0F, 1.0F);
@@ -150,18 +152,18 @@ public class ItemPhysicsMod extends AbstractMod {
                     }
                 }
 
-                GL11.glRotatef(entityItem.rotationPitch, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(entityItem.rotationPitch, 1.0F, 0.0F, 0.0F);
                 if (itemStack != null && itemStack.getItem() instanceof ItemCloth) {
-                    GL11.glAlphaFunc(516, 0.1F);
-                    GL11.glEnable(3042);
+                    GLCompat.glAlphaFunc(516, 0.1F);
+                    GLCompat.glEnable(3042);
                     OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                 }
 
                 if (RenderItem.renderInFrame) {
-                    GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
-                    GL11.glTranslatef(0.0F, -0.05F, 0.0F);
+                    GLCompat.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
+                    GLCompat.glTranslatef(0.0F, -0.05F, 0.0F);
                 } else {
-                    GL11.glScalef(0.5F, 0.5F, 0.5F);
+                    GLCompat.glScalef(0.5F, 0.5F, 0.5F);
                 }
 
                 IIcon iconIndex = itemStack.getIconIndex();
@@ -176,12 +178,12 @@ public class ItemPhysicsMod extends AbstractMod {
                 }
 
                 if (itemStack != null && itemStack.getItem() instanceof ItemCloth) {
-                    GL11.glDisable(3042);
+                    GLCompat.glDisable(3042);
                 }
             }
 
-            GL11.glDisable(32826);
-            GL11.glPopMatrix();
+            GLCompat.glDisable(32826);
+            GLCompat.glPopMatrix();
             this.mc.renderEngine.bindTexture(this.mc.renderEngine.getResourceLocation(entityItem.getEntityItem().getItemSpriteNumber()));
             TextureUtil.restoreTextureScaling();
         }

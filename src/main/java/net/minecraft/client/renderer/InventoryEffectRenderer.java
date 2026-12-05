@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.SimpleEvent13;
 import com.cheatbreaker.client.event.SimpleEvent41;
@@ -46,8 +48,8 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
         boolean flag = true;
         Collection activePotionEffects = this.mc.thePlayer.getActivePotionEffects();
         if (!activePotionEffects.isEmpty()) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(2896);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glDisable(2896);
             int n2 = 33;
             if (activePotionEffects.size() > 5) {
                 n2 = 132 / (activePotionEffects.size() - 1);
@@ -55,7 +57,7 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
 
             for (PotionEffect potionEffect : this.mc.thePlayer.getActivePotionEffects()) {
                 Potion potion = Potion.potionTypes[potionEffect.getPotionID()];
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 this.mc.getTextureManager().bindTexture(inventoryBackground);
                 SimpleEvent41 simpleEvent41 = new SimpleEvent41();
                 CheatBreaker.getInstance().getEventBus().handleEvent(simpleEvent41);

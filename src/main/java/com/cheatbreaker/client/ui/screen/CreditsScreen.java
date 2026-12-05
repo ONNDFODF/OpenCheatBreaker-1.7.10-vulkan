@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -83,20 +85,20 @@ public class CreditsScreen extends GuiScreen {
         int n4 = this.height + 50;
         float f2 = -(this.intValue2 + f) * 0.5F;
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(0.0F, f2, 0.0F);
+        GLCompat.glTranslatef(0.0F, f2, 0.0F);
         this.mc.getTextureManager().bindTexture(minecraftPng);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
         drawTexturedRect(n3, n4, 0.0F, 0.0F, 155, 44);
         drawTexturedRect(n3 + 155, n4, 0.0F, 45.0F, 155, 44);
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
         int n5 = n4 + 200;
 
         for (int i = 0; i < this.list.size(); i++) {
             if (i == this.list.size() - 1) {
                 float f3 = n5 + f2 - (this.height / 2 - 6);
                 if (f3 < 0.0F) {
-                    GL11.glTranslatef(0.0F, -f3, 0.0F);
+                    GLCompat.glTranslatef(0.0F, -f3, 0.0F);
                 }
             }
 

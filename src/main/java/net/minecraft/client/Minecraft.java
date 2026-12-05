@@ -1,5 +1,10 @@
 package net.minecraft.client;
 
+import yt.ren.astatine.compat.GluCompat;
+import yt.ren.astatine.render.GLCapabilities;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.BooleanIntEvent;
 import com.cheatbreaker.client.event.ClientTickEvent;
@@ -201,10 +206,8 @@ import org.lwjgl.opengl.ContextCapabilities;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.DisplayMode;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GLContext;
 import org.lwjgl.opengl.OpenGLException;
 import org.lwjgl.opengl.PixelFormat;
-import org.lwjgl.util.glu.GLU;
 
 public class Minecraft implements IPlayerUsage {
     public static Logger logger = LogManager.getLogger();
@@ -550,17 +553,17 @@ public class Minecraft implements IPlayerUsage {
         });
         this.mouseHelper = new MouseHelper();
         this.checkGLError("Pre startup");
-        GL11.glEnable(3553);
-        GL11.glShadeModel(7425);
-        GL11.glClearDepth(1.0);
-        GL11.glEnable(2929);
-        GL11.glDepthFunc(515);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glCullFace(1029);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(5888);
+        GLCompat.glEnable(3553);
+        GLCompat.glShadeModel(7425);
+        GLCompat.glClearDepth(1.0);
+        GLCompat.glEnable(2929);
+        GLCompat.glDepthFunc(515);
+        GLCompat.glEnable(3008);
+        GLCompat.glAlphaFunc(516, 0.1F);
+        GLCompat.glCullFace(1029);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glLoadIdentity();
+        GLCompat.glMatrixMode(5888);
         this.checkGLError("Startup");
         this.initializationScreen.setPhase("World");
         this.renderGlobal = new RenderGlobal(this);
@@ -573,7 +576,7 @@ public class Minecraft implements IPlayerUsage {
         this.initializationScreen.setPhase("Textures");
         this.renderEngine.loadTextureMap(TextureMap.locationBlocksTexture, this.textureMapBlocks);
         this.renderEngine.loadTextureMap(TextureMap.locationItemsTexture, new TextureMap(1, "textures/items"));
-        GL11.glViewport(0, 0, this.displayWidth, this.displayHeight);
+        GLCompat.glViewport(0, 0, this.displayWidth, this.displayHeight);
         this.initializationScreen.setPhase("Effects");
         this.effectRenderer = new EffectRenderer(this.theWorld, this.renderEngine);
         this.checkGLError("Post startup");
@@ -697,16 +700,16 @@ public class Minecraft implements IPlayerUsage {
         int scaleFactor = scaledResolution.getScaleFactor();
         Framebuffer framebuffer = new Framebuffer(scaledResolution.getScaledWidth() * scaleFactor, scaledResolution.getScaledHeight() * scaleFactor, true);
         framebuffer.bindFramebuffer(false);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, scaledResolution.getScaledWidth(), scaledResolution.getScaledHeight(), 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
-        GL11.glDisable(2929);
-        GL11.glEnable(3553);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glLoadIdentity();
+        GLCompat.glOrtho(0.0, scaledResolution.getScaledWidth(), scaledResolution.getScaledHeight(), 0.0, 1000.0, 3000.0);
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glLoadIdentity();
+        GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(2912);
+        GLCompat.glDisable(2929);
+        GLCompat.glEnable(3553);
 
         try {
             this.mojangLogo = this.renderEngine
@@ -724,18 +727,18 @@ public class Minecraft implements IPlayerUsage {
         instance.addVertexWithUV(this.displayWidth, 0.0, 0.0, 0.0, 0.0);
         instance.addVertexWithUV(0.0, 0.0, 0.0, 0.0, 0.0);
         instance.draw();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         instance.setColorOpaque_I(16777215);
         short s = 256;
         short s2 = 256;
         this.scaledTessellator((scaledResolution.getScaledWidth() - s) / 2, (scaledResolution.getScaledHeight() - s2) / 2, 0, 0, s, s2);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(2912);
         framebuffer.unbindFramebuffer();
         framebuffer.framebufferRender(scaledResolution.getScaledWidth() * scaleFactor, scaledResolution.getScaledHeight() * scaleFactor);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glFlush();
+        GLCompat.glEnable(3008);
+        GLCompat.glAlphaFunc(516, 0.1F);
+        GLCompat.glFlush();
         this.resetSize();
     }
 
@@ -808,9 +811,9 @@ public class Minecraft implements IPlayerUsage {
     }
 
     public void checkGLError(String message) {
-        int glGetError = GL11.glGetError();
+        int glGetError = GLCompat.glGetError();
         if (glGetError != 0) {
-            String gluErrorString = GLU.gluErrorString(glGetError);
+            String gluErrorString = GluCompat.gluErrorString(glGetError);
             logger.error("########## GL ERROR ##########");
             logger.error("@ " + message);
             logger.error(glGetError + ": " + gluErrorString);
@@ -926,15 +929,15 @@ public class Minecraft implements IPlayerUsage {
         this.mcSoundHandler.setListener(this.thePlayer, this.timer.renderPartialTicks);
         this.mcProfiler.endSection();
         this.mcProfiler.startSection("render");
-        GL11.glPushMatrix();
-        // 原来这里有一次 GL11.glClear(16640)，清的是「默认帧缓冲」。
+        GLCompat.glPushMatrix();
+        // 原来这里有一次 GLCompat.glClear(16640)，清的是「默认帧缓冲」。
         // 但这一帧的所有内容都渲染进 framebufferMc，最后由 framebufferRender 用一个
         // 全屏四边形（viewport 和顶点坐标都精确等于 displayWidth/displayHeight）完整覆盖默认帧缓冲，
         // 所以这次 clear 的清屏结果 100% 会被盖掉 —— 每帧白清 4.1M 像素的 COLOR+DEPTH。
         // FBO 自己的清屏由下面的 bindFramebuffer(true) 负责，不受影响。
         this.framebufferMc.bindFramebuffer(true);
         this.mcProfiler.startSection("display");
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
         if (this.thePlayer != null && this.thePlayer.isEntityInsideOpaqueBlock()) {
             this.gameSettings.thirdPersonView = 0;
         }
@@ -948,7 +951,7 @@ public class Minecraft implements IPlayerUsage {
             this.mcProfiler.endSection();
         }
 
-        // 原来这里有一个 GL11.glFlush()。双缓冲下 SwapBuffers 会隐式提交，
+        // 原来这里有一个 GLCompat.glFlush()。双缓冲下 SwapBuffers 会隐式提交，
         // 每帧额外 flush 一次只是白白多一次驱动往返。
         this.mcProfiler.endSection();
         if (!Display.isActive() && this.fullscreen && (Boolean)CheatBreaker.getInstance().getKeybindSettings().exitFullscreenWhenUnfocused.getValue()) {
@@ -969,10 +972,10 @@ public class Minecraft implements IPlayerUsage {
 
         this.guiAchievement.updateAchievementWindow();
         this.framebufferMc.unbindFramebuffer();
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GLCompat.glPopMatrix();
+        GLCompat.glPushMatrix();
         this.framebufferMc.framebufferRender(this.displayWidth, this.displayHeight);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         // 这里原本是 pushMatrix / renderStreamIndicator / popMatrix。
         // renderStreamIndicator 的方法体只有一句 setupOverlayRendering()，
         // 而 setupOverlayRendering 每帧都 new 一个 ScaledResolution 再重设一遍正交矩阵，
@@ -1099,21 +1102,21 @@ public class Minecraft implements IPlayerUsage {
         if (this.mcProfiler.profilingEnabled) {
             List profilingData = this.mcProfiler.getProfilingData(this.debugProfilerName);
             Result result = (Result)profilingData.remove(0);
-            GL11.glClear(256);
-            GL11.glMatrixMode(5889);
-            GL11.glEnable(2903);
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, this.displayWidth, this.displayHeight, 0.0, 1000.0, 3000.0);
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-            GL11.glLineWidth(1.0F);
-            GL11.glDisable(3553);
+            GLCompat.glClear(256);
+            GLCompat.glMatrixMode(5889);
+            GLCompat.glEnable(2903);
+            GLCompat.glLoadIdentity();
+            GLCompat.glOrtho(0.0, this.displayWidth, this.displayHeight, 0.0, 1000.0, 3000.0);
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glLoadIdentity();
+            GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
+            GLCompat.glLineWidth(1.0F);
+            GLCompat.glDisable(3553);
             Tessellator instance = Tessellator.instance;
             short s = 160;
             int n = this.displayWidth - s - 10;
             int n2 = this.displayHeight - s * 2;
-            GL11.glEnable(3042);
+            GLCompat.glEnable(3042);
             instance.startDrawingQuads();
             instance.setColorRGBA_I(0, 200);
             instance.addVertex(n - s * 1.1F, n2 - s * 0.6F - 16.0F, 0.0);
@@ -1121,7 +1124,7 @@ public class Minecraft implements IPlayerUsage {
             instance.addVertex(n + s * 1.1F, n2 + s * 2, 0.0);
             instance.addVertex(n + s * 1.1F, n2 - s * 0.6F - 16.0F, 0.0);
             instance.draw();
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
             double d = 0.0;
 
             for (int i = 0; i < profilingData.size(); i++) {
@@ -1155,7 +1158,7 @@ public class Minecraft implements IPlayerUsage {
             }
 
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
-            GL11.glEnable(3553);
+            GLCompat.glEnable(3553);
             String str = "";
             if (!result.text.equals("unspecified")) {
                 str = str + "[0] ";
@@ -2113,7 +2116,7 @@ public class Minecraft implements IPlayerUsage {
         });
         theCrash.getCategory().addCrashSectionCallable("OpenGL", new Callable() {
             public String call() {
-                return GL11.glGetString(7937) + " GL version " + GL11.glGetString(7938) + ", " + GL11.glGetString(7936);
+                return GLCompat.glGetString(7937) + " GL version " + GLCompat.glGetString(7938) + ", " + GLCompat.glGetString(7936);
             }
         });
         theCrash.getCategory().addCrashSectionCallable("GL Caps", new Callable() {
@@ -2209,11 +2212,11 @@ public class Minecraft implements IPlayerUsage {
 
     @Override
     public void addServerTypeToSnooper(PlayerUsageSnooper playerSnooper) {
-        playerSnooper.addStatToSnooper("opengl_version", GL11.glGetString(7938));
-        playerSnooper.addStatToSnooper("opengl_vendor", GL11.glGetString(7936));
+        playerSnooper.addStatToSnooper("opengl_version", GLCompat.glGetString(7938));
+        playerSnooper.addStatToSnooper("opengl_vendor", GLCompat.glGetString(7936));
         playerSnooper.addStatToSnooper("client_brand", ClientBrandRetriever.getClientModName());
         playerSnooper.addStatToSnooper("launched_version", this.launchedVersion);
-        ContextCapabilities capabilities = GLContext.getCapabilities();
+        ContextCapabilities capabilities = GLCapabilities.getCapabilities();
         playerSnooper.addStatToSnooper("gl_caps[ARB_arrays_of_arrays]", capabilities.GL_ARB_arrays_of_arrays);
         playerSnooper.addStatToSnooper("gl_caps[ARB_base_instance]", capabilities.GL_ARB_base_instance);
         playerSnooper.addStatToSnooper("gl_caps[ARB_blend_func_extended]", capabilities.GL_ARB_blend_func_extended);
@@ -2306,25 +2309,25 @@ public class Minecraft implements IPlayerUsage {
         playerSnooper.addStatToSnooper("gl_caps[EXT_texture_sRGB]", capabilities.GL_EXT_texture_sRGB);
         playerSnooper.addStatToSnooper("gl_caps[EXT_vertex_shader]", capabilities.GL_EXT_vertex_shader);
         playerSnooper.addStatToSnooper("gl_caps[EXT_vertex_weighting]", capabilities.GL_EXT_vertex_weighting);
-        playerSnooper.addStatToSnooper("gl_caps[gl_max_vertex_uniforms]", GL11.glGetInteger(35658));
-        GL11.glGetError();
-        playerSnooper.addStatToSnooper("gl_caps[gl_max_fragment_uniforms]", GL11.glGetInteger(35657));
-        GL11.glGetError();
-        playerSnooper.addStatToSnooper("gl_caps[gl_max_vertex_attribs]", GL11.glGetInteger(34921));
-        GL11.glGetError();
-        playerSnooper.addStatToSnooper("gl_caps[gl_max_vertex_texture_image_units]", GL11.glGetInteger(35660));
-        GL11.glGetError();
-        playerSnooper.addStatToSnooper("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(34930));
-        GL11.glGetError();
-        playerSnooper.addStatToSnooper("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(35071));
-        GL11.glGetError();
+        playerSnooper.addStatToSnooper("gl_caps[gl_max_vertex_uniforms]", GLCompat.glGetInteger(35658));
+        GLCompat.glGetError();
+        playerSnooper.addStatToSnooper("gl_caps[gl_max_fragment_uniforms]", GLCompat.glGetInteger(35657));
+        GLCompat.glGetError();
+        playerSnooper.addStatToSnooper("gl_caps[gl_max_vertex_attribs]", GLCompat.glGetInteger(34921));
+        GLCompat.glGetError();
+        playerSnooper.addStatToSnooper("gl_caps[gl_max_vertex_texture_image_units]", GLCompat.glGetInteger(35660));
+        GLCompat.glGetError();
+        playerSnooper.addStatToSnooper("gl_caps[gl_max_texture_image_units]", GLCompat.glGetInteger(34930));
+        GLCompat.glGetError();
+        playerSnooper.addStatToSnooper("gl_caps[gl_max_texture_image_units]", GLCompat.glGetInteger(35071));
+        GLCompat.glGetError();
         playerSnooper.addStatToSnooper("gl_max_texture_size", getGLMaximumTextureSize());
     }
 
     public static int getGLMaximumTextureSize() {
         for (int i = 16384; i > 0; i >>= 1) {
-            GL11.glTexImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, (ByteBuffer)null);
-            int glGetTexLevelParameteri = GL11.glGetTexLevelParameteri(32868, 0, 4096);
+            GLCompat.glTexImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, (ByteBuffer)null);
+            int glGetTexLevelParameteri = GLCompat.glGetTexLevelParameteri(32868, 0, 4096);
             if (glGetTexLevelParameteri != 0) {
                 return i;
             }

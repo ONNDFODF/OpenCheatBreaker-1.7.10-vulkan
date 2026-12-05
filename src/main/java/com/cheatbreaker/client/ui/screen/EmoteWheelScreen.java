@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.emote.EmoteWheelEntry;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.component.EmoteWheelButton;
@@ -56,8 +58,8 @@ public abstract class EmoteWheelScreen extends UIScreen {
             float f5 = 108.0F * floatValue;
             float f6 = stringWidth > f5 ? f5 / stringWidth : 1.0F;
             GlStateManager.pushMatrix();
-            GL11.glTranslatef(scaledWidth / 2.0F, scaledHeight / 2.0F - 4.0F * floatValue, 0.0F);
-            GL11.glScalef(f6, f6, 1.0F);
+            GLCompat.glTranslatef(scaledWidth / 2.0F, scaledHeight / 2.0F - 4.0F * floatValue, 0.0F);
+            GLCompat.glScalef(f6, f6, 1.0F);
             this.fontRendererObj.drawShadowedString(name, -stringWidth / 2.0F, 0.0F, -1);
             GlStateManager.popMatrix();
         }

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelMagmaCube;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -23,7 +25,7 @@ public class RenderMagmaCube extends RenderLiving {
         float f2 = (entityMagmaCube.prevSquishFactor + (entityMagmaCube.squishFactor - entityMagmaCube.prevSquishFactor) * f) / (slimeSize * 0.5F + 1.0F);
         float f3 = 1.0F / (f2 + 1.0F);
         float f4 = slimeSize;
-        GL11.glScalef(f3 * f4, 1.0F / f3 * f4, f3 * f4);
+        GLCompat.glScalef(f3 * f4, 1.0F / f3 * f4, f3 * f4);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.setting.Setting;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -408,7 +410,7 @@ public class ColorComponent extends SettingControl {
 
             Gui.drawRect(this.x + 55, this.y + 24, this.x + 177, this.y + 120, this.theme.getTextColor5Value());
             Tessellator instance = Tessellator.instance;
-            GL11.glDisable(3553);
+            GLCompat.glDisable(3553);
             instance.startDrawingQuads();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             instance.addVertex(this.pickerLeft, this.pickerBottom, 0.0);

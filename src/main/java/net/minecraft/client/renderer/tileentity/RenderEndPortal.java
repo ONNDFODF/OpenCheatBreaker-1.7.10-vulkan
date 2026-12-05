@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
@@ -27,12 +29,12 @@ public class RenderEndPortal extends TileEntitySpecialRenderer {
                 float cameraX = (float)this.dispatcher.cameraX;
                 float cameraY = (float)this.dispatcher.cameraY;
                 float cameraZ = (float)this.dispatcher.cameraZ;
-                GL11.glDisable(2896);
+                GLCompat.glDisable(2896);
                 RANDOM.setSeed(31100L);
                 float f2 = 0.75F;
 
                 for (int i = 0; i < 16; i++) {
-                    GL11.glPushMatrix();
+                    GLCompat.glPushMatrix();
                     float f3 = 16 - i;
                     float f4 = 0.0625F;
                     float f5 = 1.0F / (f3 + 1.0F);
@@ -41,14 +43,14 @@ public class RenderEndPortal extends TileEntitySpecialRenderer {
                         f5 = 0.1F;
                         f3 = 65.0F;
                         f4 = 0.125F;
-                        GL11.glEnable(3042);
-                        GL11.glBlendFunc(770, 771);
+                        GLCompat.glEnable(3042);
+                        GLCompat.glBlendFunc(770, 771);
                     }
 
                     if (i == 1) {
                         this.bindTexture(PORTAL_TEXTURE);
-                        GL11.glEnable(3042);
-                        GL11.glBlendFunc(1, 1);
+                        GLCompat.glEnable(3042);
+                        GLCompat.glBlendFunc(1, 1);
                         f4 = 0.5F;
                     }
 
@@ -57,31 +59,31 @@ public class RenderEndPortal extends TileEntitySpecialRenderer {
                     float f8 = f6 + f3 + ActiveRenderInfo.objectY;
                     float f9 = f7 / f8;
                     f9 += (float)(d2 + f2);
-                    GL11.glTranslatef(cameraX, f9, cameraZ);
-                    GL11.glTexGeni(8192, 9472, 9217);
-                    GL11.glTexGeni(8193, 9472, 9217);
-                    GL11.glTexGeni(8194, 9472, 9217);
-                    GL11.glTexGeni(8195, 9472, 9216);
-                    GL11.glTexGen(8192, 9473, this.createBuffer(1.0F, 0.0F, 0.0F, 0.0F));
-                    GL11.glTexGen(8193, 9473, this.createBuffer(0.0F, 0.0F, 1.0F, 0.0F));
-                    GL11.glTexGen(8194, 9473, this.createBuffer(0.0F, 0.0F, 0.0F, 1.0F));
-                    GL11.glTexGen(8195, 9474, this.createBuffer(0.0F, 1.0F, 0.0F, 0.0F));
-                    GL11.glEnable(3168);
-                    GL11.glEnable(3169);
-                    GL11.glEnable(3170);
-                    GL11.glEnable(3171);
-                    GL11.glPopMatrix();
-                    GL11.glMatrixMode(5890);
-                    GL11.glPushMatrix();
-                    GL11.glLoadIdentity();
-                    GL11.glTranslatef(0.0F, (float)(Minecraft.getSystemTime() % 700000L) / 700000.0F, 0.0F);
-                    GL11.glScalef(f4, f4, f4);
-                    GL11.glTranslatef(0.5F, 0.5F, 0.0F);
-                    GL11.glRotatef((i * i * 4321 + i * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
-                    GL11.glTranslatef(-0.5F, -0.5F, 0.0F);
-                    GL11.glTranslatef(-cameraX, -cameraZ, -cameraY);
+                    GLCompat.glTranslatef(cameraX, f9, cameraZ);
+                    GLCompat.glTexGeni(8192, 9472, 9217);
+                    GLCompat.glTexGeni(8193, 9472, 9217);
+                    GLCompat.glTexGeni(8194, 9472, 9217);
+                    GLCompat.glTexGeni(8195, 9472, 9216);
+                    GLCompat.glTexGen(8192, 9473, this.createBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+                    GLCompat.glTexGen(8193, 9473, this.createBuffer(0.0F, 0.0F, 1.0F, 0.0F));
+                    GLCompat.glTexGen(8194, 9473, this.createBuffer(0.0F, 0.0F, 0.0F, 1.0F));
+                    GLCompat.glTexGen(8195, 9474, this.createBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+                    GLCompat.glEnable(3168);
+                    GLCompat.glEnable(3169);
+                    GLCompat.glEnable(3170);
+                    GLCompat.glEnable(3171);
+                    GLCompat.glPopMatrix();
+                    GLCompat.glMatrixMode(5890);
+                    GLCompat.glPushMatrix();
+                    GLCompat.glLoadIdentity();
+                    GLCompat.glTranslatef(0.0F, (float)(Minecraft.getSystemTime() % 700000L) / 700000.0F, 0.0F);
+                    GLCompat.glScalef(f4, f4, f4);
+                    GLCompat.glTranslatef(0.5F, 0.5F, 0.0F);
+                    GLCompat.glRotatef((i * i * 4321 + i * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glTranslatef(-0.5F, -0.5F, 0.0F);
+                    GLCompat.glTranslatef(-cameraX, -cameraZ, -cameraY);
                     f7 = f6 + ActiveRenderInfo.objectY;
-                    GL11.glTranslatef(ActiveRenderInfo.objectX * f3 / f7, ActiveRenderInfo.objectZ * f3 / f7, -cameraY);
+                    GLCompat.glTranslatef(ActiveRenderInfo.objectX * f3 / f7, ActiveRenderInfo.objectZ * f3 / f7, -cameraY);
                     Tessellator instance = Tessellator.instance;
                     instance.startDrawingQuads();
                     f9 = RANDOM.nextFloat() * 0.5F + 0.1F;
@@ -99,16 +101,16 @@ public class RenderEndPortal extends TileEntitySpecialRenderer {
                     instance.addVertex(d + 1.0, d2 + f2, d3 + 1.0);
                     instance.addVertex(d + 1.0, d2 + f2, d3);
                     instance.draw();
-                    GL11.glPopMatrix();
-                    GL11.glMatrixMode(5888);
+                    GLCompat.glPopMatrix();
+                    GLCompat.glMatrixMode(5888);
                 }
 
-                GL11.glDisable(3042);
-                GL11.glDisable(3168);
-                GL11.glDisable(3169);
-                GL11.glDisable(3170);
-                GL11.glDisable(3171);
-                GL11.glEnable(2896);
+                GLCompat.glDisable(3042);
+                GLCompat.glDisable(3168);
+                GLCompat.glDisable(3169);
+                GLCompat.glDisable(3170);
+                GLCompat.glDisable(3171);
+                GLCompat.glEnable(2896);
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -276,7 +278,7 @@ public class ImageUtils {
     }
 
     public static BufferedImage createImageFromTexture(int n) {
-        GL11.glBindTexture(3553, n);
+        GLCompat.glBindTexture(3553, n);
         return createImageFromBoundTexture();
     }
 
@@ -371,10 +373,10 @@ public class ImageUtils {
     }
 
     public static BufferedImage createImageFromBoundTexture() {
-        int glGetTexLevelParameteri = GL11.glGetTexLevelParameteri(3553, 0, 4096);
-        int glGetTexLevelParameteri2 = GL11.glGetTexLevelParameteri(3553, 0, 4097);
+        int glGetTexLevelParameteri = GLCompat.glGetTexLevelParameteri(3553, 0, 4096);
+        int glGetTexLevelParameteri2 = GLCompat.glGetTexLevelParameteri(3553, 0, 4097);
         ByteBuffer order = ByteBuffer.allocateDirect(glGetTexLevelParameteri * glGetTexLevelParameteri2 * 4).order(ByteOrder.nativeOrder());
-        GL11.glGetTexImage(3553, 0, 6408, 5121, order);
+        GLCompat.glGetTexImage(3553, 0, 6408, 5121, order);
         BufferedImage bufferedImage = new BufferedImage(glGetTexLevelParameteri, glGetTexLevelParameteri2, 6);
         ((Buffer)order).position(0);
         byte[] bytes = new byte[order.remaining()];

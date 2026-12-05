@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityWolf;
@@ -54,13 +56,13 @@ public class ModelWolf extends ModelBase {
         this.setRotationAngles(f, f2, f3, f4, f5, f6, entity);
         if (this.isChild) {
             float f7 = 2.0F;
-            GL11.glPushMatrix();
-            GL11.glTranslatef(0.0F, 5.0F * f6, 2.0F * f6);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(0.0F, 5.0F * f6, 2.0F * f6);
             this.wolfHeadMain.renderWithRotation(f6);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
-            GL11.glTranslatef(0.0F, 24.0F * f6, 0.0F);
+            GLCompat.glPopMatrix();
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
+            GLCompat.glTranslatef(0.0F, 24.0F * f6, 0.0F);
             this.wolfBody.render(f6);
             this.wolfLeg1.render(f6);
             this.wolfLeg2.render(f6);
@@ -68,7 +70,7 @@ public class ModelWolf extends ModelBase {
             this.wolfLeg4.render(f6);
             this.wolfTail.renderWithRotation(f6);
             this.wolfMane.render(f6);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         } else {
             this.wolfHeadMain.renderWithRotation(f6);
             this.wolfBody.render(f6);

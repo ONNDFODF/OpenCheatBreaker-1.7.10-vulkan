@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.animation.EaseInOutAnimation;
 import com.cheatbreaker.client.radio.RadioApi;
@@ -214,7 +216,7 @@ public class RadioPanel extends DraggableElement {
 
         if (this.flag) {
             GlStateManager.pushMatrix();
-            GL11.glEnable(3089);
+            GLCompat.glEnable(3089);
             FriendsScreen friendsScreen = FriendsScreen.getFriendsScreen();
             RenderUtils.scissorScaled(
                 (int)this.x,
@@ -237,7 +239,7 @@ public class RadioPanel extends DraggableElement {
             this.sliderBar.renderAndTestHover(f, f2, flag);
             this.filter.render(f, f2, flag);
             this.unpin.render(f, f2, flag);
-            GL11.glDisable(3089);
+            GLCompat.glDisable(3089);
             GlStateManager.popMatrix();
         }
     }

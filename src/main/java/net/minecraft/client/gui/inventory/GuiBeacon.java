@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.inventory;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
@@ -159,7 +161,7 @@ public class GuiBeacon extends GuiContainer {
 
     @Override
     public void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(beaconGuiTextures);
         int n = (this.width - this.xSize) / 2;
         int n2 = (this.height - this.ySize) / 2;
@@ -189,7 +191,7 @@ public class GuiBeacon extends GuiContainer {
         public void drawButton(Minecraft mc, int mouseX, int mouseY) {
             if (this.visible) {
                 mc.getTextureManager().bindTexture(GuiBeacon.beaconGuiTextures);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 this.hovered = mouseX >= this.xPosition
                     && mouseY >= this.yPosition
                     && mouseX < this.xPosition + this.width

@@ -1,5 +1,9 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.render.GLCapabilities;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -19,7 +23,6 @@ import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GLContext;
 
 public class OpenGlHelper {
     public static boolean openGL21;
@@ -56,7 +59,7 @@ public class OpenGlHelper {
 
     public static void initializeTextures() {
         Config.initDisplay();
-        ContextCapabilities capabilities = GLContext.getCapabilities();
+        ContextCapabilities capabilities = GLCapabilities.getCapabilities();
         arbMultitexture = capabilities.GL_ARB_multitexture && !capabilities.OpenGL13;
         if (arbMultitexture) {
             contextDescription = contextDescription + "Using multitexturing ARB.\n";
@@ -120,7 +123,7 @@ public class OpenGlHelper {
         }
 
         anisotropicFilteringSupported = capabilities.GL_EXT_texture_filter_anisotropic;
-        anisotropicFilteringMax = (int)(anisotropicFilteringSupported ? GL11.glGetFloat(34047) : 0.0F);
+        anisotropicFilteringMax = (int)(anisotropicFilteringSupported ? GLCompat.glGetFloat(34047) : 0.0F);
         contextDescription = contextDescription + "Anisotropic filtering is " + (anisotropicFilteringSupported ? "" : "not ") + "supported";
         if (anisotropicFilteringSupported) {
             contextDescription = contextDescription + " and maximum anisotropy is " + anisotropicFilteringMax + ".\n";
@@ -156,7 +159,7 @@ public class OpenGlHelper {
         }
 
         shadersSupported = framebufferSupported && shaders;
-        nvidia = GL11.glGetString(7936).toLowerCase().contains("nvidia");
+        nvidia = GLCompat.glGetString(7936).toLowerCase().contains("nvidia");
     }
 
     public static boolean areShadersSupported() {
@@ -168,14 +171,14 @@ public class OpenGlHelper {
     }
 
     public static int glGetProgrami(int n, int n2) {
-        return arbShaderObjects ? ARBShaderObjects.glGetObjectParameteriARB(n, n2) : GL20.glGetProgrami(n, n2);
+        return arbShaderObjects ? ARBShaderObjects.glGetObjectParameteriARB(n, n2) : GLCompat.glGetProgrami(n, n2);
     }
 
     public static void glAttachShader(int n, int n2) {
         if (arbShaderObjects) {
             ARBShaderObjects.glAttachObjectARB(n, n2);
         } else {
-            GL20.glAttachShader(n, n2);
+            GLCompat.glAttachShader(n, n2);
         }
     }
 
@@ -183,19 +186,19 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glDeleteObjectARB(n);
         } else {
-            GL20.glDeleteShader(n);
+            GLCompat.glDeleteShader(n);
         }
     }
 
     public static int glCreateShader(int n) {
-        return arbShaderObjects ? ARBShaderObjects.glCreateShaderObjectARB(n) : GL20.glCreateShader(n);
+        return arbShaderObjects ? ARBShaderObjects.glCreateShaderObjectARB(n) : GLCompat.glCreateShader(n);
     }
 
     public static void glShaderSource(int n, ByteBuffer byteBuffer) {
         if (arbShaderObjects) {
             ARBShaderObjects.glShaderSourceARB(n, byteBuffer);
         } else {
-            GL20.glShaderSource(n, byteBuffer);
+            GLCompat.glShaderSource(n, byteBuffer);
         }
     }
 
@@ -203,39 +206,39 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glCompileShaderARB(n);
         } else {
-            GL20.glCompileShader(n);
+            GLCompat.glCompileShader(n);
         }
     }
 
     public static int glGetShaderi(int n, int n2) {
-        return arbShaderObjects ? ARBShaderObjects.glGetObjectParameteriARB(n, n2) : GL20.glGetShaderi(n, n2);
+        return arbShaderObjects ? ARBShaderObjects.glGetObjectParameteriARB(n, n2) : GLCompat.glGetShaderi(n, n2);
     }
 
     public static String glGetShaderInfoLog(int n, int n2) {
-        return arbShaderObjects ? ARBShaderObjects.glGetInfoLogARB(n, n2) : GL20.glGetShaderInfoLog(n, n2);
+        return arbShaderObjects ? ARBShaderObjects.glGetInfoLogARB(n, n2) : GLCompat.glGetShaderInfoLog(n, n2);
     }
 
     public static String glGetProgramInfoLog(int n, int n2) {
-        return arbShaderObjects ? ARBShaderObjects.glGetInfoLogARB(n, n2) : GL20.glGetProgramInfoLog(n, n2);
+        return arbShaderObjects ? ARBShaderObjects.glGetInfoLogARB(n, n2) : GLCompat.glGetProgramInfoLog(n, n2);
     }
 
     public static void glUseProgram(int n) {
         if (arbShaderObjects) {
             ARBShaderObjects.glUseProgramObjectARB(n);
         } else {
-            GL20.glUseProgram(n);
+            GLCompat.glUseProgram(n);
         }
     }
 
     public static int glCreateProgram() {
-        return arbShaderObjects ? ARBShaderObjects.glCreateProgramObjectARB() : GL20.glCreateProgram();
+        return arbShaderObjects ? ARBShaderObjects.glCreateProgramObjectARB() : GLCompat.glCreateProgram();
     }
 
     public static void glDeleteProgram(int n) {
         if (arbShaderObjects) {
             ARBShaderObjects.glDeleteObjectARB(n);
         } else {
-            GL20.glDeleteProgram(n);
+            GLCompat.glDeleteProgram(n);
         }
     }
 
@@ -243,19 +246,19 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glLinkProgramARB(n);
         } else {
-            GL20.glLinkProgram(n);
+            GLCompat.glLinkProgram(n);
         }
     }
 
     public static int glGetUniformLocation(int n, CharSequence charSequence) {
-        return arbShaderObjects ? ARBShaderObjects.glGetUniformLocationARB(n, charSequence) : GL20.glGetUniformLocation(n, charSequence);
+        return arbShaderObjects ? ARBShaderObjects.glGetUniformLocationARB(n, charSequence) : GLCompat.glGetUniformLocation(n, charSequence);
     }
 
     public static void glUniform1(int n, IntBuffer intBuffer) {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform1ARB(n, intBuffer);
         } else {
-            GL20.glUniform1(n, intBuffer);
+            GLCompat.glUniform1(n, intBuffer);
         }
     }
 
@@ -263,7 +266,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform1iARB(n, n2);
         } else {
-            GL20.glUniform1i(n, n2);
+            GLCompat.glUniform1i(n, n2);
         }
     }
 
@@ -271,7 +274,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform1ARB(n, floatBuffer);
         } else {
-            GL20.glUniform1(n, floatBuffer);
+            GLCompat.glUniform1(n, floatBuffer);
         }
     }
 
@@ -279,7 +282,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform2ARB(n, intBuffer);
         } else {
-            GL20.glUniform2(n, intBuffer);
+            GLCompat.glUniform2(n, intBuffer);
         }
     }
 
@@ -287,7 +290,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform2ARB(n, floatBuffer);
         } else {
-            GL20.glUniform2(n, floatBuffer);
+            GLCompat.glUniform2(n, floatBuffer);
         }
     }
 
@@ -295,7 +298,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform3ARB(n, intBuffer);
         } else {
-            GL20.glUniform3(n, intBuffer);
+            GLCompat.glUniform3(n, intBuffer);
         }
     }
 
@@ -303,7 +306,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform3ARB(n, floatBuffer);
         } else {
-            GL20.glUniform3(n, floatBuffer);
+            GLCompat.glUniform3(n, floatBuffer);
         }
     }
 
@@ -311,7 +314,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform4ARB(n, intBuffer);
         } else {
-            GL20.glUniform4(n, intBuffer);
+            GLCompat.glUniform4(n, intBuffer);
         }
     }
 
@@ -319,7 +322,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniform4ARB(n, floatBuffer);
         } else {
-            GL20.glUniform4(n, floatBuffer);
+            GLCompat.glUniform4(n, floatBuffer);
         }
     }
 
@@ -327,7 +330,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniformMatrix2ARB(n, flag, floatBuffer);
         } else {
-            GL20.glUniformMatrix2(n, flag, floatBuffer);
+            GLCompat.glUniformMatrix2(n, flag, floatBuffer);
         }
     }
 
@@ -335,7 +338,7 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniformMatrix3ARB(n, flag, floatBuffer);
         } else {
-            GL20.glUniformMatrix3(n, flag, floatBuffer);
+            GLCompat.glUniformMatrix3(n, flag, floatBuffer);
         }
     }
 
@@ -343,19 +346,19 @@ public class OpenGlHelper {
         if (arbShaderObjects) {
             ARBShaderObjects.glUniformMatrix4ARB(n, flag, floatBuffer);
         } else {
-            GL20.glUniformMatrix4(n, flag, floatBuffer);
+            GLCompat.glUniformMatrix4(n, flag, floatBuffer);
         }
     }
 
     public static int glGetAttribLocation(int n, CharSequence charSequence) {
-        return arbShaderObjects ? ARBVertexShader.glGetAttribLocationARB(n, charSequence) : GL20.glGetAttribLocation(n, charSequence);
+        return arbShaderObjects ? ARBVertexShader.glGetAttribLocationARB(n, charSequence) : GLCompat.glGetAttribLocation(n, charSequence);
     }
 
     public static void advancedBindFramebuffer(int n, int n2) {
         if (framebufferSupported) {
             switch (type) {
                 case 0:
-                    GL30.glBindFramebuffer(n, n2);
+                    GLCompat.glBindFramebuffer(n, n2);
                     break;
                 case 1:
                     ARBFramebufferObject.glBindFramebuffer(n, n2);
@@ -370,7 +373,7 @@ public class OpenGlHelper {
         if (framebufferSupported) {
             switch (type) {
                 case 0:
-                    GL30.glBindRenderbuffer(n, n2);
+                    GLCompat.glBindRenderbuffer(n, n2);
                     break;
                 case 1:
                     ARBFramebufferObject.glBindRenderbuffer(n, n2);
@@ -385,7 +388,7 @@ public class OpenGlHelper {
         if (framebufferSupported) {
             switch (type) {
                 case 0:
-                    GL30.glDeleteRenderbuffers(n);
+                    GLCompat.glDeleteRenderbuffers(n);
                     break;
                 case 1:
                     ARBFramebufferObject.glDeleteRenderbuffers(n);
@@ -400,7 +403,7 @@ public class OpenGlHelper {
         if (framebufferSupported) {
             switch (type) {
                 case 0:
-                    GL30.glDeleteFramebuffers(n);
+                    GLCompat.glDeleteFramebuffers(n);
                     break;
                 case 1:
                     ARBFramebufferObject.glDeleteFramebuffers(n);
@@ -418,7 +421,7 @@ public class OpenGlHelper {
 
         switch (type) {
             case 0:
-                return GL30.glGenFramebuffers();
+                return GLCompat.glGenFramebuffers();
             case 1:
                 return ARBFramebufferObject.glGenFramebuffers();
             case 2:
@@ -435,7 +438,7 @@ public class OpenGlHelper {
 
         switch (type) {
             case 0:
-                return GL30.glGenRenderbuffers();
+                return GLCompat.glGenRenderbuffers();
             case 1:
                 return ARBFramebufferObject.glGenRenderbuffers();
             case 2:
@@ -449,7 +452,7 @@ public class OpenGlHelper {
         if (framebufferSupported) {
             switch (type) {
                 case 0:
-                    GL30.glRenderbufferStorage(n, n2, n3, n4);
+                    GLCompat.glRenderbufferStorage(n, n2, n3, n4);
                     break;
                 case 1:
                     ARBFramebufferObject.glRenderbufferStorage(n, n2, n3, n4);
@@ -464,7 +467,7 @@ public class OpenGlHelper {
         if (framebufferSupported) {
             switch (type) {
                 case 0:
-                    GL30.glFramebufferRenderbuffer(n, n2, n3, n4);
+                    GLCompat.glFramebufferRenderbuffer(n, n2, n3, n4);
                     break;
                 case 1:
                     ARBFramebufferObject.glFramebufferRenderbuffer(n, n2, n3, n4);
@@ -482,7 +485,7 @@ public class OpenGlHelper {
 
         switch (type) {
             case 0:
-                return GL30.glCheckFramebufferStatus(n);
+                return GLCompat.glCheckFramebufferStatus(n);
             case 1:
                 return ARBFramebufferObject.glCheckFramebufferStatus(n);
             case 2:
@@ -496,7 +499,7 @@ public class OpenGlHelper {
         if (framebufferSupported) {
             switch (type) {
                 case 0:
-                    GL30.glFramebufferTexture2D(n, n2, n3, n4, n5);
+                    GLCompat.glFramebufferTexture2D(n, n2, n3, n4, n5);
                     break;
                 case 1:
                     ARBFramebufferObject.glFramebufferTexture2D(n, n2, n3, n4, n5);
@@ -513,8 +516,8 @@ public class OpenGlHelper {
             ARBMultitexture.glClientActiveTextureARB(n);
             ARBMultitexture.glActiveTextureARB(n);
         } else {
-            GL13.glClientActiveTexture(n);
-            GL13.glActiveTexture(n);
+            GLCompat.glClientActiveTexture(n);
+            GLCompat.glActiveTexture(n);
         }
     }
 
@@ -522,7 +525,7 @@ public class OpenGlHelper {
         if (arbMultitexture) {
             ARBMultitexture.glClientActiveTextureARB(n);
         } else {
-            GL13.glClientActiveTexture(n);
+            GLCompat.glClientActiveTexture(n);
         }
     }
 
@@ -530,7 +533,7 @@ public class OpenGlHelper {
         if (arbMultitexture) {
             ARBMultitexture.glMultiTexCoord2fARB(n, f, f2);
         } else {
-            GL13.glMultiTexCoord2f(n, f, f2);
+            GLCompat.glMultiTexCoord2f(n, f, f2);
         }
 
         if (n == lightmapTexUnit) {
@@ -545,10 +548,10 @@ public class OpenGlHelper {
             if (blendFuncSeparateSupported) {
                 EXTBlendFuncSeparate.glBlendFuncSeparateEXT(n, n2, n3, n4);
             } else {
-                GL14.glBlendFuncSeparate(n, n2, n3, n4);
+                GLCompat.glBlendFuncSeparate(n, n2, n3, n4);
             }
         } else {
-            GL11.glBlendFunc(n, n2);
+            GLCompat.glBlendFunc(n, n2);
         }
     }
 

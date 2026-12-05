@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.emote;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.particle.EntityFX;
@@ -54,13 +56,13 @@ public class SaltParticle extends EntityFX {
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n2, n3);
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(f7, f8, f9);
-        GL11.glScalef(f10, f10, f10);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(f7, f8, f9);
+        GLCompat.glScalef(f10, f10, f10);
         RenderHelper.enableStandardItemLighting();
         modelRenderer.render(0.0625F);
         RenderHelper.disableStandardItemLighting();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 }

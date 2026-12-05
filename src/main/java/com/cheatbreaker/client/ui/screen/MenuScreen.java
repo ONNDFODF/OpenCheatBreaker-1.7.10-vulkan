@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.animation.ColorAnimation;
 import com.cheatbreaker.client.network.ReconnectHandler;
@@ -255,9 +257,9 @@ public class MenuScreen extends AccountMenuScreen {
     @Override
     public void drawScreen(int n, int n2, float f) throws IOException {
         if (Minecraft.getMinecraft().theWorld == null) {
-            GL11.glDisable(3008);
+            GLCompat.glDisable(3008);
             this.renderSkybox(n, n2, 1.0F);
-            GL11.glEnable(3008);
+            GLCompat.glEnable(3008);
         }
 
         super.drawScreen(n, n2, f);

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockPistonBase;
 import net.minecraft.block.material.Material;
@@ -23,13 +25,13 @@ public class TileEntityRendererPiston extends TileEntitySpecialRenderer {
             Tessellator instance = Tessellator.instance;
             this.bindTexture(TextureMap.locationBlocksTexture);
             RenderHelper.disableStandardItemLighting();
-            GL11.glBlendFunc(770, 771);
-            GL11.glEnable(3042);
-            GL11.glDisable(2884);
+            GLCompat.glBlendFunc(770, 771);
+            GLCompat.glEnable(3042);
+            GLCompat.glDisable(2884);
             if (Minecraft.isAmbientOcclusionEnabled()) {
-                GL11.glShadeModel(7425);
+                GLCompat.glShadeModel(7425);
             } else {
-                GL11.glShadeModel(7424);
+                GLCompat.glShadeModel(7424);
             }
 
             instance.startDrawingQuads();

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -25,14 +27,14 @@ public class RenderSheep extends RenderLiving {
                 int n3 = n2 % EntitySheep.fleeceColorTable.length;
                 int n4 = (n2 + 1) % EntitySheep.fleeceColorTable.length;
                 float f2 = (entitySheep.ticksExisted % 25 + f) / 25.0F;
-                GL11.glColor3f(
+                GLCompat.glColor3f(
                     EntitySheep.fleeceColorTable[n3][0] * (1.0F - f2) + EntitySheep.fleeceColorTable[n4][0] * f2,
                     EntitySheep.fleeceColorTable[n3][1] * (1.0F - f2) + EntitySheep.fleeceColorTable[n4][1] * f2,
                     EntitySheep.fleeceColorTable[n3][2] * (1.0F - f2) + EntitySheep.fleeceColorTable[n4][2] * f2
                 );
             } else {
                 int fleeceColor = entitySheep.getFleeceColor();
-                GL11.glColor3f(EntitySheep.fleeceColorTable[fleeceColor][0], EntitySheep.fleeceColorTable[fleeceColor][1], EntitySheep.fleeceColorTable[fleeceColor][2]);
+                GLCompat.glColor3f(EntitySheep.fleeceColorTable[fleeceColor][0], EntitySheep.fleeceColorTable[fleeceColor][1], EntitySheep.fleeceColorTable[fleeceColor][2]);
             }
 
             return 1;

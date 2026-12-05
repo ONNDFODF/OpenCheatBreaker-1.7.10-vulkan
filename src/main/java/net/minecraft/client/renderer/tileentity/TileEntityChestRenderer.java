@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.Calendar;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockChest;
@@ -65,12 +67,12 @@ public class TileEntityChestRenderer extends TileEntitySpecialRenderer {
                 }
             }
 
-            GL11.glPushMatrix();
-            GL11.glEnable(32826);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glTranslatef((float)d, (float)d2 + 1.0F, (float)d3 + 1.0F);
-            GL11.glScalef(1.0F, -1.0F, -1.0F);
-            GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+            GLCompat.glPushMatrix();
+            GLCompat.glEnable(32826);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glTranslatef((float)d, (float)d2 + 1.0F, (float)d3 + 1.0F);
+            GLCompat.glScalef(1.0F, -1.0F, -1.0F);
+            GLCompat.glTranslatef(0.5F, 0.5F, 0.5F);
             short s = 0;
             if (n == 2) {
                 s = 180;
@@ -89,15 +91,15 @@ public class TileEntityChestRenderer extends TileEntitySpecialRenderer {
             }
 
             if (n == 2 && tileEntityChest.adjacentChestXPos != null) {
-                GL11.glTranslatef(1.0F, 0.0F, 0.0F);
+                GLCompat.glTranslatef(1.0F, 0.0F, 0.0F);
             }
 
             if (n == 5 && tileEntityChest.adjacentChestZPos != null) {
-                GL11.glTranslatef(0.0F, 0.0F, -1.0F);
+                GLCompat.glTranslatef(0.0F, 0.0F, -1.0F);
             }
 
-            GL11.glRotatef(s, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+            GLCompat.glRotatef(s, 0.0F, 1.0F, 0.0F);
+            GLCompat.glTranslatef(-0.5F, -0.5F, -0.5F);
             float f2 = tileEntityChest.prevLidAngle + (tileEntityChest.lidAngle - tileEntityChest.prevLidAngle) * f;
             if (tileEntityChest.adjacentChestZNeg != null) {
                 float f3 = tileEntityChest.adjacentChestZNeg.prevLidAngle + (tileEntityChest.adjacentChestZNeg.lidAngle - tileEntityChest.adjacentChestZNeg.prevLidAngle) * f;
@@ -117,9 +119,9 @@ public class TileEntityChestRenderer extends TileEntitySpecialRenderer {
             f2 = 1.0F - f2 * f2 * f2;
             modelChest.chestLid.rotateAngleX = -(f2 * (float) Math.PI / 2.0F);
             modelChest.renderAll();
-            GL11.glDisable(32826);
-            GL11.glPopMatrix();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glDisable(32826);
+            GLCompat.glPopMatrix();
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.config.Profile;
 import com.cheatbreaker.client.event.CustomEvent;
@@ -119,7 +121,7 @@ public class ProfileComponent extends SettingComponent {
                     GlStateManager.color(red, green, blue, 0.65F);
                 }
 
-                GL11.glTranslatef(this.x + 6 - f2, this.y + 7.0F, 0.0F);
+                GLCompat.glTranslatef(this.x + 6 - f2, this.y + 7.0F, 0.0F);
                 GlStateManager.rotate(-90.0F, 0.0F, 0.0F, 1.0F);
                 RenderUtils.drawSquareTextureViaRenderEngine(this.rightPng, f2, -1.0F, 0.0F);
                 GlStateManager.popMatrix();
@@ -133,7 +135,7 @@ public class ProfileComponent extends SettingComponent {
                     GlStateManager.color(red, green, blue, 0.65F);
                 }
 
-                GL11.glTranslatef(this.x + 6 + f2, this.y + 7.0F, 0.0F);
+                GLCompat.glTranslatef(this.x + 6 + f2, this.y + 7.0F, 0.0F);
                 GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
                 RenderUtils.drawSquareTextureViaRenderEngine(this.rightPng, f2, 2.0F, 0.0F);
                 GlStateManager.popMatrix();

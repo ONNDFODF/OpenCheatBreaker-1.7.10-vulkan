@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
@@ -66,36 +68,36 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer {
                 this.bindTexture(CREEPER_TEXTURE);
         }
 
-        GL11.glPushMatrix();
-        GL11.glDisable(2884);
+        GLCompat.glPushMatrix();
+        GLCompat.glDisable(2884);
         if (n != 1) {
             switch (n) {
                 case 2:
-                    GL11.glTranslatef(f + 0.5F, f2 + 0.25F, f3 + 0.74F);
+                    GLCompat.glTranslatef(f + 0.5F, f2 + 0.25F, f3 + 0.74F);
                     break;
                 case 3:
-                    GL11.glTranslatef(f + 0.5F, f2 + 0.25F, f3 + 0.26F);
+                    GLCompat.glTranslatef(f + 0.5F, f2 + 0.25F, f3 + 0.26F);
                     f4 = 180.0F;
                     break;
                 case 4:
-                    GL11.glTranslatef(f + 0.74F, f2 + 0.25F, f3 + 0.5F);
+                    GLCompat.glTranslatef(f + 0.74F, f2 + 0.25F, f3 + 0.5F);
                     f4 = 270.0F;
                     break;
                 case 5:
                 default:
-                    GL11.glTranslatef(f + 0.26F, f2 + 0.25F, f3 + 0.5F);
+                    GLCompat.glTranslatef(f + 0.26F, f2 + 0.25F, f3 + 0.5F);
                     f4 = 90.0F;
             }
         } else {
-            GL11.glTranslatef(f + 0.5F, f2, f3 + 0.5F);
+            GLCompat.glTranslatef(f + 0.5F, f2, f3 + 0.5F);
         }
 
         float f5 = 0.0625F;
-        GL11.glEnable(32826);
-        GL11.glScalef(-1.0F, -1.0F, 1.0F);
-        GL11.glEnable(3008);
+        GLCompat.glEnable(32826);
+        GLCompat.glScalef(-1.0F, -1.0F, 1.0F);
+        GLCompat.glEnable(3008);
         model.render(null, 0.0F, 0.0F, 0.0F, f4, 0.0F, f5);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     @Override

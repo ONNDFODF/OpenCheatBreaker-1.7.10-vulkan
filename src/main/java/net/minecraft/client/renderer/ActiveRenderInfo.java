@@ -1,5 +1,9 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GluCompat;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.minecraft.block.Block;
@@ -14,7 +18,6 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.ChunkPosition;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.GLU;
 
 public class ActiveRenderInfo {
     public static float objectX;
@@ -31,12 +34,12 @@ public class ActiveRenderInfo {
     public static float rotationXY;
 
     public static void updateRenderInfo(EntityPlayer entityPlayer, boolean flag) {
-        GL11.glGetFloat(2982, modelview);
-        GL11.glGetFloat(2983, projection);
-        GL11.glGetInteger(2978, viewport);
+        GLCompat.glGetFloat(2982, modelview);
+        GLCompat.glGetFloat(2983, projection);
+        GLCompat.glGetInteger(2978, viewport);
         float f = (viewport.get(0) + viewport.get(2)) / 2;
         float f2 = (viewport.get(1) + viewport.get(3)) / 2;
-        GLU.gluUnProject(f, f2, 0.0F, modelview, projection, viewport, objectCoords);
+        GluCompat.gluUnProject(f, f2, 0.0F, modelview, projection, viewport, objectCoords);
         objectX = objectCoords.get(0);
         objectY = objectCoords.get(1);
         objectZ = objectCoords.get(2);

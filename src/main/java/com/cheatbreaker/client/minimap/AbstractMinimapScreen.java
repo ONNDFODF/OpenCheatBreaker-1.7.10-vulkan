@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -27,7 +29,7 @@ public class AbstractMinimapScreen extends GuiScreen {
     public void drawMinimapBackground() {
         if (!AbstractVoxelMap.instance.getMapOptions().showInScreens) {
             AbstractVoxelMap.instance.getMap().drawMinimap(this.mc);
-            GL11.glClear(256);
+            GLCompat.glClear(256);
         }
     }
 

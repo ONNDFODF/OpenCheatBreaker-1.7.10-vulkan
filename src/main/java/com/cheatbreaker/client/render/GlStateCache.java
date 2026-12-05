@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.render;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.OpenGlHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -13,7 +15,7 @@ public class GlStateCache {
     }
 
     public static void glPushMatrix() {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
     }
 
     public static void setBlendFuncSeparate(int n, int n2, int n3, int n4) {
@@ -29,7 +31,7 @@ public class GlStateCache {
     public static void setShadeModel(int n) {
         if (n != shadeModel) {
             shadeModel = n;
-            GL11.glShadeModel(n);
+            GLCompat.glShadeModel(n);
         }
     }
 
@@ -44,7 +46,7 @@ public class GlStateCache {
     }
 
     public static void glPopMatrix() {
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public static void setBlendFunc(int n, int n2) {

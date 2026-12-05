@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.component.AccountButton;
@@ -58,8 +60,8 @@ public class OldMainMenuScreen extends AccountMenuScreen {
     }
 
     public void drawTitleBox() {
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 20.0F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(0.0F, 20.0F, 0.0F);
         Gui.drawRect(
             this.getScaledWidth() / 2.0F - 71.0F,
             this.getScaledHeight() / 4.0F - 40.0F,
@@ -96,7 +98,7 @@ public class OldMainMenuScreen extends AccountMenuScreen {
             1073741823
         );
         this.drawLogo();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     @Override
@@ -152,10 +154,10 @@ public class OldMainMenuScreen extends AccountMenuScreen {
     }
 
     public void render() {
-        GL11.glPushMatrix();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderUtils.drawTexture(new ResourceLocation("client/icons/cb.png"), 10.0F, 5.0F, 30.0F, 15.0F);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     @Override
@@ -199,9 +201,9 @@ public class OldMainMenuScreen extends AccountMenuScreen {
     @Override
     public void drawScreen(int n, int n2, float f) throws IOException {
         if (Minecraft.getMinecraft().theWorld == null) {
-            GL11.glDisable(3008);
+            GLCompat.glDisable(3008);
             this.renderSkybox(n, n2, 1.0F);
-            GL11.glEnable(3008);
+            GLCompat.glEnable(3008);
         }
 
         super.drawScreen(n, n2, f);
@@ -213,13 +215,13 @@ public class OldMainMenuScreen extends AccountMenuScreen {
         Tessellator instance = Tessellator.instance;
         GlStateManager.pushMatrix();
         float f = 0.65F;
-        GL11.glScalef(f, f, f);
+        GLCompat.glScalef(f, f, f);
         GlStateManager.pushMatrix();
-        GL11.glTranslatef((this.getScaledWidth() / 2.0F - 40.0F * f) / f, (this.getScaledHeight() / 4.0F - 40.0F * f) / f, 0.0F);
+        GLCompat.glTranslatef((this.getScaledWidth() / 2.0F - 40.0F * f) / f, (this.getScaledHeight() / 4.0F - 40.0F * f) / f, 0.0F);
         byte b = 40;
-        GL11.glTranslatef(b, b, b);
+        GLCompat.glTranslatef(b, b, b);
         GlStateManager.rotate(this.logoRotation, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(-b, -b, -b);
+        GLCompat.glTranslatef(-b, -b, -b);
         RenderUtils.drawSquareTextureViaRenderEngine(this.logoOuterPng, b, 0.0F, 0.0F);
         GlStateManager.popMatrix();
         RenderUtils.drawSquareTextureViaRenderEngine(

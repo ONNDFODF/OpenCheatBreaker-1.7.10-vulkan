@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.IntEvent5;
 import com.cheatbreaker.client.event.SimpleEvent32;
@@ -351,7 +353,7 @@ public class GuiChat extends GuiScreen implements GuiYesNoCallback {
                 }
             }
 
-            GL11.glDisable(2896);
+            GLCompat.glDisable(2896);
         }
 
         super.drawScreen(mouseX, mouseY, partialTicks);

@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.ClientTickEvent;
 import com.cheatbreaker.client.event.IResourcePackEvent;
 import com.cheatbreaker.client.event.SimpleEvent49;
@@ -74,9 +76,9 @@ public class MotionBlurMod extends AbstractMod {
         if (this.blurType.getValue().equals("Accumulation")) {
             if (this.applyInMenus.getBooleanValue() || this.mc.currentScreen == null) {
                 float floatValue = this.getFloatValue();
-                GL11.glAccum(259, floatValue);
-                GL11.glAccum(256, 1.0F - floatValue);
-                GL11.glAccum(258, 1.0F);
+                GLCompat.glAccum(259, floatValue);
+                GLCompat.glAccum(256, 1.0F - floatValue);
+                GLCompat.glAccum(258, 1.0F);
             }
         }
     }

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -17,7 +19,7 @@ public class RenderGiantZombie extends RenderLiving {
     }
 
     public void preRenderCallback(EntityGiantZombie entityGiantZombie, float f) {
-        GL11.glScalef(this.scale, this.scale, this.scale);
+        GLCompat.glScalef(this.scale, this.scale, this.scale);
     }
 
     public ResourceLocation getEntityTexture(EntityGiantZombie entityGiantZombie) {

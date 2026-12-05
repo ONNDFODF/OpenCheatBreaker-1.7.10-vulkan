@@ -1,5 +1,7 @@
 package net.minecraft.realms;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.util.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -71,7 +73,7 @@ public class RealmsSliderButton extends RealmsButton {
                 this.getProxy().displayString = this.getMessage();
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.blit(this.getProxy().xPosition + (int)(this.value * (this.getProxy().getButtonWidth() - 8)), this.getProxy().yPosition, 0, 66, 4, 20);
             this.blit(this.getProxy().xPosition + (int)(this.value * (this.getProxy().getButtonWidth() - 8)) + 4, this.getProxy().yPosition, 196, 66, 4, 20);
         }

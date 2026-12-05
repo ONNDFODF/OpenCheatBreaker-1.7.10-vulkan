@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.util.IIcon;
@@ -85,11 +87,11 @@ public class Gui {
         float f10 = (n2 >> 16 & 0xFF) / 255.0F;
         float f11 = (n2 >> 8 & 0xFF) / 255.0F;
         float f12 = (n2 & 0xFF) / 255.0F;
-        GL11.glDisable(3553);
-        GL11.glEnable(3042);
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3553);
+        GLCompat.glEnable(3042);
+        GLCompat.glDisable(3008);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-        GL11.glShadeModel(7425);
+        GLCompat.glShadeModel(7425);
         Tessellator instance = Tessellator.instance;
         instance.startDrawingQuads();
         instance.setColorRGBA_F(f6, f7, f8, f5);
@@ -99,10 +101,10 @@ public class Gui {
         instance.addVertex(f, f4, floatValue);
         instance.addVertex(f3, f4, floatValue);
         instance.draw();
-        GL11.glShadeModel(7424);
-        GL11.glDisable(3042);
-        GL11.glEnable(3008);
-        GL11.glEnable(3553);
+        GLCompat.glShadeModel(7424);
+        GLCompat.glDisable(3042);
+        GLCompat.glEnable(3008);
+        GLCompat.glEnable(3553);
     }
 
     public static void drawTexturedRect(float f, float f2, float f3, float f4, int n, int n2) {
@@ -158,17 +160,17 @@ public class Gui {
         float f7 = (n >> 8 & 0xFF) / 255.0F;
         float f8 = (n & 0xFF) / 255.0F;
         Tessellator instance = Tessellator.instance;
-        GL11.glEnable(3042);
-        GL11.glDisable(3553);
+        GLCompat.glEnable(3042);
+        GLCompat.glDisable(3553);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-        GL11.glColor4f(f6, f7, f8, f5);
+        GLCompat.glColor4f(f6, f7, f8, f5);
         instance.startDrawingQuads();
         instance.addVertex(f, f4, 0.0);
         instance.addVertex(f3, f4, 0.0);
         instance.addVertex(f3, f2, 0.0);
         instance.addVertex(f, f2, 0.0);
         instance.draw();
-        GL11.glEnable(3553);
-        GL11.glDisable(3042);
+        GLCompat.glEnable(3553);
+        GLCompat.glDisable(3042);
     }
 }

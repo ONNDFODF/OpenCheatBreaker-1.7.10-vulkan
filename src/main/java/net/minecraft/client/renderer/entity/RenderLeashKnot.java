@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelLeashKnot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLeashKnot;
@@ -11,16 +13,16 @@ public class RenderLeashKnot extends Render {
     public ModelLeashKnot leashKnotModel = new ModelLeashKnot();
 
     public void doRender(EntityLeashKnot entityLeashKnot, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
-        GL11.glDisable(2884);
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glPushMatrix();
+        GLCompat.glDisable(2884);
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
         float f3 = 0.0625F;
-        GL11.glEnable(32826);
-        GL11.glScalef(-1.0F, -1.0F, 1.0F);
-        GL11.glEnable(3008);
+        GLCompat.glEnable(32826);
+        GLCompat.glScalef(-1.0F, -1.0F, 1.0F);
+        GLCompat.glEnable(3008);
         this.bindEntityTexture(entityLeashKnot);
         this.leashKnotModel.render(entityLeashKnot, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, f3);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public ResourceLocation getEntityTexture(EntityLeashKnot entityLeashKnot) {

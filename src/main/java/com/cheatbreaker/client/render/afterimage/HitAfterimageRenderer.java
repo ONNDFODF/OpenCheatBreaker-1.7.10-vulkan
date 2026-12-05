@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.render.afterimage;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.Logging;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -113,17 +115,17 @@ public final class HitAfterimageRenderer {
         double[] camera = cameraPosition(partialTicks);
         boolean[] previousStates = new boolean[TRACKED_STATES.length];
         for (int i = 0; i < TRACKED_STATES.length; i++) {
-            previousStates[i] = GL11.glIsEnabled(TRACKED_STATES[i]);
+            previousStates[i] = GLCompat.glIsEnabled(TRACKED_STATES[i]);
         }
 
-        boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
-        boolean colorMask = GL11.glGetBoolean(GL11.GL_COLOR_WRITEMASK);
-        int blendSource = GL11.glGetInteger(GL11.GL_BLEND_SRC);
-        int blendDestination = GL11.glGetInteger(GL11.GL_BLEND_DST);
-        int cullFace = GL11.glGetInteger(GL11.GL_CULL_FACE_MODE);
-        int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
-        int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
-        int boundTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        boolean depthMask = GLCompat.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        boolean colorMask = GLCompat.glGetBoolean(GL11.GL_COLOR_WRITEMASK);
+        int blendSource = GLCompat.glGetInteger(GL11.GL_BLEND_SRC);
+        int blendDestination = GLCompat.glGetInteger(GL11.GL_BLEND_DST);
+        int cullFace = GLCompat.glGetInteger(GL11.GL_CULL_FACE_MODE);
+        int depthFunc = GLCompat.glGetInteger(GL11.GL_DEPTH_FUNC);
+        int activeTexture = GLCompat.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        int boundTexture = GLCompat.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
 
         try {
             for (HitAfterimage afterimage : afterimages) {
@@ -183,20 +185,20 @@ public final class HitAfterimageRenderer {
         int boundTexture,
         boolean[] previousStates
     ) {
-        GL11.glDepthMask(depthMask);
-        GL11.glColorMask(colorMask, colorMask, colorMask, colorMask);
-        GL11.glBlendFunc(blendSource, blendDestination);
-        GL11.glCullFace(cullFace);
-        GL11.glDepthFunc(depthFunc);
-        GL13.glActiveTexture(activeTexture);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, boundTexture);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDepthMask(depthMask);
+        GLCompat.glColorMask(colorMask, colorMask, colorMask, colorMask);
+        GLCompat.glBlendFunc(blendSource, blendDestination);
+        GLCompat.glCullFace(cullFace);
+        GLCompat.glDepthFunc(depthFunc);
+        GLCompat.glActiveTexture(activeTexture);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, boundTexture);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int i = 0; i < TRACKED_STATES.length; i++) {
             if (previousStates[i]) {
-                GL11.glEnable(TRACKED_STATES[i]);
+                GLCompat.glEnable(TRACKED_STATES[i]);
             } else {
-                GL11.glDisable(TRACKED_STATES[i]);
+                GLCompat.glDisable(TRACKED_STATES[i]);
             }
         }
     }
@@ -251,37 +253,37 @@ public final class HitAfterimageRenderer {
         }
 
         try {
-            GL11.glDisable(GL11.GL_TEXTURE_2D);
-            GL11.glDisable(GL11.GL_LIGHTING);
-            GL11.glDisable(GL11.GL_FOG);
-            GL11.glDisable(GL11.GL_ALPHA_TEST);
-            GL11.glDisable(GL11.GL_COLOR_MATERIAL);
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            GL11.glEnable(GL11.GL_DEPTH_TEST);
-            GL11.glDepthFunc(GL11.GL_LEQUAL);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glDisable(GL11.GL_TEXTURE_2D);
+            GLCompat.glDisable(GL11.GL_LIGHTING);
+            GLCompat.glDisable(GL11.GL_FOG);
+            GLCompat.glDisable(GL11.GL_ALPHA_TEST);
+            GLCompat.glDisable(GL11.GL_COLOR_MATERIAL);
+            GLCompat.glEnable(GL11.GL_BLEND);
+            GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GLCompat.glEnable(GL11.GL_DEPTH_TEST);
+            GLCompat.glDepthFunc(GL11.GL_LEQUAL);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
             // 1) 只写深度，先把轮廓压进深度缓冲
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             applyTransform(afterimage, camera, 1.0F, renderer, entity, partialTicks, riseOffset);
-            GL11.glDepthMask(true);
-            GL11.glColorMask(false, false, false, false);
-            GL11.glDisable(GL11.GL_CULL_FACE);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.0F);
+            GLCompat.glDepthMask(true);
+            GLCompat.glColorMask(false, false, false, false);
+            GLCompat.glDisable(GL11.GL_CULL_FACE);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 0.0F);
             model.render(entity, afterimage.limbSwing, afterimage.limbSwingAmount, afterimage.ticksExisted, headYaw, headPitch, MODEL_SCALE);
-            GL11.glColorMask(true, true, true, true);
-            GL11.glPopMatrix();
+            GLCompat.glColorMask(true, true, true, true);
+            GLCompat.glPopMatrix();
 
             // 2) 实心核心
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             applyTransform(afterimage, camera, 1.0F, renderer, entity, partialTicks, riseOffset);
-            GL11.glDepthMask(false);
-            GL11.glEnable(GL11.GL_CULL_FACE);
-            GL11.glCullFace(GL11.GL_BACK);
-            GL11.glColor4f(options.red, options.green, options.blue, Math.min(1.0F, shadedAlpha * CORE_ALPHA * options.intensity));
+            GLCompat.glDepthMask(false);
+            GLCompat.glEnable(GL11.GL_CULL_FACE);
+            GLCompat.glCullFace(GL11.GL_BACK);
+            GLCompat.glColor4f(options.red, options.green, options.blue, Math.min(1.0F, shadedAlpha * CORE_ALPHA * options.intensity));
             model.render(entity, afterimage.limbSwing, afterimage.limbSwingAmount, afterimage.ticksExisted, headYaw, headPitch, MODEL_SCALE);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
 
             // 3) 逐层放大的外壳，样式决定缩放曲线与亮度分布
             float[] styleScales = STYLE_SCALES[Math.max(0, Math.min(STYLE_SCALES.length - 1, options.style))];
@@ -296,17 +298,17 @@ public final class HitAfterimageRenderer {
                     scale *= 1.0F - 0.35F * progress;
                 }
 
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 applyTransform(afterimage, camera, scale, renderer, entity, partialTicks, riseOffset);
-                GL11.glDepthMask(false);
-                GL11.glEnable(GL11.GL_CULL_FACE);
-                GL11.glCullFace(GL11.GL_FRONT);
+                GLCompat.glDepthMask(false);
+                GLCompat.glEnable(GL11.GL_CULL_FACE);
+                GLCompat.glCullFace(GL11.GL_FRONT);
 
                 float jitter = MathHelper.sin((afterimage.entityId + i) * 12.9898F) * 0.5F;
                 float layerAlpha = shadedAlpha * styleAlphas[i] * (0.85F + 0.15F * (jitter + 1.0F)) * options.intensity;
-                GL11.glColor4f(options.red, options.green, options.blue, Math.min(1.0F, layerAlpha));
+                GLCompat.glColor4f(options.red, options.green, options.blue, Math.min(1.0F, layerAlpha));
                 model.render(entity, afterimage.limbSwing, afterimage.limbSwingAmount, afterimage.ticksExisted, headYaw, headPitch, MODEL_SCALE);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
         } finally {
             model.swingProgress = previousSwing;
@@ -331,10 +333,10 @@ public final class HitAfterimageRenderer {
         float partialTicks,
         float riseOffset
     ) {
-        GL11.glTranslatef((float)(-camera[0]), (float)(-camera[1]), (float)(-camera[2]));
-        GL11.glTranslatef((float)afterimage.posX, (float)afterimage.posY + riseOffset, (float)afterimage.posZ);
-        GL11.glRotatef(180.0F - afterimage.renderYawOffset, 0.0F, 1.0F, 0.0F);
-        GL11.glScalef(-1.0F, -1.0F, 1.0F);
+        GLCompat.glTranslatef((float)(-camera[0]), (float)(-camera[1]), (float)(-camera[2]));
+        GLCompat.glTranslatef((float)afterimage.posX, (float)afterimage.posY + riseOffset, (float)afterimage.posZ);
+        GLCompat.glRotatef(180.0F - afterimage.renderYawOffset, 0.0F, 1.0F, 0.0F);
+        GLCompat.glScalef(-1.0F, -1.0F, 1.0F);
 
         try {
             renderer.preRenderCallback(entity, partialTicks);
@@ -342,10 +344,10 @@ public final class HitAfterimageRenderer {
             // 某些生物的缩放回调对类型有要求，失败时就按原尺寸画
         }
 
-        GL11.glTranslatef(0.0F, MODEL_Y_ALIGN, 0.0F);
+        GLCompat.glTranslatef(0.0F, MODEL_Y_ALIGN, 0.0F);
 
         if (scaleMultiplier != 1.0F) {
-            GL11.glScalef(scaleMultiplier, scaleMultiplier, scaleMultiplier);
+            GLCompat.glScalef(scaleMultiplier, scaleMultiplier, scaleMultiplier);
         }
     }
 

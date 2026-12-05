@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.Translations;
 import java.awt.Color;
 import java.text.Collator;
@@ -63,9 +65,9 @@ public class WaypointListSlot extends GuiSlot {
             WaypointsScreen.setTooltip(this.waypointsScreen, str);
         }
 
-        GL11.glDisable(2929);
-        GL11.glEnable(3553);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(2929);
+        GLCompat.glEnable(3553);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlUtils.bindTextureByName("textures/gui/container/inventory.png");
         int n7 = waypoint.enabled ? 72 : 90;
         short s = 216;

@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityOcelot;
@@ -57,14 +59,14 @@ public class ModelOcelot extends ModelBase {
         this.setRotationAngles(f, f2, f3, f4, f5, f6, entity);
         if (this.isChild) {
             float f7 = 2.0F;
-            GL11.glPushMatrix();
-            GL11.glScalef(1.5F / f7, 1.5F / f7, 1.5F / f7);
-            GL11.glTranslatef(0.0F, 10.0F * f6, 4.0F * f6);
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(1.5F / f7, 1.5F / f7, 1.5F / f7);
+            GLCompat.glTranslatef(0.0F, 10.0F * f6, 4.0F * f6);
             this.ocelotHead.render(f6);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
-            GL11.glTranslatef(0.0F, 24.0F * f6, 0.0F);
+            GLCompat.glPopMatrix();
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
+            GLCompat.glTranslatef(0.0F, 24.0F * f6, 0.0F);
             this.ocelotBody.render(f6);
             this.ocelotBackLeftLeg.render(f6);
             this.ocelotBackRightLeg.render(f6);
@@ -72,7 +74,7 @@ public class ModelOcelot extends ModelBase {
             this.ocelotFrontRightLeg.render(f6);
             this.ocelotTail.render(f6);
             this.ocelotTail2.render(f6);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         } else {
             this.ocelotHead.render(f6);
             this.ocelotBody.render(f6);

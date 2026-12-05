@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.render.RenderUtils;
 import com.cheatbreaker.client.ui.screen.FriendsScreen;
@@ -116,7 +118,7 @@ public class FriendsListPanel extends ListPanel<FriendListEntry> {
             CheatBreaker.getInstance().getFontManager().playRegular14.drawCenteredString("Please try again later.", f3, f4, -1);
         } else {
             GlStateManager.pushMatrix();
-            GL11.glEnable(3089);
+            GLCompat.glEnable(3089);
             FriendsScreen friendsScreen = FriendsScreen.getFriendsScreen();
             this.scrollBar.scrollDown(f, f2, flag);
             RenderUtils.scissorScaled(
@@ -144,7 +146,7 @@ public class FriendsListPanel extends ListPanel<FriendListEntry> {
             }
 
             this.filter.renderAndTestHover(f, f2 - this.scrollBar.getScrollOffset(), flag);
-            GL11.glDisable(3089);
+            GLCompat.glDisable(3089);
             GlStateManager.popMatrix();
             this.scrollBar.render(f, f2, flag);
         }

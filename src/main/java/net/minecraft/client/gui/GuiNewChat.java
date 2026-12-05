@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.chat.ClientChatLine;
 import com.cheatbreaker.client.event.SimpleEvent4;
@@ -59,9 +61,9 @@ public class GuiNewChat extends Gui {
 
                 float chatScale = this.getChatScale();
                 int n3 = MathHelper.ceiling_float_int(this.getChatWidth() / chatScale);
-                GL11.glPushMatrix();
-                GL11.glTranslatef(2.0F, 20.0F, 0.0F);
-                GL11.glScalef(chatScale, chatScale, 1.0F);
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslatef(2.0F, 20.0F, 0.0F);
+                GLCompat.glScalef(chatScale, chatScale, 1.0F);
 
                 for (int i = 0; i + this.scrollPos < this.visibleMessages.size() && i < lineCount; i++) {
                     ChatLine chatLine = this.visibleMessages.get(i + this.scrollPos);
@@ -93,7 +95,7 @@ public class GuiNewChat extends Gui {
                                 drawRect(b, n6 - 9, b + n3 + 4, n6, n5 / 2 << 24);
                                 String formattedText = chatLine.getChatComponent().getFormattedText();
                                 this.mc.fontRendererObj.drawShadowedString(formattedText, b, n6 - 8, 16777215 + (n5 << 24));
-                                GL11.glDisable(3008);
+                                GLCompat.glDisable(3008);
                             }
                         }
                     }
@@ -101,7 +103,7 @@ public class GuiNewChat extends Gui {
 
                 if (flag) {
                     int n4 = this.mc.fontRendererObj.FONT_HEIGHT;
-                    GL11.glTranslatef(-3.0F, 0.0F, 0.0F);
+                    GLCompat.glTranslatef(-3.0F, 0.0F, 0.0F);
                     int n5 = size * n4 + size;
                     int n6 = n2 * n4 + n2;
                     int n7 = this.scrollPos * n6 / size;
@@ -114,7 +116,7 @@ public class GuiNewChat extends Gui {
                     }
                 }
 
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
         }
     }
@@ -391,14 +393,14 @@ public class GuiNewChat extends Gui {
 
                 float chatScale = this.getChatScale();
                 int n3 = MathHelper.ceiling_float_int(this.getChatWidth() / chatScale);
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 float hudHeight = chatMod.hudHeight;
                 if (this.flag && !this.isScrolled) {
                     hudHeight += (9.0F - 9.0F * this.floatValue3) * this.getChatScale();
                 }
 
-                GL11.glTranslatef(0.0F, hudHeight, 0.0F);
-                GL11.glScalef(chatScale, chatScale, 1.0F);
+                GLCompat.glTranslatef(0.0F, hudHeight, 0.0F);
+                GLCompat.glScalef(chatScale, chatScale, 1.0F);
 
                 for (int i = 0; i + this.scrollPos < this.visibleMessages.size() && i < lineCount; i++) {
                     ChatLine chatLine = this.visibleMessages.get(this.computeInt(i + this.scrollPos));
@@ -443,7 +445,7 @@ public class GuiNewChat extends Gui {
                                     drawRect(b, n6 - 9, b + n12, n6, this.computeInt2(new Color(n9, n10, n11, n8).getRGB()));
                                 }
 
-                                GL11.glEnable(3042);
+                                GLCompat.glEnable(3042);
                                 boolean flag4 = !chatMod.stripColorFormatting.getValue().equals("OFF");
                                 if (formattedText.contains(Minecraft.getMinecraft().getSession().getUsername())) {
                                     String username = Minecraft.getMinecraft().getSession().getUsername();
@@ -479,7 +481,7 @@ public class GuiNewChat extends Gui {
                                         this.computeInt3(flag4 ? chatMod.textColor.getColorValue() : 16777215 + (n5 << 24)),
                                         chatMod.textShadow.getBooleanValue()
                                     );
-                                GL11.glDisable(3008);
+                                GLCompat.glDisable(3008);
                             }
                         }
                     }
@@ -487,7 +489,7 @@ public class GuiNewChat extends Gui {
 
                 if (flag2) {
                     int n4 = this.mc.fontRendererObj.FONT_HEIGHT;
-                    GL11.glTranslatef(-3.0F, 0.0F, 0.0F);
+                    GLCompat.glTranslatef(-3.0F, 0.0F, 0.0F);
                     int n5 = size * n4 + size;
                     int n6 = n2 * n4 + n2;
                     int n7 = this.scrollPos * n6 / size;
@@ -500,8 +502,8 @@ public class GuiNewChat extends Gui {
                     }
                 }
 
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(770, 771);
                 int n4 = 0;
 
                 for (int i = 0; i + this.scrollPos < this.visibleMessages.size() && i < this.getLineCount(); i++) {
@@ -533,11 +535,11 @@ public class GuiNewChat extends Gui {
                                 float min2 = min(n6 / 255.0F, 0.0F, 1.0F);
                                 if (!(min2 <= 0.02F)) {
                                     if (chatMod.textShadow.getBooleanValue()) {
-                                        GL11.glColor4f(0.4F, 0.4F, 0.4F, min2);
+                                        GLCompat.glColor4f(0.4F, 0.4F, 0.4F, min2);
                                         RenderUtils.drawTexture(this.logoWhitePng, this.getChatOpen() ? 5.105F : 2.1F, n4 + 1.9F, 14.0F, 6.9F);
                                     }
 
-                                    GL11.glColor4f(1.0F, 1.0F, 1.0F, min2);
+                                    GLCompat.glColor4f(1.0F, 1.0F, 1.0F, min2);
                                     RenderUtils.drawTexture(this.logoWhitePng, this.getChatOpen() ? 4.105F : 1.1F, n4 + 0.9F, 14.0F, 6.9F);
                                 }
                             }
@@ -545,8 +547,8 @@ public class GuiNewChat extends Gui {
                     }
                 }
 
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glPopMatrix();
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glPopMatrix();
             }
         }
     }

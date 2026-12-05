@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.animation.ColorAnimation;
 import com.cheatbreaker.client.emote.EmoteWheelEntry;
@@ -61,9 +63,9 @@ public class EmoteWheelButton extends UIElement {
         float f4 = this.emoteWheelScreen.intValue >= f3 ? 1.0F : this.emoteWheelScreen.intValue / f3;
         GlStateManager.pushMatrix();
         if (this.emoteWheelEntry == null) {
-            GL11.glColor4d(this.color.getRed() / 255.0F, this.color.getGreen() / 255.0F, this.color.getBlue() / 255.0F, this.color.getAlpha() / 255.0F * f4);
+            GLCompat.glColor4d(this.color.getRed() / 255.0F, this.color.getGreen() / 255.0F, this.color.getBlue() / 255.0F, this.color.getAlpha() / 255.0F * f4);
         } else {
-            GL11.glColor4d(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, color.getAlpha() / 255.0F * f4);
+            GLCompat.glColor4d(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, color.getAlpha() / 255.0F * f4);
         }
 
         RenderUtils.drawArc(scaledWidth / 2.0F, scaledHeight / 2.0F, 123.2 * floatValue, 28.0 * floatValue, 360.0F - this.floatValue + 90.0F, 360.0F - this.floatValue + 90.0F + 45.0F);
@@ -78,7 +80,7 @@ public class EmoteWheelButton extends UIElement {
             float f7 = 28.0F * floatValue;
             double d = scaledWidth / 2.0F + f6 * FastTrig.cos(toRadians);
             double d2 = scaledHeight / 2.0F + f6 * FastTrig.sin(toRadians);
-            GL11.glColor4d(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, color.getAlpha() / 255.0F * f4);
+            GLCompat.glColor4d(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, color.getAlpha() / 255.0F * f4);
             RenderUtils.drawSquareTextureViaRenderEngine(this.emoteWheelEntry.getResourceLocation(), f7, (float)d - f7, (float)d2 - f7);
             GlStateManager.popMatrix();
         }

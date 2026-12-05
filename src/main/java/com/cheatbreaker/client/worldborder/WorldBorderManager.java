@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.worldborder;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.AddCollisionBoxesEvent;
 import com.cheatbreaker.client.event.ClientTickEvent;
@@ -52,14 +54,14 @@ public class WorldBorderManager {
                             float f = (WorldBorder.getColor(worldBorder).getRed() & 0xFF) / 255.0F;
                             float f2 = (WorldBorder.getColor(worldBorder).getGreen() & 0xFF) / 255.0F;
                             float f3 = (WorldBorder.getColor(worldBorder).getBlue() & 0xFF) / 255.0F;
-                            GL11.glPolygonOffset(-3.0F, -3.0F);
-                            GL11.glEnable(32823);
-                            GL11.glAlphaFunc(516, 0.1F);
-                            GL11.glEnable(3008);
-                            GL11.glDisable(2884);
+                            GLCompat.glPolygonOffset(-3.0F, -3.0F);
+                            GLCompat.glEnable(32823);
+                            GLCompat.glAlphaFunc(516, 0.1F);
+                            GLCompat.glEnable(3008);
+                            GLCompat.glDisable(2884);
                             float f4 = (float)(Minecraft.getSystemTime() % 3000L) / 3000.0F;
                             instance.startDrawingQuads();
-                            GL11.glTranslated(-d3, -d4, -d5);
+                            GLCompat.glTranslated(-d3, -d4, -d5);
                             instance.setColorRGBA_F(f, f2, f3, 1.0F);
                             double max = Math.max(MathHelper.floor_double(d5 - d), worldBorder.getMinZ());
                             double min = Math.min(MathHelper.ceiling_double_int(d5 + d), worldBorder.getMaxZ());
@@ -122,12 +124,12 @@ public class WorldBorderManager {
                             }
 
                             instance.draw();
-                            GL11.glTranslated(0.0, 0.0, 0.0);
-                            GL11.glEnable(2884);
-                            GL11.glDisable(3008);
-                            GL11.glPolygonOffset(0.0F, 0.0F);
-                            GL11.glDisable(32823);
-                            GL11.glEnable(3008);
+                            GLCompat.glTranslated(0.0, 0.0, 0.0);
+                            GLCompat.glEnable(2884);
+                            GLCompat.glDisable(3008);
+                            GLCompat.glPolygonOffset(0.0F, 0.0F);
+                            GLCompat.glDisable(32823);
+                            GLCompat.glEnable(3008);
                             GlStateManager.disableBlend();
                             GlStateManager.popMatrix();
                             GlStateManager.depthMask(true);

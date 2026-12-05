@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferByte;
 import java.nio.Buffer;
@@ -47,15 +49,15 @@ public class GlBufferedImage extends BufferedImage {
 
     public void deleteTexture() {
         if (this.textureId != 0) {
-            GL11.glDeleteTextures(this.textureId);
+            GLCompat.glDeleteTextures(this.textureId);
         }
     }
 
     public void uploadTexture() {
         if (this.textureId != 0) {
-            GL11.glDeleteTextures(this.textureId);
+            GLCompat.glDeleteTextures(this.textureId);
         } else {
-            this.textureId = GL11.glGenTextures();
+            this.textureId = GLCompat.glGenTextures();
         }
 
         ((Buffer)this.pixelBuffer).clear();
@@ -85,12 +87,12 @@ public class GlBufferedImage extends BufferedImage {
             }
         }
 
-        GL11.glBindTexture(3553, this.textureId);
-        GL11.glTexParameteri(3553, 10241, 9728);
-        GL11.glTexParameteri(3553, 10240, 9728);
-        GL11.glTexParameteri(3553, 10242, 33071);
-        GL11.glTexParameteri(3553, 10243, 33071);
-        GL11.glTexImage2D(3553, 0, 6408, this.getWidth(), this.getHeight(), 0, 32993, 5121, this.pixelBuffer);
+        GLCompat.glBindTexture(3553, this.textureId);
+        GLCompat.glTexParameteri(3553, 10241, 9728);
+        GLCompat.glTexParameteri(3553, 10240, 9728);
+        GLCompat.glTexParameteri(3553, 10242, 33071);
+        GLCompat.glTexParameteri(3553, 10243, 33071);
+        GLCompat.glTexImage2D(3553, 0, 6408, this.getWidth(), this.getHeight(), 0, 32993, 5121, this.pixelBuffer);
     }
 
     @Override

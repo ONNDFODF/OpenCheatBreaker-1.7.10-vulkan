@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.font.CustomFontRenderer;
 import com.cheatbreaker.client.mod.AbstractMod;
@@ -76,7 +78,7 @@ public class ModListItem extends SettingComponent {
                     str = this.abstractMod.getLabel();
                 }
 
-                GL11.glScalef(f2, f2, f2);
+                GLCompat.glScalef(f2, f2, f2);
                 float f3 = Minecraft.getMinecraft().fontRendererObj.getStringWidth(str) * f2;
                 if (this.abstractMod.getHudDisplayType() == null && !this.compact) {
                     int n4 = (int)((this.x + 1 + this.width / 2 - f3 / 2.0F) / f2);

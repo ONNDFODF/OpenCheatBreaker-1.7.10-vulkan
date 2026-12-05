@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.EventBus;
 import com.cheatbreaker.client.event.StringEvent2;
@@ -230,9 +232,9 @@ public class FontRenderer implements IResourceManagerReloadListener {
         if (this.resourceLocation == null && !this.booleanArray[this.intValue2]) {
             this.resourceLocation = this.locationFontTexture;
             if (!Tessellator.instance.isDrawing) {
-                int glGenLists = GL11.glGenLists(1);
+                int glGenLists = GLCompat.glGenLists(1);
                 this.cachedStringPartList.add(new CachedStringPart(glGenLists, this.resourceLocation));
-                GL11.glNewList(glGenLists, 4864);
+                GLCompat.glNewList(glGenLists, 4864);
                 Tessellator.instance.startDrawingQuads();
             }
         }
@@ -281,9 +283,9 @@ public class FontRenderer implements IResourceManagerReloadListener {
         if (this.resourceLocation == null && !this.booleanArray[this.intValue2]) {
             this.resourceLocation = unicodePageLocation;
             if (!Tessellator.instance.isDrawing) {
-                int glGenLists = GL11.glGenLists(1);
+                int glGenLists = GLCompat.glGenLists(1);
                 this.cachedStringPartList.add(new CachedStringPart(glGenLists, this.resourceLocation));
-                GL11.glNewList(glGenLists, 4864);
+                GLCompat.glNewList(glGenLists, 4864);
                 Tessellator.instance.startDrawingQuads();
             }
         }
@@ -590,7 +592,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
     }
 
     public void enableAlpha() {
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
     }
 
     public InputStream getResourceInputStream(ResourceLocation resourceLocation) throws IOException {
@@ -661,10 +663,10 @@ public class FontRenderer implements IResourceManagerReloadListener {
         CachedString lookup = this.stringCacheMap.lookup(str, n, flag);
         if (lookup != null) {
             lookup.setExpiryTime(this.longValue);
-            GL11.glPushMatrix();
-            GL11.glTranslatef(this.posX, this.posY, 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(this.posX, this.posY, 0.0F);
             lookup.prepareParts();
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             this.posX = this.posX + lookup.getWidth();
         } else {
             float posX = this.posX;
@@ -777,9 +779,9 @@ public class FontRenderer implements IResourceManagerReloadListener {
 
                         if (this.intValue == -1 && (this.strikethroughStyle || this.underlineStyle)) {
                             if (!Tessellator.instance.isDrawing) {
-                                int glGenLists = GL11.glGenLists(1);
+                                int glGenLists = GLCompat.glGenLists(1);
                                 this.cachedStringPartList.add(new CachedStringPart(glGenLists, null));
-                                GL11.glNewList(glGenLists, 4864);
+                                GLCompat.glNewList(glGenLists, 4864);
                                 Tessellator.instance.startDrawingQuads();
                             }
 
@@ -805,16 +807,16 @@ public class FontRenderer implements IResourceManagerReloadListener {
 
                 if (Tessellator.instance.isDrawing) {
                     Tessellator.instance.draw();
-                    GL11.glEndList();
+                    GLCompat.glEndList();
                 }
             }
 
             lookup = new CachedString(this.cachedStringPartList, this.posX, this.longValue, flag2);
             this.stringCacheMap.put(new StringCacheKey(str, n, flag), lookup);
-            GL11.glPushMatrix();
-            GL11.glTranslatef(posX, posY, 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(posX, posY, 0.0F);
             lookup.prepareParts();
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             this.cachedStringPartList = null;
             this.posX += posX;
         }

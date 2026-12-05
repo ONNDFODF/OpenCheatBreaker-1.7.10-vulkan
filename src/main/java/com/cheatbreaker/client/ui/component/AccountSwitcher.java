@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.animation.ColorAnimation;
 import com.cheatbreaker.client.animation.EaseInOutAnimation;
@@ -139,7 +141,7 @@ public class AccountSwitcher extends UIElement {
             }
 
             GlStateManager.pushMatrix();
-            GL11.glEnable(3089);
+            GLCompat.glEnable(3089);
             RenderUtils.scissorScaled(
                 (int)this.x,
                 (int)(this.y + this.floatValue),
@@ -175,7 +177,7 @@ public class AccountSwitcher extends UIElement {
             }
 
             this.scrollBar.render(f, f2, flag);
-            GL11.glDisable(3089);
+            GLCompat.glDisable(3089);
             GlStateManager.popMatrix();
         }
     }

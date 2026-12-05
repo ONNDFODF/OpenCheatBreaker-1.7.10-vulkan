@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.theme.Theme;
 import com.cheatbreaker.client.ui.component.ThemeEntryComponent;
@@ -219,8 +221,8 @@ public class ThemeNameScreen extends GuiScreen {
         this.drawDefaultBackground();
         drawRect(this.width / 2 - 73, this.height / 2 - 19, this.width / 2 + 73, this.height / 2 + 8, -11250604);
         drawRect(this.width / 2 - 72, this.height / 2 - 18, this.width / 2 + 72, this.height / 2 + 7, -3881788);
-        GL11.glPushMatrix();
-        GL11.glScalef(this.scale, this.scale, this.scale);
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(this.scale, this.scale, this.scale);
         int n3 = (int)(this.width / this.scale);
         int n4 = (int)(this.height / this.scale);
         float f2 = n3 / 2 - 70.0F / this.scale;
@@ -229,7 +231,7 @@ public class ThemeNameScreen extends GuiScreen {
         f2 = n3 / 2 - 72.0F / this.scale;
         f3 = n4 / 2 + 8.0F / this.scale;
         CheatBreaker.getInstance().getFontManager().ubuntuM16.drawString(this.errorMessage, f2, f3, -1358954496);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         this.guiTextField.drawTextBox();
     }
 }

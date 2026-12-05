@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
@@ -16,8 +18,8 @@ public class RenderTNTPrimed extends Render {
     }
 
     public void doRender(EntityTNTPrimed entityTNTPrimed, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
         if (entityTNTPrimed.fuse - f2 + 1.0F < 10.0F) {
             float f3 = 1.0F - (entityTNTPrimed.fuse - f2 + 1.0F) / 10.0F;
             if (f3 < 0.0F) {
@@ -31,26 +33,26 @@ public class RenderTNTPrimed extends Render {
             f3 *= f3;
             f3 *= f3;
             float f4 = 1.0F + f3 * 0.3F;
-            GL11.glScalef(f4, f4, f4);
+            GLCompat.glScalef(f4, f4, f4);
         }
 
         float f3 = (1.0F - (entityTNTPrimed.fuse - f2 + 1.0F) / 100.0F) * 0.8F;
         this.bindEntityTexture(entityTNTPrimed);
         this.blockRenderer.renderBlockAsItem(Blocks.tnt, 0, entityTNTPrimed.getBrightness(f2));
         if (entityTNTPrimed.fuse / 5 % 2 == 0) {
-            GL11.glDisable(3553);
-            GL11.glDisable(2896);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 772);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, f3);
+            GLCompat.glDisable(3553);
+            GLCompat.glDisable(2896);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFunc(770, 772);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, f3);
             this.blockRenderer.renderBlockAsItem(Blocks.tnt, 0, 1.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(3042);
-            GL11.glEnable(2896);
-            GL11.glEnable(3553);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glDisable(3042);
+            GLCompat.glEnable(2896);
+            GLCompat.glEnable(3553);
         }
 
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public ResourceLocation getEntityTexture(EntityTNTPrimed entityTNTPrimed) {

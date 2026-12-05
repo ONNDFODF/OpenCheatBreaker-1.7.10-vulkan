@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -39,7 +41,7 @@ public class RenderOcelot extends RenderLiving {
     public void preRenderCallback(EntityOcelot entityOcelot, float f) {
         super.preRenderCallback(entityOcelot, f);
         if (entityOcelot.isTamed()) {
-            GL11.glScalef(0.8F, 0.8F, 0.8F);
+            GLCompat.glScalef(0.8F, 0.8F, 0.8F);
         }
     }
 

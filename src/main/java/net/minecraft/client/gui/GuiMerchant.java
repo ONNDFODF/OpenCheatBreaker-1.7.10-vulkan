@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
@@ -89,7 +91,7 @@ public class GuiMerchant extends GuiContainer {
 
     @Override
     public void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(TEXTURE);
         int n = (this.width - this.xSize) / 2;
         int n2 = (this.height - this.ySize) / 2;
@@ -100,8 +102,8 @@ public class GuiMerchant extends GuiContainer {
             MerchantRecipe merchantRecipe = (MerchantRecipe)recipes.get(page);
             if (merchantRecipe.isRecipeDisabled()) {
                 this.mc.getTextureManager().bindTexture(TEXTURE);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glDisable(2896);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glDisable(2896);
                 drawTexturedRect(this.guiLeft + 83, this.guiTop + 21, 212.0F, 0.0F, 28, 21);
                 drawTexturedRect(this.guiLeft + 83, this.guiTop + 51, 212.0F, 0.0F, 28, 21);
             }
@@ -117,15 +119,15 @@ public class GuiMerchant extends GuiContainer {
             int n2 = (this.height - this.ySize) / 2;
             int page = this.page;
             MerchantRecipe merchantRecipe = (MerchantRecipe)recipes.get(page);
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             ItemStack itemToBuy = merchantRecipe.getItemToBuy();
             ItemStack secondItemToBuy = merchantRecipe.getSecondItemToBuy();
             ItemStack itemToSell = merchantRecipe.getItemToSell();
             RenderHelper.enableGUIStandardItemLighting();
-            GL11.glDisable(2896);
-            GL11.glEnable(32826);
-            GL11.glEnable(2903);
-            GL11.glEnable(2896);
+            GLCompat.glDisable(2896);
+            GLCompat.glEnable(32826);
+            GLCompat.glEnable(2903);
+            GLCompat.glEnable(2896);
             itemRender.zLevel = 100.0F;
             itemRender.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), itemToBuy, n + 36, n2 + 24);
             itemRender.renderItemOverlayIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), itemToBuy, n + 36, n2 + 24);
@@ -137,7 +139,7 @@ public class GuiMerchant extends GuiContainer {
             itemRender.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), itemToSell, n + 120, n2 + 24);
             itemRender.renderItemOverlayIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), itemToSell, n + 120, n2 + 24);
             itemRender.zLevel = 0.0F;
-            GL11.glDisable(2896);
+            GLCompat.glDisable(2896);
             if (this.isPointInRegion(36, 24, 16, 16, mouseX, mouseY)) {
                 this.renderToolTip(itemToBuy, mouseX, mouseY);
             } else if (secondItemToBuy != null && this.isPointInRegion(62, 24, 16, 16, mouseX, mouseY)) {
@@ -146,9 +148,9 @@ public class GuiMerchant extends GuiContainer {
                 this.renderToolTip(itemToSell, mouseX, mouseY);
             }
 
-            GL11.glPopMatrix();
-            GL11.glEnable(2896);
-            GL11.glEnable(2929);
+            GLCompat.glPopMatrix();
+            GLCompat.glEnable(2896);
+            GLCompat.glEnable(2929);
             RenderHelper.enableStandardItemLighting();
         }
     }
@@ -169,7 +171,7 @@ public class GuiMerchant extends GuiContainer {
         public void drawButton(Minecraft mc, int mouseX, int mouseY) {
             if (this.visible) {
                 mc.getTextureManager().bindTexture(GuiMerchant.TEXTURE);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 boolean flag = mouseX >= this.xPosition
                     && mouseY >= this.yPosition
                     && mouseX < this.xPosition + this.width

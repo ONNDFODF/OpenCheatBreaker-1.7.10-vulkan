@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.Random;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.model.ModelEnderman;
@@ -44,23 +46,23 @@ public class RenderEnderman extends RenderLiving {
     public void renderEquippedItems(EntityEnderman entityEnderman, float f) {
         super.renderEquippedItems(entityEnderman, f);
         if (entityEnderman.getCarriedBlock().getMaterial() != Material.air) {
-            GL11.glEnable(32826);
-            GL11.glPushMatrix();
+            GLCompat.glEnable(32826);
+            GLCompat.glPushMatrix();
             float f2 = 0.5F;
-            GL11.glTranslatef(0.0F, 0.6875F, -0.75F);
+            GLCompat.glTranslatef(0.0F, 0.6875F, -0.75F);
             f2 *= 1.0F;
-            GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glScalef(-f2, -f2, f2);
+            GLCompat.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glScalef(-f2, -f2, f2);
             int brightnessForRender = entityEnderman.getBrightnessForRender(f);
             int n = brightnessForRender % 65536;
             int n2 = brightnessForRender / 65536;
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n / 1.0F, n2 / 1.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(TextureMap.locationBlocksTexture);
             this.renderBlocks.renderBlockAsItem(entityEnderman.getCarriedBlock(), entityEnderman.getCarryingData(), 1.0F);
-            GL11.glPopMatrix();
-            GL11.glDisable(32826);
+            GLCompat.glPopMatrix();
+            GLCompat.glDisable(32826);
         }
     }
 
@@ -71,17 +73,17 @@ public class RenderEnderman extends RenderLiving {
 
         this.bindTexture(endermanEyesTexture);
         float f2 = 1.0F;
-        GL11.glEnable(3042);
-        GL11.glDisable(3008);
-        GL11.glBlendFunc(1, 1);
-        GL11.glDisable(2896);
-        GL11.glDepthMask(!entityEnderman.isInvisible());
+        GLCompat.glEnable(3042);
+        GLCompat.glDisable(3008);
+        GLCompat.glBlendFunc(1, 1);
+        GLCompat.glDisable(2896);
+        GLCompat.glDepthMask(!entityEnderman.isInvisible());
         char c = '\uf0f0';
         int n2 = c % 65536;
         int n3 = c / 65536;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n2 / 1.0F, n3 / 1.0F);
-        GL11.glEnable(2896);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, f2);
+        GLCompat.glEnable(2896);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, f2);
         if (Config.isShaders()) {
             Shaders.beginSpiderEyes();
         }

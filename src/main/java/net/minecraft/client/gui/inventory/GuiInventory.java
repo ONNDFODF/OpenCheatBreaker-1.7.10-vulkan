@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.inventory;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.achievement.GuiAchievements;
@@ -53,7 +55,7 @@ public class GuiInventory extends InventoryEffectRenderer {
 
     @Override
     public void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(inventoryBackground);
         int guiLeft = this.guiLeft;
         int guiTop = this.guiTop;
@@ -66,26 +68,26 @@ public class GuiInventory extends InventoryEffectRenderer {
     }
 
     public static void drawEntityOnScreen(int n, int n2, int n3, float f, float f2, EntityLivingBase entityLivingBase) {
-        GL11.glEnable(2903);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(n, n2, 50.0F);
-        GL11.glScalef(-n3, n3, n3);
-        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        GLCompat.glEnable(2903);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(n, n2, 50.0F);
+        GLCompat.glScalef(-n3, n3, n3);
+        GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
         float renderYawOffset = entityLivingBase.renderYawOffset;
         float rotationYaw = entityLivingBase.rotationYaw;
         float rotationPitch = entityLivingBase.rotationPitch;
         float prevRotationYawHead = entityLivingBase.prevRotationYawHead;
         float rotationYawHead = entityLivingBase.rotationYawHead;
-        GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
         RenderHelper.enableStandardItemLighting();
-        GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-((float)Math.atan(f2 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(-((float)Math.atan(f2 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
         entityLivingBase.renderYawOffset = (float)Math.atan(f / 40.0F) * 20.0F;
         entityLivingBase.rotationYaw = (float)Math.atan(f / 40.0F) * 40.0F;
         entityLivingBase.rotationPitch = -((float)Math.atan(f2 / 40.0F)) * 20.0F;
         entityLivingBase.rotationYawHead = entityLivingBase.rotationYaw;
         entityLivingBase.prevRotationYawHead = entityLivingBase.rotationYaw;
-        GL11.glTranslatef(0.0F, entityLivingBase.yOffset, 0.0F);
+        GLCompat.glTranslatef(0.0F, entityLivingBase.yOffset, 0.0F);
         RenderManager.instance.playerViewY = 180.0F;
         RenderManager.instance.renderEntityWithPosYaw(entityLivingBase, 0.0, 0.0, 0.0, 0.0F, 1.0F);
         entityLivingBase.renderYawOffset = renderYawOffset;
@@ -93,11 +95,11 @@ public class GuiInventory extends InventoryEffectRenderer {
         entityLivingBase.rotationPitch = rotationPitch;
         entityLivingBase.prevRotationYawHead = prevRotationYawHead;
         entityLivingBase.rotationYawHead = rotationYawHead;
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         RenderHelper.disableStandardItemLighting();
-        GL11.glDisable(32826);
+        GLCompat.glDisable(32826);
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
     }
 

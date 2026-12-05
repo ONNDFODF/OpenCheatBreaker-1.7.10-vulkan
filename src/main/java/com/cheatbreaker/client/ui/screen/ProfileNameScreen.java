@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.config.Profile;
 import com.cheatbreaker.client.ui.component.ProfileComponent;
@@ -142,7 +144,7 @@ public class ProfileNameScreen extends GuiScreen {
         drawRect(this.width / 2 - 73, this.height / 2 - 19, this.width / 2 + 73, this.height / 2 + 8, -11250604);
         drawRect(this.width / 2 - 72, this.height / 2 - 18, this.width / 2 + 72, this.height / 2 + 7, -3881788);
         GlStateManager.pushMatrix();
-        GL11.glScalef(this.scale, this.scale, this.scale);
+        GLCompat.glScalef(this.scale, this.scale, this.scale);
         int n3 = (int)(this.width / this.scale);
         int n4 = (int)(this.height / this.scale);
         float f2 = n3 / 2 - 70.0F / this.scale;

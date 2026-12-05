@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
 
@@ -80,13 +82,13 @@ public class ModelPlayer extends ModelBiped {
     @Override
     public void render(Entity entity, float f, float f2, float f3, float f4, float f5, float f6) {
         super.render(entity, f, f2, f3, f4, f5, f6);
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         if (this.isChild) {
             float f7 = 2.0F;
-            GL11.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
-            GL11.glTranslatef(0.0F, 24.0F * f6, 0.0F);
+            GLCompat.glScalef(1.0F / f7, 1.0F / f7, 1.0F / f7);
+            GLCompat.glTranslatef(0.0F, 24.0F * f6, 0.0F);
         } else if (entity.isSneaking()) {
-            GL11.glTranslatef(0.0F, 0.2F, 0.0F);
+            GLCompat.glTranslatef(0.0F, 0.2F, 0.0F);
         }
 
         this.modelRenderer3.render(f6);
@@ -94,7 +96,7 @@ public class ModelPlayer extends ModelBiped {
         this.modelRenderer.render(f6);
         this.modelRenderer2.render(f6);
         this.modelRenderer5.render(f6);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         this.bipedRightLeg.rotateAngleZ = 0.0F;
         this.bipedLeftLeg.rotateAngleZ = 0.0F;
         this.bipedLeftLeg.offsetX = 0.0F;

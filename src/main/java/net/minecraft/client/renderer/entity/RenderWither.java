@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelWither;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -39,41 +41,41 @@ public class RenderWither extends RenderLiving {
         int invulTime = entityWither.getInvulTime();
         if (invulTime > 0) {
             float f2 = 2.0F - (invulTime - f) / 220.0F * 0.5F;
-            GL11.glScalef(f2, f2, f2);
+            GLCompat.glScalef(f2, f2, f2);
         } else {
-            GL11.glScalef(2.0F, 2.0F, 2.0F);
+            GLCompat.glScalef(2.0F, 2.0F, 2.0F);
         }
     }
 
     public int shouldRenderPass(EntityWither entityWither, int n, float f) {
         if (entityWither.isArmored()) {
-            GL11.glDepthMask(!entityWither.isInvisible());
+            GLCompat.glDepthMask(!entityWither.isInvisible());
             if (n == 1) {
                 float f2 = entityWither.ticksExisted + f;
                 this.bindTexture(invulnerableWitherTextures);
-                GL11.glMatrixMode(5890);
-                GL11.glLoadIdentity();
+                GLCompat.glMatrixMode(5890);
+                GLCompat.glLoadIdentity();
                 float f3 = MathHelper.cos(f2 * 0.02F) * 3.0F;
                 float f4 = f2 * 0.01F;
-                GL11.glTranslatef(f3, f4, 0.0F);
+                GLCompat.glTranslatef(f3, f4, 0.0F);
                 this.setRenderPassModel(this.mainModel);
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(3042);
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glEnable(3042);
                 float f5 = 0.5F;
-                GL11.glColor4f(f5, f5, f5, 1.0F);
-                GL11.glDisable(2896);
-                GL11.glBlendFunc(1, 1);
-                GL11.glTranslatef(0.0F, -0.01F, 0.0F);
-                GL11.glScalef(1.1F, 1.1F, 1.1F);
+                GLCompat.glColor4f(f5, f5, f5, 1.0F);
+                GLCompat.glDisable(2896);
+                GLCompat.glBlendFunc(1, 1);
+                GLCompat.glTranslatef(0.0F, -0.01F, 0.0F);
+                GLCompat.glScalef(1.1F, 1.1F, 1.1F);
                 return 1;
             }
 
             if (n == 2) {
-                GL11.glMatrixMode(5890);
-                GL11.glLoadIdentity();
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(2896);
-                GL11.glDisable(3042);
+                GLCompat.glMatrixMode(5890);
+                GLCompat.glLoadIdentity();
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glEnable(2896);
+                GLCompat.glDisable(3042);
             }
         }
 

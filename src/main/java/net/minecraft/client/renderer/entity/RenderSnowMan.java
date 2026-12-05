@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.model.ModelSnowMan;
 import net.minecraft.client.renderer.RenderBlocks;
@@ -25,17 +27,17 @@ public class RenderSnowMan extends RenderLiving {
         super.renderEquippedItems(entitySnowman, f);
         ItemStack itemStack = new ItemStack(Blocks.pumpkin, 1);
         if (itemStack.getItem() instanceof ItemBlock) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.snowmanModel.head.postRender(0.0625F);
             if (RenderBlocks.renderItemIn3d(Block.getBlockFromItem(itemStack.getItem()).getRenderType())) {
                 float f2 = 0.625F;
-                GL11.glTranslatef(0.0F, -0.34375F, 0.0F);
-                GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(f2, -f2, f2);
+                GLCompat.glTranslatef(0.0F, -0.34375F, 0.0F);
+                GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glScalef(f2, -f2, f2);
             }
 
             this.renderManager.itemRenderer.renderItem(entitySnowman, itemStack, 0);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 

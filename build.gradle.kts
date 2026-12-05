@@ -21,6 +21,11 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
+    // 注意：这里刻意不用 options.release。Vulkan 层要用 sun.misc.Unsafe（在 jdk.unsupported 模块里），
+    // 而 --release 只看标准 API 签名，看不到它。项目运行时就是 JDK 25（toolchain 与本机一致），
+    // 所以用 source/target 兼容级别直接编。1.7.10 的老代码是 Java 8 语法，在 25 下同样编得过。
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 repositories {
@@ -48,7 +53,8 @@ dependencies {
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.release = 8
+    // 刻意不设 options.release：它会覆盖 java{} 里的 source/target 25，
+    // 而且 --release 的 API 白名单里没有 sun.misc.Unsafe（jdk.unsupported）。
     options.compilerArgs.addAll(listOf("-proc:none", "-Xlint:-options", "-Xmaxerrs", "1000"))
 }
 

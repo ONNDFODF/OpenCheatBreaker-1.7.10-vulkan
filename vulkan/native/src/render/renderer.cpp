@@ -26,6 +26,16 @@
 #include <cstring>
 #include <optional>
 
+#ifdef _WIN32
+// OpenCheatBreaker：用 LWJGL2 窗口的 HWND 自建 VK_KHR_win32_surface。
+// 放在这里而不是文件最前面：<windows.h> 的宏会破坏 terrain/mesher.h 之类含 near/far 等成员的头文件，
+// 所以必须等项目自己的头文件都包含完再拉进来。vulkan_win32.h 依赖 vulkan.h 的类型，顺序不能反。
+#include <windows.h>
+
+#include <vulkan/vulkan.h>
+#include <vulkan/vulkan_win32.h>
+#endif
+
 namespace at {
     Renderer *Renderer::instance = nullptr;
     static std::unique_ptr<Instance> vulkanInstance;
@@ -43,20 +53,49 @@ namespace at {
     void Renderer::initialize(const WindowSystem &system, bool validation, std::string cacheFile) {
         if (instance) fail("Renderer is already initialized");
         windowSystem = system;
+#ifdef _WIN32
+        // OpenCheatBreaker：窗口是 LWJGL2 的 Display，没有 SDL 来提供 surface 函数，
+        // 这里用传进来的 HWND（system.nativeWindow）自己建 VK_KHR_win32_surface。
+        bool selfSurface = !system.createSurface && system.nativeWindow != nullptr;
+#else
+        bool selfSurface = false;
+#endif
         // luka: headless (no surface functions given): no window to draw into, frames go to offscreen images
-        bool headless = !system.createSurface;
-        PFN_vkGetInstanceProcAddr getInstanceProcAddr = headless ? loadVulkanLoader() : system.getInstanceProcAddr();
-        if (!getInstanceProcAddr) fail(headless ? "No Vulkan loader (vulkan-1 / libvulkan.so.1)" : "SDL has no Vulkan loader");
+        bool headless = !system.createSurface && !selfSurface;
+        PFN_vkGetInstanceProcAddr getInstanceProcAddr =
+                (headless || selfSurface) ? loadVulkanLoader() : system.getInstanceProcAddr();
+        if (!getInstanceProcAddr) {
+            fail((headless || selfSurface) ? "No Vulkan loader (vulkan-1 / libvulkan.so.1)" : "SDL has no Vulkan loader");
+        }
         std::vector<std::string> extensions;
-        if (!headless) {
+        if (!headless && !selfSurface) {
             u32 count = 0;
             const char *const*names = system.getInstanceExtensions(&count);
             if (!names) fail("SDL has no Vulkan support");
             extensions.assign(names, names + count);
         }
+        if (selfSurface) {
+            extensions.emplace_back(VK_KHR_SURFACE_EXTENSION_NAME);
+            extensions.emplace_back(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
+        }
         vulkanInstance = std::make_unique<Instance>(getInstanceProcAddr, extensions, validation);
         if (headless) {
             log::info("Headless: no window surface");
+        } else if (selfSurface) {
+#ifdef _WIN32
+            auto createWin32Surface = reinterpret_cast<PFN_vkCreateWin32SurfaceKHR>(
+                    getInstanceProcAddr(vulkanInstance->handle, "vkCreateWin32SurfaceKHR"));
+            if (!createWin32Surface) fail("No vkCreateWin32SurfaceKHR");
+            VkWin32SurfaceCreateInfoKHR create{};
+            create.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
+            create.hinstance = GetModuleHandle(nullptr);
+            create.hwnd = static_cast<HWND>(system.nativeWindow);
+            if (createWin32Surface(vulkanInstance->handle, &create, nullptr, &windowSurface) != VK_SUCCESS) {
+                fail("Unable to create a Win32 Vulkan surface");
+            }
+#else
+            fail("a self-created surface is only implemented for Windows");
+#endif
         } else if (!system.createSurface(system.window, vulkanInstance->handle, nullptr, &windowSurface)) {
             fail("Unable to create a Vulkan surface");
         }
@@ -71,7 +110,10 @@ namespace at {
             instance = nullptr;
         }
         if (vulkanInstance) {
-            if (windowSurface) windowSystem.destroySurface(vulkanInstance->handle, windowSurface, nullptr);
+            // OpenCheatBreaker：自建的 win32 surface 没有 destroySurface 回调，进程退出前留在驱动里由操作系统回收
+            if (windowSurface && windowSystem.destroySurface) {
+                windowSystem.destroySurface(vulkanInstance->handle, windowSurface, nullptr);
+            }
             windowSurface = VK_NULL_HANDLE;
             vulkanInstance.reset();
         }

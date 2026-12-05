@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.Buffer;
@@ -27,11 +29,11 @@ public class TextureUtil {
     public static int[] intArray;
 
     public static int glGenTextures() {
-        return GL11.glGenTextures();
+        return GLCompat.glGenTextures();
     }
 
     public static void deleteTexture(int n) {
-        GL11.glDeleteTextures(n);
+        GLCompat.glDeleteTextures(n);
     }
 
     public static int uploadTextureImage(int n, BufferedImage bufferedImage) {
@@ -112,7 +114,7 @@ public class TextureUtil {
             int min = Math.min(n6, n3 - n8);
             int n9 = n2 * min;
             copyToBufferPos(ints, n7, n9);
-            GL11.glTexSubImage2D(3553, n, n4, n5 + n8, n2, min, 32993, 33639, dataBuffer);
+            GLCompat.glTexSubImage2D(3553, n, n4, n5 + n8, n2, min, 32993, 33639, dataBuffer);
             n7 += n2 * min;
         }
     }
@@ -138,18 +140,18 @@ public class TextureUtil {
         }
 
         if (OpenGlHelper.anisotropicFilteringSupported) {
-            GL11.glTexParameterf(3553, 34046, f);
+            GLCompat.glTexParameterf(3553, 34046, f);
         }
 
         if (n2 > 0) {
-            GL11.glTexParameteri(3553, 33085, n2);
-            GL11.glTexParameterf(3553, 33082, 0.0F);
-            GL11.glTexParameterf(3553, 33083, n2);
-            GL11.glTexParameterf(3553, 34049, 0.0F);
+            GLCompat.glTexParameteri(3553, 33085, n2);
+            GLCompat.glTexParameterf(3553, 33082, 0.0F);
+            GLCompat.glTexParameterf(3553, 33083, n2);
+            GLCompat.glTexParameterf(3553, 34049, 0.0F);
         }
 
         for (int i = 0; i <= n2; i++) {
-            GL11.glTexImage2D(3553, i, 6408, n3 >> i, n4 >> i, 0, 32993, 33639, (IntBuffer)null);
+            GLCompat.glTexImage2D(3553, i, 6408, n3 >> i, n4 >> i, 0, 32993, 33639, (IntBuffer)null);
         }
     }
 
@@ -173,17 +175,17 @@ public class TextureUtil {
             int n5 = width * min;
             bufferedImage.getRGB(0, n4, width, min, ints, 0, width);
             copyToBuffer(ints, n5);
-            GL11.glTexSubImage2D(3553, 0, n, n2 + n4, width, min, 32993, 33639, dataBuffer);
+            GLCompat.glTexSubImage2D(3553, 0, n, n2 + n4, width, min, 32993, 33639, dataBuffer);
         }
     }
 
     public static void setTextureClamped(boolean flag) {
         if (flag) {
-            GL11.glTexParameteri(3553, 10242, 10496);
-            GL11.glTexParameteri(3553, 10243, 10496);
+            GLCompat.glTexParameteri(3553, 10242, 10496);
+            GLCompat.glTexParameteri(3553, 10243, 10496);
         } else {
-            GL11.glTexParameteri(3553, 10242, 10497);
-            GL11.glTexParameteri(3553, 10243, 10497);
+            GLCompat.glTexParameteri(3553, 10242, 10497);
+            GLCompat.glTexParameteri(3553, 10243, 10497);
         }
     }
 
@@ -192,9 +194,9 @@ public class TextureUtil {
     }
 
     public static void saveAndSetTextureScaling(boolean flag, boolean flag2, float f) {
-        intValue = GL11.glGetTexParameteri(3553, 10241);
-        intValue2 = GL11.glGetTexParameteri(3553, 10240);
-        floatValue = GL11.glGetTexParameterf(3553, 34046);
+        intValue = GLCompat.glGetTexParameteri(3553, 10241);
+        intValue2 = GLCompat.glGetTexParameteri(3553, 10240);
+        floatValue = GLCompat.glGetTexParameterf(3553, 34046);
         setTextureScaling(flag, flag2);
         glTexParameterf(f);
     }
@@ -210,21 +212,21 @@ public class TextureUtil {
     }
 
     public static void process(int n, int n2) {
-        GL11.glTexParameteri(3553, 10241, n);
-        GL11.glTexParameteri(3553, 10240, n2);
+        GLCompat.glTexParameteri(3553, 10241, n);
+        GLCompat.glTexParameteri(3553, 10240, n2);
     }
 
     public static void glTexParameterf(float f) {
-        GL11.glTexParameterf(3553, 34046, f);
+        GLCompat.glTexParameterf(3553, 34046, f);
     }
 
     public static void setTextureScaling(boolean flag, boolean flag2) {
         if (flag) {
-            GL11.glTexParameteri(3553, 10241, flag2 ? 9987 : 9729);
-            GL11.glTexParameteri(3553, 10240, 9729);
+            GLCompat.glTexParameteri(3553, 10241, flag2 ? 9987 : 9729);
+            GLCompat.glTexParameteri(3553, 10240, 9729);
         } else {
-            GL11.glTexParameteri(3553, 10241, flag2 ? 9986 : 9728);
-            GL11.glTexParameteri(3553, 10240, 9728);
+            GLCompat.glTexParameteri(3553, 10241, flag2 ? 9986 : 9728);
+            GLCompat.glTexParameteri(3553, 10240, 9728);
         }
     }
 
@@ -244,7 +246,7 @@ public class TextureUtil {
     }
 
     public static void bindTexture(int n) {
-        GL11.glBindTexture(3553, n);
+        GLCompat.glBindTexture(3553, n);
     }
 
     public static int[] readImageData(IResourceManager resourceManager, ResourceLocation resourceLocation) throws IOException {

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
@@ -28,10 +30,10 @@ public class RenderSnowball extends Render {
     public void doRender(Entity entity, double d, double d2, double d3, float f, float f2) {
         IIcon iconFromDamage = this.itemForRender.getIconFromDamage(this.metadata);
         if (iconFromDamage != null) {
-            GL11.glPushMatrix();
-            GL11.glTranslatef((float)d, (float)d2, (float)d3);
-            GL11.glEnable(32826);
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
+            GLCompat.glEnable(32826);
+            GLCompat.glScalef(0.5F, 0.5F, 0.5F);
             this.bindEntityTexture(entity);
             Tessellator instance = Tessellator.instance;
             if (iconFromDamage == ItemPotion.findIIcon("bottle_splash")) {
@@ -39,16 +41,16 @@ public class RenderSnowball extends Render {
                 float f3 = (color >> 16 & 0xFF) / 255.0F;
                 float f4 = (color >> 8 & 0xFF) / 255.0F;
                 float f5 = (color & 0xFF) / 255.0F;
-                GL11.glColor3f(f3, f4, f5);
-                GL11.glPushMatrix();
+                GLCompat.glColor3f(f3, f4, f5);
+                GLCompat.glPushMatrix();
                 this.renderEntity(instance, ItemPotion.findIIcon("overlay"));
-                GL11.glPopMatrix();
-                GL11.glColor3f(1.0F, 1.0F, 1.0F);
+                GLCompat.glPopMatrix();
+                GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
             }
 
             this.renderEntity(instance, iconFromDamage);
-            GL11.glDisable(32826);
-            GL11.glPopMatrix();
+            GLCompat.glDisable(32826);
+            GLCompat.glPopMatrix();
         }
     }
 
@@ -65,8 +67,8 @@ public class RenderSnowball extends Render {
         float f = 1.0F;
         float f2 = 0.5F;
         float f3 = 0.25F;
-        GL11.glRotatef(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
         tessellator.startDrawingQuads();
         tessellator.setNormal(0.0F, 1.0F, 0.0F);
         tessellator.addVertexWithUV(0.0F - f2, 0.0F - f3, 0.0, minU, maxV);

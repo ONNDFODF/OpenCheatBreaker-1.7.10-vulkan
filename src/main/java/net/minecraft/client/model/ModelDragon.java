@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.EntityDragon;
@@ -105,14 +107,14 @@ public class ModelDragon extends ModelBase {
 
     @Override
     public void render(Entity entity, float f, float f2, float f3, float f4, float f5, float f6) {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         EntityDragon entityDragon = (EntityDragon)entity;
         float f7 = entityDragon.prevAnimTime + (entityDragon.animTime - entityDragon.prevAnimTime) * this.partialTicks;
         this.jaw.rotateAngleX = (float)(Math.sin(f7 * (float) Math.PI * 2.0F) + 1.0) * 0.2F;
         float f8 = (float)(Math.sin(f7 * (float) Math.PI * 2.0F - 1.0F) + 1.0);
         f8 = (f8 * f8 * 1.0F + f8 * 2.0F) * 0.05F;
-        GL11.glTranslatef(0.0F, f8 - 2.0F, -3.0F);
-        GL11.glRotatef(f8 * 2.0F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glTranslatef(0.0F, f8 - 2.0F, -3.0F);
+        GLCompat.glRotatef(f8 * 2.0F, 1.0F, 0.0F, 0.0F);
         float f9 = -30.0F;
         float f10 = 0.0F;
         float f11 = 1.5F;
@@ -146,15 +148,15 @@ public class ModelDragon extends ModelBase {
         this.head.rotateAngleY = this.updateRotations(movementOffsets2[0] - movementOffsets[0]) * (float) Math.PI / 180.0F * 1.0F;
         this.head.rotateAngleZ = -this.updateRotations(movementOffsets2[0] - updateRotations2) * (float) Math.PI / 180.0F * 1.0F;
         this.head.render(f6);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-updateRotations * f11 * 1.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(0.0F, -1.0F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(-updateRotations * f11 * 1.0F, 0.0F, 0.0F, 1.0F);
+        GLCompat.glTranslatef(0.0F, -1.0F, 0.0F);
         this.body.rotateAngleZ = 0.0F;
         this.body.render(f6);
 
         for (int i = 0; i < 2; i++) {
-            GL11.glEnable(2884);
+            GLCompat.glEnable(2884);
             float f14 = f7 * (float) Math.PI * 2.0F;
             this.wing.rotateAngleX = 0.125F - (float)Math.cos(f14) * 0.2F;
             this.wing.rotateAngleY = 0.25F;
@@ -169,15 +171,15 @@ public class ModelDragon extends ModelBase {
             this.wing.render(f6);
             this.frontLeg.render(f6);
             this.rearLeg.render(f6);
-            GL11.glScalef(-1.0F, 1.0F, 1.0F);
+            GLCompat.glScalef(-1.0F, 1.0F, 1.0F);
             if (i == 0) {
-                GL11.glCullFace(1028);
+                GLCompat.glCullFace(1028);
             }
         }
 
-        GL11.glPopMatrix();
-        GL11.glCullFace(1029);
-        GL11.glDisable(2884);
+        GLCompat.glPopMatrix();
+        GLCompat.glCullFace(1029);
+        GLCompat.glDisable(2884);
         float f14 = -((float)Math.sin(f7 * (float) Math.PI * 2.0F)) * 0.0F;
         f12 = f7 * (float) Math.PI * 2.0F;
         f9 = 10.0F;
@@ -200,7 +202,7 @@ public class ModelDragon extends ModelBase {
             this.spine.render(f6);
         }
 
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public float updateRotations(double d) {

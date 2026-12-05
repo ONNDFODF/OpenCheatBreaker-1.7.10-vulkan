@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.animation.ColorAnimation;
 import com.cheatbreaker.client.event.FloatEvent7;
@@ -109,10 +111,10 @@ public class GuiScreen extends Gui {
 
     public void drawHoveringText(List textLines, int x, int y) {
         if (!textLines.isEmpty()) {
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
             RenderHelper.disableStandardItemLighting();
-            GL11.glDisable(2896);
-            GL11.glDisable(2929);
+            GLCompat.glDisable(2896);
+            GLCompat.glDisable(2929);
             int n = 0;
 
             for (Object obj : textLines) {
@@ -164,10 +166,10 @@ public class GuiScreen extends Gui {
 
             floatValue = 0.0F;
             itemRender.zLevel = 0.0F;
-            GL11.glEnable(2896);
-            GL11.glEnable(2929);
+            GLCompat.glEnable(2896);
+            GLCompat.glEnable(2929);
             RenderHelper.enableStandardItemLighting();
-            GL11.glEnable(32826);
+            GLCompat.glEnable(32826);
         }
     }
 
@@ -291,11 +293,11 @@ public class GuiScreen extends Gui {
     }
 
     public void drawBackground(int tint) {
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
+        GLCompat.glDisable(2896);
+        GLCompat.glDisable(2912);
         Tessellator instance = Tessellator.instance;
         this.mc.getTextureManager().bindTexture(optionsBackground);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         instance.startDrawingQuads();
         instance.setColorOpaque_I(4210752);
@@ -335,7 +337,7 @@ public class GuiScreen extends Gui {
                     }
                 }
 
-                GL11.glEnable(2929);
+                GLCompat.glEnable(2929);
             } catch (IllegalArgumentException e) {
                 Throwables.propagate(e);
             }

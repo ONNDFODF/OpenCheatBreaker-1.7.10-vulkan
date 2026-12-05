@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.gui.Gui;
 import net.optifine.GlStateManager;
 import org.lwjgl.input.Mouse;
@@ -178,7 +180,7 @@ public class ScrollBar extends UIElement {
         }
 
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(0.0F, -this.scrollOffset, 0.0F);
+        GLCompat.glTranslatef(0.0F, -this.scrollOffset, 0.0F);
     }
 
     public float getScrollOffset() {
@@ -235,6 +237,6 @@ public class ScrollBar extends UIElement {
         }
 
         GlStateManager.pushMatrix();
-        GL11.glTranslatef(0.0F, this.scrollOffset, 0.0F);
+        GLCompat.glTranslatef(0.0F, this.scrollOffset, 0.0F);
     }
 }

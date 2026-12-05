@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -228,12 +230,12 @@ public class GuiFlatPresets extends GuiScreen {
 
         public void render(int n, int n2, Item item) {
             this.process2(n + 1, n2 + 1);
-            GL11.glEnable(32826);
+            GLCompat.glEnable(32826);
             RenderHelper.enableGUIStandardItemLighting();
             GuiFlatPresets.renderItem
                 .renderItemIntoGUI(GuiFlatPresets.this.fontRendererObj, GuiFlatPresets.this.mc.getTextureManager(), new ItemStack(item, 1, 0), n + 2, n2 + 2);
             RenderHelper.disableStandardItemLighting();
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
         }
 
         public void process2(int n, int n2) {
@@ -241,7 +243,7 @@ public class GuiFlatPresets extends GuiScreen {
         }
 
         public void process(int n, int n2, int n3, int n4) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GuiFlatPresets.this.mc.getTextureManager().bindTexture(Gui.statIcons);
             float f = 0.0078125F;
             float f2 = 0.0078125F;

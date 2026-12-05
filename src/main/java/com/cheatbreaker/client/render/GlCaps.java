@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.render;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.OpenGlHelper;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -44,15 +46,15 @@ public final class GlCaps {
         boolean[] flags = new boolean[CAPS.length];
 
         for (int i = 0; i < CAPS.length; i++) {
-            flags[i] = GL11.glIsEnabled(CAPS[i]);
+            flags[i] = GLCompat.glIsEnabled(CAPS[i]);
         }
 
-        int active = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
-        GL13.glActiveTexture(OpenGlHelper.defaultTexUnit);
-        boolean t0 = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
-        GL13.glActiveTexture(OpenGlHelper.lightmapTexUnit);
-        boolean t1 = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
-        GL13.glActiveTexture(active);
+        int active = GLCompat.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        GLCompat.glActiveTexture(OpenGlHelper.defaultTexUnit);
+        boolean t0 = GLCompat.glIsEnabled(GL11.GL_TEXTURE_2D);
+        GLCompat.glActiveTexture(OpenGlHelper.lightmapTexUnit);
+        boolean t1 = GLCompat.glIsEnabled(GL11.GL_TEXTURE_2D);
+        GLCompat.glActiveTexture(active);
         return new Saved(flags, t0, t1, active);
     }
 
@@ -61,18 +63,18 @@ public final class GlCaps {
             set(CAPS[i], saved.flags[i]);
         }
 
-        GL13.glActiveTexture(OpenGlHelper.defaultTexUnit);
+        GLCompat.glActiveTexture(OpenGlHelper.defaultTexUnit);
         set(GL11.GL_TEXTURE_2D, saved.tex0);
-        GL13.glActiveTexture(OpenGlHelper.lightmapTexUnit);
+        GLCompat.glActiveTexture(OpenGlHelper.lightmapTexUnit);
         set(GL11.GL_TEXTURE_2D, saved.tex1);
-        GL13.glActiveTexture(saved.activeTex);
+        GLCompat.glActiveTexture(saved.activeTex);
     }
 
     private static void set(int cap, boolean on) {
         if (on) {
-            GL11.glEnable(cap);
+            GLCompat.glEnable(cap);
         } else {
-            GL11.glDisable(cap);
+            GLCompat.glDisable(cap);
         }
     }
 }

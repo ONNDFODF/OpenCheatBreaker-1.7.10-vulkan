@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.Random;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
@@ -10,10 +12,10 @@ import org.lwjgl.opengl.GL11;
 public class RenderLightningBolt extends Render {
     public void doRender(EntityLightningBolt entityLightningBolt, double d, double d2, double d3, float f, float f2) {
         Tessellator instance = Tessellator.instance;
-        GL11.glDisable(3553);
-        GL11.glDisable(2896);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 1);
+        GLCompat.glDisable(3553);
+        GLCompat.glDisable(2896);
+        GLCompat.glEnable(3042);
+        GLCompat.glBlendFunc(770, 1);
         double[] doubles = new double[8];
         double[] doubles2 = new double[8];
         double d4 = 0.0;
@@ -98,9 +100,9 @@ public class RenderLightningBolt extends Render {
             }
         }
 
-        GL11.glDisable(3042);
-        GL11.glEnable(2896);
-        GL11.glEnable(3553);
+        GLCompat.glDisable(3042);
+        GLCompat.glEnable(2896);
+        GLCompat.glEnable(3553);
     }
 
     public ResourceLocation getEntityTexture(EntityLightningBolt entityLightningBolt) {

@@ -1,5 +1,10 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GluCompat;
+import yt.ren.astatine.render.GLCapabilities;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.EntityLivingBaseFloatEvent1;
 import com.cheatbreaker.client.event.FloatEvent1;
@@ -80,9 +85,6 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GLContext;
-import org.lwjgl.util.glu.GLU;
-import org.lwjgl.util.glu.Project;
 import shadersmod.client.Shaders;
 import shadersmod.client.ShadersRender;
 
@@ -528,7 +530,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             float f4 = renderViewEntity.hurtTime - f;
             if (renderViewEntity.getHealth() <= 0.0F) {
                 float f5 = renderViewEntity.deathTime + f;
-                GL11.glRotatef((40.0F - 8000.0F / (f5 + 200.0F)) * f3, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef((40.0F - 8000.0F / (f5 + 200.0F)) * f3, 0.0F, 0.0F, 1.0F);
             }
 
             if (f4 >= 0.0F) {
@@ -539,9 +541,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 CheatBreaker.getInstance().getEventBus().handleEvent(floatEvent1);
                 f4 = floatEvent1.getFloatValue1();
                 attackedAtYaw = floatEvent1.getAttackedAtYaw();
-                GL11.glRotatef(-attackedAtYaw * f3, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(-f4 * f2 * f3, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(attackedAtYaw * f3, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(-attackedAtYaw * f3, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(-f4 * f2 * f3, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(attackedAtYaw * f3, 0.0F, 1.0F, 0.0F);
             }
         }
     }
@@ -553,10 +555,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         double d = renderViewEntity.prevPosX + (renderViewEntity.posX - renderViewEntity.prevPosX) * f;
         double d2 = renderViewEntity.prevPosY + (renderViewEntity.posY - renderViewEntity.prevPosY) * f - f2;
         double d3 = renderViewEntity.prevPosZ + (renderViewEntity.posZ - renderViewEntity.prevPosZ) * f;
-        GL11.glRotatef(this.prevCamRoll + (this.camRoll - this.prevCamRoll) * f, 0.0F, 0.0F, 1.0F);
+        GLCompat.glRotatef(this.prevCamRoll + (this.camRoll - this.prevCamRoll) * f, 0.0F, 0.0F, 1.0F);
         if (renderViewEntity.isPlayerSleeping()) {
             f2 = (float)(f2 + 1.0);
-            GL11.glTranslatef(0.0F, 0.3F, 0.0F);
+            GLCompat.glTranslatef(0.0F, 0.3F, 0.0F);
             if (!this.mc.gameSettings.debugCamEnable) {
                 Block block = this.mc.theWorld.getBlock(MathHelper.floor_double(renderViewEntity.posX), MathHelper.floor_double(renderViewEntity.posY), MathHelper.floor_double(renderViewEntity.posZ));
                 if (block == Blocks.bed) {
@@ -564,20 +566,20 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                         .theWorld
                         .getBlockMetadata(MathHelper.floor_double(renderViewEntity.posX), MathHelper.floor_double(renderViewEntity.posY), MathHelper.floor_double(renderViewEntity.posZ));
                     int n = blockMetadata & 3;
-                    GL11.glRotatef(n * 90, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(n * 90, 0.0F, 1.0F, 0.0F);
                 }
 
-                GL11.glRotatef(freeLookHandler.prevYaw + (freeLookHandler.yaw - freeLookHandler.prevYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
-                GL11.glRotatef(freeLookHandler.prevPitch + (freeLookHandler.pitch - freeLookHandler.prevPitch) * f, -1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(freeLookHandler.prevYaw + (freeLookHandler.yaw - freeLookHandler.prevYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
+                GLCompat.glRotatef(freeLookHandler.prevPitch + (freeLookHandler.pitch - freeLookHandler.prevPitch) * f, -1.0F, 0.0F, 0.0F);
             }
         } else if (this.mc.gameSettings.thirdPersonView > 0) {
             double d4 = this.thirdPersonDistanceTemp + (this.thirdPersonDistance - this.thirdPersonDistanceTemp) * f;
             if (this.mc.gameSettings.debugCamEnable) {
                 float f3 = this.prevDebugCamYaw + (this.debugCamYaw - this.prevDebugCamYaw) * f;
                 float f4 = this.prevDebugCamPitch + (this.debugCamPitch - this.prevDebugCamPitch) * f;
-                GL11.glTranslatef(0.0F, 0.0F, (float)(-d4));
-                GL11.glRotatef(f4, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(f3, 0.0F, 1.0F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.0F, (float)(-d4));
+                GLCompat.glRotatef(f4, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(f3, 0.0F, 1.0F, 0.0F);
             } else {
                 float yaw = freeLookHandler.yaw;
                 float pitch = freeLookHandler.pitch;
@@ -610,25 +612,25 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 }
 
                 if (this.mc.gameSettings.thirdPersonView == 2) {
-                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                GL11.glRotatef(freeLookHandler.pitch - pitch, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(freeLookHandler.yaw - yaw, 0.0F, 1.0F, 0.0F);
-                GL11.glTranslatef(0.0F, 0.0F, (float)(-d4));
-                GL11.glRotatef(yaw - freeLookHandler.yaw, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(pitch - freeLookHandler.pitch, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(freeLookHandler.pitch - pitch, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(freeLookHandler.yaw - yaw, 0.0F, 1.0F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.0F, (float)(-d4));
+                GLCompat.glRotatef(yaw - freeLookHandler.yaw, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(pitch - freeLookHandler.pitch, 1.0F, 0.0F, 0.0F);
             }
         } else {
-            GL11.glTranslatef(0.0F, 0.0F, -0.1F);
+            GLCompat.glTranslatef(0.0F, 0.0F, -0.1F);
         }
 
         if (!this.mc.gameSettings.debugCamEnable) {
-            GL11.glRotatef(freeLookHandler.prevPitch + (freeLookHandler.pitch - freeLookHandler.prevPitch) * f, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(freeLookHandler.prevYaw + (freeLookHandler.yaw - freeLookHandler.prevYaw) * f + 180.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(freeLookHandler.prevPitch + (freeLookHandler.pitch - freeLookHandler.prevPitch) * f, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(freeLookHandler.prevYaw + (freeLookHandler.yaw - freeLookHandler.prevYaw) * f + 180.0F, 0.0F, 1.0F, 0.0F);
         }
 
-        GL11.glTranslatef(0.0F, f2, 0.0F);
+        GLCompat.glTranslatef(0.0F, f2, 0.0F);
         d = renderViewEntity.prevPosX + (renderViewEntity.posX - renderViewEntity.prevPosX) * f;
         d2 = renderViewEntity.prevPosY + (renderViewEntity.posY - renderViewEntity.prevPosY) * f - f2;
         d3 = renderViewEntity.prevPosZ + (renderViewEntity.posZ - renderViewEntity.prevPosZ) * f;
@@ -641,10 +643,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         double d = renderViewEntity.prevPosX + (renderViewEntity.posX - renderViewEntity.prevPosX) * f;
         double d2 = renderViewEntity.prevPosY + (renderViewEntity.posY - renderViewEntity.prevPosY) * f - f2;
         double d3 = renderViewEntity.prevPosZ + (renderViewEntity.posZ - renderViewEntity.prevPosZ) * f;
-        GL11.glRotatef(this.prevCamRoll + (this.camRoll - this.prevCamRoll) * f, 0.0F, 0.0F, 1.0F);
+        GLCompat.glRotatef(this.prevCamRoll + (this.camRoll - this.prevCamRoll) * f, 0.0F, 0.0F, 1.0F);
         if (renderViewEntity.isPlayerSleeping()) {
             f2 = (float)(f2 + 1.0);
-            GL11.glTranslatef(0.0F, 0.3F, 0.0F);
+            GLCompat.glTranslatef(0.0F, 0.3F, 0.0F);
             if (!this.mc.gameSettings.debugCamEnable) {
                 Block block = this.mc.theWorld.getBlock(MathHelper.floor_double(renderViewEntity.posX), MathHelper.floor_double(renderViewEntity.posY), MathHelper.floor_double(renderViewEntity.posZ));
                 if (block == Blocks.bed) {
@@ -652,20 +654,20 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                         .theWorld
                         .getBlockMetadata(MathHelper.floor_double(renderViewEntity.posX), MathHelper.floor_double(renderViewEntity.posY), MathHelper.floor_double(renderViewEntity.posZ));
                     int n = blockMetadata & 3;
-                    GL11.glRotatef(n * 90, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(n * 90, 0.0F, 1.0F, 0.0F);
                 }
 
-                GL11.glRotatef(renderViewEntity.prevRotationYaw + (renderViewEntity.rotationYaw - renderViewEntity.prevRotationYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
-                GL11.glRotatef(renderViewEntity.prevRotationPitch + (renderViewEntity.rotationPitch - renderViewEntity.prevRotationPitch) * f, -1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(renderViewEntity.prevRotationYaw + (renderViewEntity.rotationYaw - renderViewEntity.prevRotationYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
+                GLCompat.glRotatef(renderViewEntity.prevRotationPitch + (renderViewEntity.rotationPitch - renderViewEntity.prevRotationPitch) * f, -1.0F, 0.0F, 0.0F);
             }
         } else if (this.mc.gameSettings.thirdPersonView > 0) {
             double d4 = this.thirdPersonDistanceTemp + (this.thirdPersonDistance - this.thirdPersonDistanceTemp) * f;
             if (this.mc.gameSettings.debugCamEnable) {
                 float f3 = this.prevDebugCamYaw + (this.debugCamYaw - this.prevDebugCamYaw) * f;
                 float f4 = this.prevDebugCamPitch + (this.debugCamPitch - this.prevDebugCamPitch) * f;
-                GL11.glTranslatef(0.0F, 0.0F, (float)(-d4));
-                GL11.glRotatef(f4, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(f3, 0.0F, 1.0F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.0F, (float)(-d4));
+                GLCompat.glRotatef(f4, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(f3, 0.0F, 1.0F, 0.0F);
             } else {
                 float rotationYaw = renderViewEntity.rotationYaw;
                 float rotationPitch = renderViewEntity.rotationPitch;
@@ -699,25 +701,25 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 }
 
                 if (this.mc.gameSettings.thirdPersonView == 2) {
-                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                GL11.glRotatef(renderViewEntity.rotationPitch - rotationPitch, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(renderViewEntity.rotationYaw - rotationYaw, 0.0F, 1.0F, 0.0F);
-                GL11.glTranslatef(0.0F, 0.0F, (float)(-d4));
-                GL11.glRotatef(rotationYaw - renderViewEntity.rotationYaw, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(rotationPitch - renderViewEntity.rotationPitch, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(renderViewEntity.rotationPitch - rotationPitch, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(renderViewEntity.rotationYaw - rotationYaw, 0.0F, 1.0F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.0F, (float)(-d4));
+                GLCompat.glRotatef(rotationYaw - renderViewEntity.rotationYaw, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(rotationPitch - renderViewEntity.rotationPitch, 1.0F, 0.0F, 0.0F);
             }
         } else {
-            GL11.glTranslatef(0.0F, 0.0F, -0.1F);
+            GLCompat.glTranslatef(0.0F, 0.0F, -0.1F);
         }
 
         if (!this.mc.gameSettings.debugCamEnable) {
-            GL11.glRotatef(renderViewEntity.prevRotationPitch + (renderViewEntity.rotationPitch - renderViewEntity.prevRotationPitch) * f, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(renderViewEntity.prevRotationYaw + (renderViewEntity.rotationYaw - renderViewEntity.prevRotationYaw) * f + 180.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(renderViewEntity.prevRotationPitch + (renderViewEntity.rotationPitch - renderViewEntity.prevRotationPitch) * f, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(renderViewEntity.prevRotationYaw + (renderViewEntity.rotationYaw - renderViewEntity.prevRotationYaw) * f + 180.0F, 0.0F, 1.0F, 0.0F);
         }
 
-        GL11.glTranslatef(0.0F, f2, 0.0F);
+        GLCompat.glTranslatef(0.0F, f2, 0.0F);
         d = renderViewEntity.prevPosX + (renderViewEntity.posX - renderViewEntity.prevPosX) * f;
         d2 = renderViewEntity.prevPosY + (renderViewEntity.posY - renderViewEntity.prevPosY) * f - f2;
         d3 = renderViewEntity.prevPosZ + (renderViewEntity.posZ - renderViewEntity.prevPosZ) * f;
@@ -730,36 +732,36 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
     public void renderHand(float f, int n, boolean flag, boolean flag2, boolean flag3) {
         if (this.debugViewDirection <= 0) {
-            GL11.glMatrixMode(5889);
-            GL11.glLoadIdentity();
+            GLCompat.glMatrixMode(5889);
+            GLCompat.glLoadIdentity();
             float f2 = 0.07F;
             if (this.mc.gameSettings.anaglyph) {
-                GL11.glTranslatef(-(n * 2 - 1) * f2, 0.0F, 0.0F);
+                GLCompat.glTranslatef(-(n * 2 - 1) * f2, 0.0F, 0.0F);
             }
 
             if (this.cameraZoom != 1.0) {
-                GL11.glTranslatef((float)this.cameraYaw, (float)(-this.cameraPitch), 0.0F);
-                GL11.glScaled(this.cameraZoom, this.cameraZoom, 1.0);
+                GLCompat.glTranslatef((float)this.cameraYaw, (float)(-this.cameraPitch), 0.0F);
+                GLCompat.glScaled(this.cameraZoom, this.cameraZoom, 1.0);
             }
 
             if (Config.isShaders()) {
                 Shaders.applyHandDepth();
             }
 
-            Project.gluPerspective(this.getFOVModifier(f, false), (float)this.mc.displayWidth / this.mc.displayHeight, 0.05F, this.farPlaneDistance * 2.0F);
+            GluCompat.gluPerspective(this.getFOVModifier(f, false), (float)this.mc.displayWidth / this.mc.displayHeight, 0.05F, this.farPlaneDistance * 2.0F);
             if (this.mc.playerController.enableEverythingIsScrewedUpMode()) {
                 float f3 = 0.6666667F;
-                GL11.glScalef(1.0F, f3, 1.0F);
+                GLCompat.glScalef(1.0F, f3, 1.0F);
             }
 
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glLoadIdentity();
             if (this.mc.gameSettings.anaglyph) {
-                GL11.glTranslatef((n * 2 - 1) * 0.1F, 0.0F, 0.0F);
+                GLCompat.glTranslatef((n * 2 - 1) * 0.1F, 0.0F, 0.0F);
             }
 
             if (flag) {
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 this.hurtCameraEffect(f);
                 if (this.mc.gameSettings.viewBobbing) {
                     this.render(f, "hand");
@@ -781,7 +783,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                     this.disableLightmap(f);
                 }
 
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
 
             if (!flag2) {
@@ -802,7 +804,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
     public void disableLightmap(double d) {
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
         if (Config.isShaders()) {
             Shaders.disableLightmap();
@@ -811,19 +813,19 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
     public void enableLightmap(double d) {
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-        GL11.glMatrixMode(5890);
-        GL11.glLoadIdentity();
+        GLCompat.glMatrixMode(5890);
+        GLCompat.glLoadIdentity();
         float f = 0.00390625F;
-        GL11.glScalef(f, f, f);
-        GL11.glTranslatef(8.0F, 8.0F, 8.0F);
-        GL11.glMatrixMode(5888);
+        GLCompat.glScalef(f, f, f);
+        GLCompat.glTranslatef(8.0F, 8.0F, 8.0F);
+        GLCompat.glMatrixMode(5888);
         this.mc.getTextureManager().bindTexture(this.locationLightMap);
-        GL11.glTexParameteri(3553, 10241, 9729);
-        GL11.glTexParameteri(3553, 10240, 9729);
-        GL11.glTexParameteri(3553, 10242, 10496);
-        GL11.glTexParameteri(3553, 10243, 10496);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glEnable(3553);
+        GLCompat.glTexParameteri(3553, 10241, 9729);
+        GLCompat.glTexParameteri(3553, 10240, 9729);
+        GLCompat.glTexParameteri(3553, 10242, 10496);
+        GLCompat.glTexParameteri(3553, 10243, 10496);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glEnable(3553);
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
         if (Config.isShaders()) {
             Shaders.enableLightmap();
@@ -1084,19 +1086,19 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
                 if (OpenGlHelper.shadersSupported) {
                     if (this.theShaderGroup != null) {
-                        GL11.glMatrixMode(5890);
-                        GL11.glPushMatrix();
-                        GL11.glLoadIdentity();
+                        GLCompat.glMatrixMode(5890);
+                        GLCompat.glPushMatrix();
+                        GLCompat.glLoadIdentity();
                         this.theShaderGroup.loadShaderGroup(f);
-                        GL11.glPopMatrix();
+                        GLCompat.glPopMatrix();
                     }
 
                     if (this.shaderGroup != null) {
-                        GL11.glMatrixMode(5890);
-                        GL11.glPushMatrix();
-                        GL11.glLoadIdentity();
+                        GLCompat.glMatrixMode(5890);
+                        GLCompat.glPushMatrix();
+                        GLCompat.glLoadIdentity();
                         this.shaderGroup.loadShaderGroup(f);
-                        GL11.glPopMatrix();
+                        GLCompat.glPopMatrix();
                     }
 
                     this.mc.getFramebuffer().bindFramebuffer(true);
@@ -1105,7 +1107,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 this.renderEndNanoTime = System.nanoTime();
                 this.mc.mcProfiler.endStartSection("gui");
                 if (!this.mc.gameSettings.hideGUI || this.mc.currentScreen != null) {
-                    GL11.glAlphaFunc(516, 0.1F);
+                    GLCompat.glAlphaFunc(516, 0.1F);
                     boolean fancyGraphics = this.mc.gameSettings.fancyGraphics;
                     if (!Config.isVignetteEnabled()) {
                         this.mc.gameSettings.fancyGraphics = false;
@@ -1120,17 +1122,17 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
                 this.mc.mcProfiler.endSection();
             } else {
-                GL11.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
-                GL11.glMatrixMode(5889);
-                GL11.glLoadIdentity();
-                GL11.glMatrixMode(5888);
-                GL11.glLoadIdentity();
+                GLCompat.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
+                GLCompat.glMatrixMode(5889);
+                GLCompat.glLoadIdentity();
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glLoadIdentity();
                 this.setupOverlayRendering();
                 this.renderEndNanoTime = System.nanoTime();
             }
 
             if (this.mc.currentScreen != null) {
-                GL11.glClear(256);
+                GLCompat.glClear(256);
 
                 try {
                     boolean flag = false;
@@ -1204,10 +1206,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             this.updateLightmap(f);
         }
 
-        GL11.glEnable(2884);
-        GL11.glEnable(2929);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
+        GLCompat.glEnable(2884);
+        GLCompat.glEnable(2929);
+        GLCompat.glEnable(3008);
+        GLCompat.glAlphaFunc(516, 0.1F);
         if (this.mc.renderViewEntity == null) {
             this.mc.renderViewEntity = this.mc.thePlayer;
         }
@@ -1227,9 +1229,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             if (this.mc.gameSettings.anaglyph) {
                 anaglyphField = i;
                 if (anaglyphField == 0) {
-                    GL11.glColorMask(false, true, true, false);
+                    GLCompat.glColorMask(false, true, true, false);
                 } else {
-                    GL11.glColorMask(true, false, false, false);
+                    GLCompat.glColorMask(true, false, false, false);
                 }
             }
 
@@ -1241,16 +1243,16 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             if (isShaders) {
                 Shaders.setViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
             } else {
-                GL11.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
+                GLCompat.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
             }
 
             this.updateFogColor(f);
-            GL11.glClear(16640);
+            GLCompat.glClear(16640);
             if (isShaders) {
                 Shaders.clearRenderBuffer();
             }
 
-            GL11.glEnable(2884);
+            GLCompat.glEnable(2884);
             this.mc.mcProfiler.endStartSection("camera");
             this.render(f, i, active);
             if (isShaders) {
@@ -1272,13 +1274,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                     Shaders.endSky();
                 }
             } else {
-                GL11.glDisable(3042);
+                GLCompat.glDisable(3042);
             }
 
-            GL11.glEnable(2912);
+            GLCompat.glEnable(2912);
             this.setupFog(1, f);
             if (this.mc.gameSettings.ambientOcclusion != 0) {
-                GL11.glShadeModel(7425);
+                GLCompat.glShadeModel(7425);
             }
 
             this.mc.mcProfiler.endStartSection("culling");
@@ -1321,12 +1323,12 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
             this.mc.mcProfiler.endStartSection("prepareterrain");
             this.setupFog(0, f);
-            GL11.glEnable(2912);
+            GLCompat.glEnable(2912);
             this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
             RenderHelper.disableStandardItemLighting();
             this.mc.mcProfiler.endStartSection("terrain");
-            GL11.glMatrixMode(5888);
-            GL11.glPushMatrix();
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glPushMatrix();
             if (Config.isShaders()) {
                 Shaders.beginTerrain();
             }
@@ -1336,13 +1338,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 Shaders.endTerrain();
             }
 
-            GL11.glShadeModel(7424);
-            GL11.glAlphaFunc(516, 0.1F);
+            GLCompat.glShadeModel(7424);
+            GLCompat.glAlphaFunc(516, 0.1F);
             boolean exists = Reflector.ForgeHooksClient.exists();
             if (this.debugViewDirection == 0) {
-                GL11.glMatrixMode(5888);
-                GL11.glPopMatrix();
-                GL11.glPushMatrix();
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glPopMatrix();
+                GLCompat.glPushMatrix();
                 RenderHelper.enableStandardItemLighting();
                 this.mc.mcProfiler.endStartSection("entities");
                 if (exists) {
@@ -1356,43 +1358,43 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
                 RenderHelper.disableStandardItemLighting();
                 this.disableLightmap(f);
-                GL11.glMatrixMode(5888);
-                GL11.glPopMatrix();
-                GL11.glPushMatrix();
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glPopMatrix();
+                GLCompat.glPushMatrix();
                 if (this.mc.objectMouseOver != null && renderViewEntity.isInsideOfMaterial(Material.water) && renderViewEntity instanceof EntityPlayer && !this.mc.gameSettings.hideGUI) {
                     EntityPlayer entityPlayer = (EntityPlayer)renderViewEntity;
-                    GL11.glDisable(3008);
+                    GLCompat.glDisable(3008);
                     this.mc.mcProfiler.endStartSection("outline");
                     if (!this.mc.gameSettings.hideGUI) {
                         renderGlobal.drawSelectionBox(entityPlayer, this.mc.objectMouseOver, 0, f);
                     }
 
-                    GL11.glEnable(3008);
+                    GLCompat.glEnable(3008);
                 }
             }
 
-            GL11.glMatrixMode(5888);
-            GL11.glPopMatrix();
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glPopMatrix();
             if (this.cameraZoom == 1.0
                 && renderViewEntity instanceof EntityPlayer
                 && !this.mc.gameSettings.hideGUI
                 && this.mc.objectMouseOver != null
                 && !renderViewEntity.isInsideOfMaterial(Material.water)) {
                 EntityPlayer entityPlayer = (EntityPlayer)renderViewEntity;
-                GL11.glDisable(3008);
+                GLCompat.glDisable(3008);
                 this.mc.mcProfiler.endStartSection("outline");
                 if (!this.mc.gameSettings.hideGUI) {
                     renderGlobal.drawSelectionBox(entityPlayer, this.mc.objectMouseOver, 0, f);
                 }
 
-                GL11.glEnable(3008);
+                GLCompat.glEnable(3008);
             }
 
             this.mc.mcProfiler.endStartSection("destroyProgress");
-            GL11.glEnable(3042);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(770, 1, 1, 0);
             renderGlobal.drawBlockDamageTexture(Tessellator.instance, renderViewEntity, f);
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
             if (this.debugViewDirection == 0) {
                 this.enableLightmap(f);
                 this.mc.mcProfiler.endStartSection("litParticles");
@@ -1416,8 +1418,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 this.disableLightmap(f);
             }
 
-            GL11.glDepthMask(false);
-            GL11.glEnable(2884);
+            GLCompat.glDepthMask(false);
+            GLCompat.glEnable(2884);
             this.mc.mcProfiler.endStartSection("weather");
             if (isShaders) {
                 Shaders.beginWeather();
@@ -1428,35 +1430,35 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 Shaders.endWeather();
             }
 
-            GL11.glDepthMask(true);
+            GLCompat.glDepthMask(true);
             if (isShaders) {
                 ShadersRender.renderHand0(this, f, 2);
                 Shaders.preWater();
             }
 
             CheatBreaker.getInstance().getEventBus().handleEvent(new FloatEvent6(f));
-            GL11.glDisable(3042);
-            GL11.glEnable(2884);
+            GLCompat.glDisable(3042);
+            GLCompat.glEnable(2884);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-            GL11.glAlphaFunc(516, 0.1F);
+            GLCompat.glAlphaFunc(516, 0.1F);
             this.setupFog(0, f);
-            GL11.glEnable(3042);
-            GL11.glDepthMask(false);
+            GLCompat.glEnable(3042);
+            GLCompat.glDepthMask(false);
             this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
             WrUpdates.resumeBackgroundUpdates();
             if (Config.isWaterFancy()) {
                 this.mc.mcProfiler.endStartSection("water");
                 if (this.mc.gameSettings.ambientOcclusion != 0) {
-                    GL11.glShadeModel(7425);
+                    GLCompat.glShadeModel(7425);
                 }
 
-                GL11.glEnable(3042);
+                GLCompat.glEnable(3042);
                 OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                 if (this.mc.gameSettings.anaglyph) {
                     if (anaglyphField == 0) {
-                        GL11.glColorMask(false, true, true, true);
+                        GLCompat.glColorMask(false, true, true, true);
                     } else {
-                        GL11.glColorMask(true, false, false, true);
+                        GLCompat.glColorMask(true, false, false, true);
                     }
 
                     if (isShaders) {
@@ -1478,8 +1480,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                     }
                 }
 
-                GL11.glDisable(3042);
-                GL11.glShadeModel(7424);
+                GLCompat.glDisable(3042);
+                GLCompat.glShadeModel(7424);
             } else {
                 this.mc.mcProfiler.endStartSection("water");
                 if (isShaders) {
@@ -1494,16 +1496,16 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
             if (CheatBreaker.getInstance().getModManager().nametags.isEnabled()) {
                 ((Buffer)CheatBreaker.getInstance().getModManager().nametags.modelviewBuffer).rewind();
-                GL11.glGetFloat(2982, CheatBreaker.getInstance().getModManager().nametags.modelviewBuffer);
+                GLCompat.glGetFloat(2982, CheatBreaker.getInstance().getModManager().nametags.modelviewBuffer);
                 ((Buffer)CheatBreaker.getInstance().getModManager().nametags.projectionBuffer).rewind();
-                GL11.glGetFloat(2983, CheatBreaker.getInstance().getModManager().nametags.projectionBuffer);
+                GLCompat.glGetFloat(2983, CheatBreaker.getInstance().getModManager().nametags.projectionBuffer);
             }
 
             if (CheatBreaker.getInstance().getModManager().teamManager.isActive()) {
                 ((Buffer)CheatBreaker.getInstance().getModManager().teamManager.modelViewMatrix).rewind();
-                GL11.glGetFloat(2982, CheatBreaker.getInstance().getModManager().teamManager.modelViewMatrix);
+                GLCompat.glGetFloat(2982, CheatBreaker.getInstance().getModManager().teamManager.modelViewMatrix);
                 ((Buffer)CheatBreaker.getInstance().getModManager().teamManager.projectionMatrix).rewind();
-                GL11.glGetFloat(2983, CheatBreaker.getInstance().getModManager().teamManager.projectionMatrix);
+                GLCompat.glGetFloat(2983, CheatBreaker.getInstance().getModManager().teamManager.projectionMatrix);
             }
 
             WrUpdates.pauseBackgroundUpdates();
@@ -1516,10 +1518,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 RenderHelper.disableStandardItemLighting();
             }
 
-            GL11.glDepthMask(true);
-            GL11.glEnable(2884);
-            GL11.glDisable(3042);
-            GL11.glDisable(2912);
+            GLCompat.glDepthMask(true);
+            GLCompat.glEnable(2884);
+            GLCompat.glDisable(3042);
+            GLCompat.glDisable(2912);
             if (renderViewEntity.posY >= 128.0 + this.mc.gameSettings.ofCloudsHeight * 128.0F) {
                 this.mc.mcProfiler.endStartSection("aboveClouds");
                 this.renderCloudsCheck(renderGlobal, f);
@@ -1539,7 +1541,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                     Shaders.renderCompositeFinal();
                 }
 
-                GL11.glClear(256);
+                GLCompat.glClear(256);
                 if (isShaders) {
                     ShadersRender.renderFPOverlay(this, f2, i);
                 } else {
@@ -1557,16 +1559,16 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             }
         }
 
-        GL11.glColorMask(true, true, true, false);
+        GLCompat.glColorMask(true, true, true, false);
         this.mc.mcProfiler.endSection();
     }
 
     public void renderCloudsCheck(RenderGlobal renderGlobal, float f) {
         if (this.mc.gameSettings.shouldRenderClouds() && Shaders.shouldRenderClouds(this.mc.gameSettings)) {
             this.mc.mcProfiler.endStartSection("clouds");
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.setupFog(0, f);
-            GL11.glEnable(2912);
+            GLCompat.glEnable(2912);
             if (Config.isShaders()) {
                 Shaders.beginClouds();
             }
@@ -1576,9 +1578,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 Shaders.endClouds();
             }
 
-            GL11.glDisable(2912);
+            GLCompat.glDisable(2912);
             this.setupFog(1, f);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 
@@ -1696,11 +1698,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             int n2 = MathHelper.floor_double(renderViewEntity.posY);
             int n3 = MathHelper.floor_double(renderViewEntity.posZ);
             Tessellator instance = Tessellator.instance;
-            GL11.glDisable(2884);
-            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-            GL11.glEnable(3042);
+            GLCompat.glDisable(2884);
+            GLCompat.glNormal3f(0.0F, 1.0F, 0.0F);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-            GL11.glAlphaFunc(516, 0.1F);
+            GLCompat.glAlphaFunc(516, 0.1F);
             double d = renderViewEntity.lastTickPosX + (renderViewEntity.posX - renderViewEntity.lastTickPosX) * f;
             double d2 = renderViewEntity.lastTickPosY + (renderViewEntity.posY - renderViewEntity.lastTickPosY) * f;
             double d3 = renderViewEntity.lastTickPosZ + (renderViewEntity.posZ - renderViewEntity.lastTickPosZ) * f;
@@ -1716,7 +1718,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 b = 10;
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
             for (int i = n3 - b; i <= n3 + b; i++) {
                 for (int j = n - b; j <= n + b; j++) {
@@ -1831,22 +1833,22 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 instance.draw();
             }
 
-            GL11.glEnable(2884);
-            GL11.glDisable(3042);
-            GL11.glAlphaFunc(516, 0.1F);
+            GLCompat.glEnable(2884);
+            GLCompat.glDisable(3042);
+            GLCompat.glAlphaFunc(516, 0.1F);
             this.disableLightmap(f);
         }
     }
 
     public void setupOverlayRendering() {
         ScaledResolution scaledResolution = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
-        GL11.glClear(256);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, scaledResolution.getScaledWidth_double(), scaledResolution.getScaledHeight_double(), 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+        GLCompat.glClear(256);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glLoadIdentity();
+        GLCompat.glOrtho(0.0, scaledResolution.getScaledWidth_double(), scaledResolution.getScaledHeight_double(), 0.0, 1000.0, 3000.0);
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glLoadIdentity();
+        GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
     }
 
     public void updateFogColor(float f) {
@@ -2004,7 +2006,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         if (Config.isShaders()) {
             Shaders.setClearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
         } else {
-            GL11.glClearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
+            GLCompat.glClearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
         }
     }
 
@@ -2017,33 +2019,33 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         }
 
         if (n == 999) {
-            GL11.glFog(2918, this.setFogColorBuffer(0.0F, 0.0F, 0.0F, 1.0F));
+            GLCompat.glFog(2918, this.setFogColorBuffer(0.0F, 0.0F, 0.0F, 1.0F));
             if (Config.isShaders()) {
                 Shaders.sglFogi(2917, 9729);
             } else {
-                GL11.glFogi(2917, 9729);
+                GLCompat.glFogi(2917, 9729);
             }
 
-            GL11.glFogf(2915, 0.0F);
-            GL11.glFogf(2916, 8.0F);
-            if (GLContext.getCapabilities().GL_NV_fog_distance) {
+            GLCompat.glFogf(2915, 0.0F);
+            GLCompat.glFogf(2916, 8.0F);
+            if (GLCapabilities.getCapabilities().GL_NV_fog_distance) {
                 if (Config.isShaders()) {
                     Shaders.sglFogi(34138, 34139);
                 } else {
-                    GL11.glFogi(34138, 34139);
+                    GLCompat.glFogi(34138, 34139);
                 }
             }
 
-            GL11.glFogf(2915, 0.0F);
+            GLCompat.glFogf(2915, 0.0F);
         } else {
-            GL11.glFog(2918, this.setFogColorBuffer(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 1.0F));
-            GL11.glNormal3f(0.0F, -1.0F, 0.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glFog(2918, this.setFogColorBuffer(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 1.0F));
+            GLCompat.glNormal3f(0.0F, -1.0F, 0.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             Block blockAtEntityViewpoint = ActiveRenderInfo.getBlockAtEntityViewpoint(this.mc.theWorld, renderViewEntity, f);
             Object newInstance = Reflector.newInstance(Reflector.EntityViewRenderEvent_FogDensity_Constructor, this, renderViewEntity, blockAtEntityViewpoint, f, 0.1F);
             if (Reflector.postForgeBusEvent(newInstance)) {
                 float fieldValueFloat = Reflector.getFieldValueFloat(newInstance, Reflector.EntityViewRenderEvent_FogDensity_density, 0.0F);
-                GL11.glFogf(2914, fieldValueFloat);
+                GLCompat.glFogf(2914, fieldValueFloat);
             } else if (renderViewEntity.isPotionActive(Potion.blindness)) {
                 float f2 = 5.0F;
                 int duration = renderViewEntity.getActivePotionEffect(Potion.blindness).getDuration();
@@ -2054,56 +2056,56 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 if (Config.isShaders()) {
                     Shaders.sglFogi(2917, 9729);
                 } else {
-                    GL11.glFogi(2917, 9729);
+                    GLCompat.glFogi(2917, 9729);
                 }
 
                 if (n < 0) {
-                    GL11.glFogf(2915, 0.0F);
-                    GL11.glFogf(2916, f2 * 0.8F);
+                    GLCompat.glFogf(2915, 0.0F);
+                    GLCompat.glFogf(2916, f2 * 0.8F);
                 } else {
-                    GL11.glFogf(2915, f2 * 0.25F);
-                    GL11.glFogf(2916, f2);
+                    GLCompat.glFogf(2915, f2 * 0.25F);
+                    GLCompat.glFogf(2916, f2);
                 }
 
                 if (Config.isFogFancy()) {
                     if (Config.isShaders()) {
                         Shaders.sglFogi(34138, 34139);
                     } else {
-                        GL11.glFogi(34138, 34139);
+                        GLCompat.glFogi(34138, 34139);
                     }
                 }
             } else if (this.cloudFog) {
                 if (Config.isShaders()) {
                     Shaders.sglFogi(2917, 2048);
                 } else {
-                    GL11.glFogi(2917, 2048);
+                    GLCompat.glFogi(2917, 2048);
                 }
 
-                GL11.glFogf(2914, 0.1F);
+                GLCompat.glFogf(2914, 0.1F);
             } else if (blockAtEntityViewpoint.getMaterial() == Material.water) {
                 if (Config.isShaders()) {
                     Shaders.sglFogi(2917, 2048);
                 } else {
-                    GL11.glFogi(2917, 2048);
+                    GLCompat.glFogi(2917, 2048);
                 }
 
                 if (renderViewEntity.isPotionActive(Potion.waterBreathing)) {
-                    GL11.glFogf(2914, 0.05F);
+                    GLCompat.glFogf(2914, 0.05F);
                 } else {
-                    GL11.glFogf(2914, 0.1F - EnchantmentHelper.getRespiration(renderViewEntity) * 0.03F);
+                    GLCompat.glFogf(2914, 0.1F - EnchantmentHelper.getRespiration(renderViewEntity) * 0.03F);
                 }
 
                 if (Config.isClearWater()) {
-                    GL11.glFogf(2914, 0.02F);
+                    GLCompat.glFogf(2914, 0.02F);
                 }
             } else if (blockAtEntityViewpoint.getMaterial() == Material.lava) {
                 if (Config.isShaders()) {
                     Shaders.sglFogi(2917, 2048);
                 } else {
-                    GL11.glFogi(2917, 2048);
+                    GLCompat.glFogi(2917, 2048);
                 }
 
-                GL11.glFogf(2914, 2.0F);
+                GLCompat.glFogf(2914, 2.0F);
             } else {
                 float farPlaneDistance = this.farPlaneDistance;
                 this.fogStandard = true;
@@ -2130,23 +2132,23 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 if (Config.isShaders()) {
                     Shaders.sglFogi(2917, 9729);
                 } else {
-                    GL11.glFogi(2917, 9729);
+                    GLCompat.glFogi(2917, 9729);
                 }
 
                 if (n < 0) {
-                    GL11.glFogf(2915, 0.0F);
-                    GL11.glFogf(2916, farPlaneDistance);
+                    GLCompat.glFogf(2915, 0.0F);
+                    GLCompat.glFogf(2916, farPlaneDistance);
                 } else {
-                    GL11.glFogf(2915, farPlaneDistance * Config.getFogStart());
-                    GL11.glFogf(2916, farPlaneDistance);
+                    GLCompat.glFogf(2915, farPlaneDistance * Config.getFogStart());
+                    GLCompat.glFogf(2916, farPlaneDistance);
                 }
 
-                if (GLContext.getCapabilities().GL_NV_fog_distance) {
+                if (GLCapabilities.getCapabilities().GL_NV_fog_distance) {
                     if (Config.isFogFancy()) {
                         if (Config.isShaders()) {
                             Shaders.sglFogi(34138, 34139);
                         } else {
-                            GL11.glFogi(34138, 34139);
+                            GLCompat.glFogi(34138, 34139);
                         }
                     }
 
@@ -2154,22 +2156,22 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                         if (Config.isShaders()) {
                             Shaders.sglFogi(34138, 34140);
                         } else {
-                            GL11.glFogi(34138, 34140);
+                            GLCompat.glFogi(34138, 34140);
                         }
                     }
                 }
 
                 if (this.mc.theWorld.provider.doesXZShowFog((int)renderViewEntity.posX, (int)renderViewEntity.posZ)) {
                     farPlaneDistance = this.farPlaneDistance;
-                    GL11.glFogf(2915, farPlaneDistance * 0.05F);
-                    GL11.glFogf(2916, farPlaneDistance);
+                    GLCompat.glFogf(2915, farPlaneDistance * 0.05F);
+                    GLCompat.glFogf(2916, farPlaneDistance);
                 }
 
                 Reflector.postForgeBusEvent(Reflector.newInstance(Reflector.EntityViewRenderEvent_RenderFogEvent_Constructor, this, renderViewEntity, blockAtEntityViewpoint, f, n, farPlaneDistance));
             }
 
-            GL11.glEnable(2903);
-            GL11.glColorMaterial(1028, 4608);
+            GLCompat.glEnable(2903);
+            GLCompat.glColorMaterial(1028, 4608);
         }
     }
 
@@ -2260,18 +2262,18 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             this.frameTimes[n] = nanoTime - this.prevFrameTimeNano;
             this.numRecordedFrameTimes++;
             this.prevFrameTimeNano = nanoTime;
-            GL11.glClear(256);
-            GL11.glMatrixMode(5889);
-            GL11.glPushMatrix();
-            GL11.glEnable(2903);
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, this.mc.displayWidth, this.mc.displayHeight, 0.0, 1000.0, 3000.0);
-            GL11.glMatrixMode(5888);
-            GL11.glPushMatrix();
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-            GL11.glLineWidth(1.0F);
-            GL11.glDisable(3553);
+            GLCompat.glClear(256);
+            GLCompat.glMatrixMode(5889);
+            GLCompat.glPushMatrix();
+            GLCompat.glEnable(2903);
+            GLCompat.glLoadIdentity();
+            GLCompat.glOrtho(0.0, this.mc.displayWidth, this.mc.displayHeight, 0.0, 1000.0, 3000.0);
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glPushMatrix();
+            GLCompat.glLoadIdentity();
+            GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
+            GLCompat.glLineWidth(1.0F);
+            GLCompat.glDisable(3553);
             Tessellator instance = Tessellator.instance;
             instance.startDrawing(1);
 
@@ -2303,11 +2305,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             }
 
             instance.draw();
-            GL11.glMatrixMode(5889);
-            GL11.glPopMatrix();
-            GL11.glMatrixMode(5888);
-            GL11.glPopMatrix();
-            GL11.glEnable(3553);
+            GLCompat.glMatrixMode(5889);
+            GLCompat.glPopMatrix();
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glPopMatrix();
+            GLCompat.glEnable(3553);
         }
     }
 
@@ -2316,9 +2318,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             long currentTimeMillis = System.currentTimeMillis();
             if (currentTimeMillis > this.lastErrorCheckTimeMs + 10000L) {
                 this.lastErrorCheckTimeMs = currentTimeMillis;
-                int glGetError = GL11.glGetError();
+                int glGetError = GLCompat.glGetError();
                 if (glGetError != 0) {
-                    String gluErrorString = GLU.gluErrorString(glGetError);
+                    String gluErrorString = GluCompat.gluErrorString(glGetError);
                     ChatComponentText chatComponentText = new ChatComponentText(I18n.format("of.message.openglError", glGetError, gluErrorString));
                     this.mc.ingameGUI.getChatGUI().printChatMessage(chatComponentText);
                 }
@@ -2421,10 +2423,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             float f3 = -(renderViewEntity.distanceWalkedModified + f2 * f);
             float f4 = renderViewEntity.prevCameraYaw + (renderViewEntity.cameraYaw - renderViewEntity.prevCameraYaw) * f;
             float f5 = renderViewEntity.prevCameraPitch + (renderViewEntity.cameraPitch - renderViewEntity.prevCameraPitch) * f;
-            GL11.glTranslatef(MathHelper.sin(f3 * (float) Math.PI) * f4 * 0.5F * floatValue2, -Math.abs(MathHelper.cos(f3 * (float) Math.PI) * f4 * floatValue3), 0.0F);
-            GL11.glRotatef(MathHelper.sin(f3 * (float) Math.PI) * f4 * 3.0F * floatValue2, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(Math.abs(MathHelper.cos(f3 * (float) Math.PI - 0.2F) * f4) * 5.0F * floatValue3, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(f5 * floatValue4, 1.0F, 0.0F, 0.0F);
+            GLCompat.glTranslatef(MathHelper.sin(f3 * (float) Math.PI) * f4 * 0.5F * floatValue2, -Math.abs(MathHelper.cos(f3 * (float) Math.PI) * f4 * floatValue3), 0.0F);
+            GLCompat.glRotatef(MathHelper.sin(f3 * (float) Math.PI) * f4 * 3.0F * floatValue2, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(Math.abs(MathHelper.cos(f3 * (float) Math.PI - 0.2F) * f4) * 5.0F * floatValue3, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(f5 * floatValue4, 1.0F, 0.0F, 0.0F);
         }
     }
 
@@ -2461,11 +2463,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             this.farPlaneDistance *= 0.83F;
         }
 
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glLoadIdentity();
         float f2 = 0.07F;
         if (this.mc.gameSettings.anaglyph) {
-            GL11.glTranslatef(-(n * 2 - 1) * f2, 0.0F, 0.0F);
+            GLCompat.glTranslatef(-(n * 2 - 1) * f2, 0.0F, 0.0F);
         }
 
         float f3 = this.farPlaneDistance * 2.0F;
@@ -2478,20 +2480,20 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         }
 
         if (this.cameraZoom != 1.0) {
-            GL11.glTranslatef((float)this.cameraYaw, (float)(-this.cameraPitch), 0.0F);
-            GL11.glScaled(this.cameraZoom, this.cameraZoom, 1.0);
+            GLCompat.glTranslatef((float)this.cameraYaw, (float)(-this.cameraPitch), 0.0F);
+            GLCompat.glScaled(this.cameraZoom, this.cameraZoom, 1.0);
         }
 
-        Project.gluPerspective(this.getFOVModifier(f, true), (float)this.mc.displayWidth / this.mc.displayHeight, 0.05F, f3);
+        GluCompat.gluPerspective(this.getFOVModifier(f, true), (float)this.mc.displayWidth / this.mc.displayHeight, 0.05F, f3);
         if (this.mc.playerController.enableEverythingIsScrewedUpMode()) {
             float f4 = 0.6666667F;
-            GL11.glScalef(1.0F, f4, 1.0F);
+            GLCompat.glScalef(1.0F, f4, 1.0F);
         }
 
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glLoadIdentity();
         if (this.mc.gameSettings.anaglyph) {
-            GL11.glTranslatef((n * 2 - 1) * 0.1F, 0.0F, 0.0F);
+            GLCompat.glTranslatef((n * 2 - 1) * 0.1F, 0.0F, 0.0F);
         }
 
         this.hurtCameraEffect(f);
@@ -2508,9 +2510,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
             float f5 = 5.0F / (f4 * f4 + 5.0F) - f4 * 0.04F;
             f5 *= f5;
-            GL11.glRotatef((this.rendererUpdateCount + f) * b, 0.0F, 1.0F, 1.0F);
-            GL11.glScalef(1.0F / f5, 1.0F, 1.0F);
-            GL11.glRotatef(-(this.rendererUpdateCount + f) * b, 0.0F, 1.0F, 1.0F);
+            GLCompat.glRotatef((this.rendererUpdateCount + f) * b, 0.0F, 1.0F, 1.0F);
+            GLCompat.glScalef(1.0F / f5, 1.0F, 1.0F);
+            GLCompat.glRotatef(-(this.rendererUpdateCount + f) * b, 0.0F, 1.0F, 1.0F);
         }
 
         if (flag) {
@@ -2522,23 +2524,23 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         if (this.debugViewDirection > 0) {
             int n2 = this.debugViewDirection - 1;
             if (n2 == 1) {
-                GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
             }
 
             if (n2 == 2) {
-                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
             }
 
             if (n2 == 3) {
-                GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             }
 
             if (n2 == 4) {
-                GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
             }
 
             if (n2 == 5) {
-                GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
             }
         }
     }

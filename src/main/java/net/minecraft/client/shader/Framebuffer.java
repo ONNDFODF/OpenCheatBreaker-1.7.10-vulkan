@@ -1,5 +1,7 @@
 package net.minecraft.client.shader;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.ByteBuffer;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
@@ -46,7 +48,7 @@ public class Framebuffer {
             this.framebufferWidth = n;
             this.framebufferHeight = n2;
         } else {
-            GL11.glEnable(2929);
+            GLCompat.glEnable(2929);
             if (this.framebufferObject >= 0) {
                 this.deleteFramebuffer();
             }
@@ -94,8 +96,8 @@ public class Framebuffer {
             }
 
             this.setFramebufferFilter(9728);
-            GL11.glBindTexture(3553, this.framebufferTexture);
-            GL11.glTexImage2D(3553, 0, 32856, this.framebufferTextureWidth, this.framebufferTextureHeight, 0, 6408, 5121, (ByteBuffer)null);
+            GLCompat.glBindTexture(3553, this.framebufferTexture);
+            GLCompat.glTexImage2D(3553, 0, 32856, this.framebufferTextureWidth, this.framebufferTextureHeight, 0, 6408, 5121, (ByteBuffer)null);
             OpenGlHelper.advancedBindFramebuffer(OpenGlHelper.framebuffer, this.framebufferObject);
             OpenGlHelper.advancedFrameBufferTexture2D(OpenGlHelper.framebuffer, OpenGlHelper.colorAttachment, 3553, this.framebufferTexture, 0);
             if (this.useDepth) {
@@ -112,12 +114,12 @@ public class Framebuffer {
     public void setFramebufferFilter(int n) {
         if (OpenGlHelper.isFramebufferEnabled()) {
             this.framebufferFilter = n;
-            GL11.glBindTexture(3553, this.framebufferTexture);
-            GL11.glTexParameterf(3553, 10241, n);
-            GL11.glTexParameterf(3553, 10240, n);
-            GL11.glTexParameterf(3553, 10242, 10496.0F);
-            GL11.glTexParameterf(3553, 10243, 10496.0F);
-            GL11.glBindTexture(3553, 0);
+            GLCompat.glBindTexture(3553, this.framebufferTexture);
+            GLCompat.glTexParameterf(3553, 10241, n);
+            GLCompat.glTexParameterf(3553, 10240, n);
+            GLCompat.glTexParameterf(3553, 10242, 10496.0F);
+            GLCompat.glTexParameterf(3553, 10243, 10496.0F);
+            GLCompat.glBindTexture(3553, 0);
         }
     }
 
@@ -140,13 +142,13 @@ public class Framebuffer {
 
     public void bindFramebufferTexture() {
         if (OpenGlHelper.isFramebufferEnabled()) {
-            GL11.glBindTexture(3553, this.framebufferTexture);
+            GLCompat.glBindTexture(3553, this.framebufferTexture);
         }
     }
 
     public void unbindFramebufferTexture() {
         if (OpenGlHelper.isFramebufferEnabled()) {
-            GL11.glBindTexture(3553, 0);
+            GLCompat.glBindTexture(3553, 0);
         }
     }
 
@@ -154,7 +156,7 @@ public class Framebuffer {
         if (OpenGlHelper.isFramebufferEnabled()) {
             OpenGlHelper.advancedBindFramebuffer(OpenGlHelper.framebuffer, this.framebufferObject);
             if (flag) {
-                GL11.glViewport(0, 0, this.framebufferWidth, this.framebufferHeight);
+                GLCompat.glViewport(0, 0, this.framebufferWidth, this.framebufferHeight);
             }
         }
     }
@@ -176,39 +178,39 @@ public class Framebuffer {
         if (OpenGlHelper.isFramebufferEnabled()) {
             // blit 会被 scissor 裁剪（OpenGL 4.6 Core §18.3.1：blit 只受 pixel ownership / scissor / sRGB 影响），
             // 所以在走 blit 路径前必须把 scissor 关掉，结束后恢复。
-            boolean scissorWasEnabled = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+            boolean scissorWasEnabled = GLCompat.glIsEnabled(GL11.GL_SCISSOR_TEST);
             if (scissorWasEnabled) {
-                GL11.glDisable(GL11.GL_SCISSOR_TEST);
+                GLCompat.glDisable(GL11.GL_SCISSOR_TEST);
             }
 
             if (hardwareBlitState != 2 && this.tryHardwareBlit(n, n2)) {
                 if (scissorWasEnabled) {
-                    GL11.glEnable(GL11.GL_SCISSOR_TEST);
+                    GLCompat.glEnable(GL11.GL_SCISSOR_TEST);
                 }
 
                 return;
             }
 
             if (scissorWasEnabled) {
-                GL11.glEnable(GL11.GL_SCISSOR_TEST);
+                GLCompat.glEnable(GL11.GL_SCISSOR_TEST);
             }
 
-            GL11.glColorMask(true, true, true, false);
-            GL11.glDisable(2929);
-            GL11.glDepthMask(false);
-            GL11.glMatrixMode(5889);
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, n, n2, 0.0, 1000.0, 3000.0);
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-            GL11.glViewport(0, 0, n, n2);
-            GL11.glEnable(3553);
-            GL11.glDisable(2896);
-            GL11.glDisable(3008);
-            GL11.glDisable(3042);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(2903);
+            GLCompat.glColorMask(true, true, true, false);
+            GLCompat.glDisable(2929);
+            GLCompat.glDepthMask(false);
+            GLCompat.glMatrixMode(5889);
+            GLCompat.glLoadIdentity();
+            GLCompat.glOrtho(0.0, n, n2, 0.0, 1000.0, 3000.0);
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glLoadIdentity();
+            GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
+            GLCompat.glViewport(0, 0, n, n2);
+            GLCompat.glEnable(3553);
+            GLCompat.glDisable(2896);
+            GLCompat.glDisable(3008);
+            GLCompat.glDisable(3042);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glEnable(2903);
             this.bindFramebufferTexture();
             float f = n;
             float f2 = n2;
@@ -223,8 +225,8 @@ public class Framebuffer {
             instance.addVertexWithUV(0.0, 0.0, 0.0, 0.0, f4);
             instance.draw();
             this.unbindFramebufferTexture();
-            GL11.glDepthMask(true);
-            GL11.glColorMask(true, true, true, true);
+            GLCompat.glDepthMask(true);
+            GLCompat.glColorMask(true, true, true, true);
         }
     }
 
@@ -244,9 +246,9 @@ public class Framebuffer {
      */
     private boolean tryHardwareBlit(int n, int n2) {
         try {
-            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, this.framebufferObject);
-            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, 0);
-            GL30.glBlitFramebuffer(
+            GLCompat.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, this.framebufferObject);
+            GLCompat.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, 0);
+            GLCompat.glBlitFramebuffer(
                 0,
                 0,
                 this.framebufferTextureWidth,
@@ -262,15 +264,15 @@ public class Framebuffer {
             // FBO 的 clear alpha 是 0（构造函数里 framebufferColor[3] = 0），blit 会原样搬进 backbuffer，
             // 而 GUI 的半透明背景依赖 backbuffer 的 alpha 为 1。blit 不看 colorMask，
             // 所以这里用 glColorMask + glClear 单独把 alpha 补成 1，RGB 不受影响。
-            GL11.glColorMask(false, false, false, true);
-            GL11.glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
-            GL11.glColorMask(true, true, true, true);
+            GLCompat.glColorMask(false, false, false, true);
+            GLCompat.glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glClear(GL11.GL_COLOR_BUFFER_BIT);
+            GLCompat.glColorMask(true, true, true, true);
 
-            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0);
+            GLCompat.glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0);
 
             if (hardwareBlitState == 0) {
-                if (GL11.glGetError() != GL11.GL_NO_ERROR) {
+                if (GLCompat.glGetError() != GL11.GL_NO_ERROR) {
                     hardwareBlitState = 2;
                     return false;
                 }
@@ -283,7 +285,7 @@ public class Framebuffer {
             hardwareBlitState = 2;
 
             try {
-                GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0);
+                GLCompat.glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0);
             } catch (Throwable ignored) {
             }
 
@@ -293,14 +295,14 @@ public class Framebuffer {
 
     public void framebufferClear() {
         this.bindFramebuffer(true);
-        GL11.glClearColor(this.framebufferColor[0], this.framebufferColor[1], this.framebufferColor[2], this.framebufferColor[3]);
+        GLCompat.glClearColor(this.framebufferColor[0], this.framebufferColor[1], this.framebufferColor[2], this.framebufferColor[3]);
         int n = 16384;
         if (this.useDepth) {
-            GL11.glClearDepth(1.0);
+            GLCompat.glClearDepth(1.0);
             n |= 256;
         }
 
-        GL11.glClear(n);
+        GLCompat.glClear(n);
         this.unbindFramebuffer();
     }
 }

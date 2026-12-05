@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.util.ChatAllowedCharacters;
 import org.lwjgl.opengl.GL11;
@@ -381,18 +383,18 @@ public class GuiTextField extends Gui {
         }
 
         Tessellator instance = Tessellator.instance;
-        GL11.glColor4f(0.0F, 0.0F, 255.0F, 255.0F);
-        GL11.glDisable(3553);
-        GL11.glEnable(3058);
-        GL11.glLogicOp(5387);
+        GLCompat.glColor4f(0.0F, 0.0F, 255.0F, 255.0F);
+        GLCompat.glDisable(3553);
+        GLCompat.glEnable(3058);
+        GLCompat.glLogicOp(5387);
         instance.startDrawingQuads();
         instance.addVertex(n, n4, 0.0);
         instance.addVertex(n3, n4, 0.0);
         instance.addVertex(n3, n2, 0.0);
         instance.addVertex(n, n2, 0.0);
         instance.draw();
-        GL11.glDisable(3058);
-        GL11.glEnable(3553);
+        GLCompat.glDisable(3058);
+        GLCompat.glEnable(3553);
     }
 
     public void setMaxStringLength(int n) {

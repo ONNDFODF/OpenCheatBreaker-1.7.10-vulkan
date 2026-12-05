@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.tileentity.TileEntity;
@@ -20,16 +22,16 @@ public class TileEntityBeaconRenderer extends TileEntitySpecialRenderer {
                 Shaders.beginBeacon();
             }
 
-            GL11.glAlphaFunc(516, 0.1F);
+            GLCompat.glAlphaFunc(516, 0.1F);
             if (shouldBeamRender > 0.0F) {
                 Tessellator instance = Tessellator.instance;
                 this.bindTexture(beaconBeam);
-                GL11.glTexParameterf(3553, 10242, 10497.0F);
-                GL11.glTexParameterf(3553, 10243, 10497.0F);
-                GL11.glDisable(2896);
-                GL11.glDisable(2884);
-                GL11.glDisable(3042);
-                GL11.glDepthMask(true);
+                GLCompat.glTexParameterf(3553, 10242, 10497.0F);
+                GLCompat.glTexParameterf(3553, 10243, 10497.0F);
+                GLCompat.glDisable(2896);
+                GLCompat.glDisable(2884);
+                GLCompat.glDisable(3042);
+                GLCompat.glDepthMask(true);
                 OpenGlHelper.glBlendFunc(770, 1, 1, 0);
                 float f2 = (float)tileEntityBeacon.getWorld().getTotalWorldTime() + f;
                 float f3 = -f2 * 0.2F - MathHelper.floor_float(-f2 * 0.1F);
@@ -68,9 +70,9 @@ public class TileEntityBeaconRenderer extends TileEntitySpecialRenderer {
                 instance.addVertexWithUV(d + d6, d2, d3 + d7, d15, d17);
                 instance.addVertexWithUV(d + d6, d2 + d14, d3 + d7, d15, d18);
                 instance.draw();
-                GL11.glEnable(3042);
+                GLCompat.glEnable(3042);
                 OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-                GL11.glDepthMask(false);
+                GLCompat.glDepthMask(false);
                 instance.startDrawingQuads();
                 instance.setColorRGBA(255, 255, 255, 32);
                 double d19 = 0.2;
@@ -103,9 +105,9 @@ public class TileEntityBeaconRenderer extends TileEntitySpecialRenderer {
                 instance.addVertexWithUV(d + d19, d2, d3 + d20, d28, d30);
                 instance.addVertexWithUV(d + d19, d2 + d27, d3 + d20, d28, d31);
                 instance.draw();
-                GL11.glEnable(2896);
-                GL11.glEnable(3553);
-                GL11.glDepthMask(true);
+                GLCompat.glEnable(2896);
+                GLCompat.glEnable(3553);
+                GLCompat.glDepthMask(true);
             }
 
             if (Config.isShaders()) {

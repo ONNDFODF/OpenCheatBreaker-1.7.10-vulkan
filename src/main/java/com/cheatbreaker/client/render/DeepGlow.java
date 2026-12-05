@@ -1,5 +1,9 @@
 package com.cheatbreaker.client.render;
 
+import yt.ren.astatine.render.GLCapabilities;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.Logging;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -12,7 +16,6 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GLContext;
 
 /**
  * 移植自 DangoMusic {@code legacy/src/main/kotlin/me/sorihiko/dango/lyrics/DeepGlow.kt}。
@@ -143,18 +146,18 @@ public final class DeepGlow {
     /* ------------------------------------------------------------------ */
 
     private static int compile(int type, String src) {
-        int id = GL20.glCreateShader(type);
+        int id = GLCompat.glCreateShader(type);
         // LWJGL 2 的字符串重载会截掉多字节字符的高字节，让驱动提前读到源码末尾，所以统一走 UTF-8 字节缓冲。
         byte[] bytes = src.getBytes(StandardCharsets.UTF_8);
         ByteBuffer source = BufferUtils.createByteBuffer(bytes.length);
         source.put(bytes);
         source.flip();
-        GL20.glShaderSource(id, source);
-        GL20.glCompileShader(id);
+        GLCompat.glShaderSource(id, source);
+        GLCompat.glCompileShader(id);
 
-        if (GL20.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE) {
-            String log = GL20.glGetShaderInfoLog(id, 4096);
-            GL20.glDeleteShader(id);
+        if (GLCompat.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE) {
+            String log = GLCompat.glGetShaderInfoLog(id, 4096);
+            GLCompat.glDeleteShader(id);
             throw new IllegalStateException("DeepGlow shader compile failed: " + log);
         }
 
@@ -164,15 +167,15 @@ public final class DeepGlow {
     private static int program(String frag) {
         int vs = compile(GL20.GL_VERTEX_SHADER, VERT);
         int fs = compile(GL20.GL_FRAGMENT_SHADER, frag);
-        int p = GL20.glCreateProgram();
-        GL20.glAttachShader(p, vs);
-        GL20.glAttachShader(p, fs);
-        GL20.glLinkProgram(p);
-        GL20.glDeleteShader(vs);
-        GL20.glDeleteShader(fs);
+        int p = GLCompat.glCreateProgram();
+        GLCompat.glAttachShader(p, vs);
+        GLCompat.glAttachShader(p, fs);
+        GLCompat.glLinkProgram(p);
+        GLCompat.glDeleteShader(vs);
+        GLCompat.glDeleteShader(fs);
 
-        if (GL20.glGetProgrami(p, GL20.GL_LINK_STATUS) == GL11.GL_FALSE) {
-            throw new IllegalStateException("DeepGlow shader link failed: " + GL20.glGetProgramInfoLog(p, 4096));
+        if (GLCompat.glGetProgrami(p, GL20.GL_LINK_STATUS) == GL11.GL_FALSE) {
+            throw new IllegalStateException("DeepGlow shader link failed: " + GLCompat.glGetProgramInfoLog(p, 4096));
         }
 
         return p;
@@ -191,14 +194,14 @@ public final class DeepGlow {
             this.progDown = program(DOWN);
             this.progUp = program(UP);
             this.progComp = program(COMPOSITE);
-            this.locDownTex = GL20.glGetUniformLocation(this.progDown, "tex");
-            this.locDownTexel = GL20.glGetUniformLocation(this.progDown, "texel");
-            this.locUpTex = GL20.glGetUniformLocation(this.progUp, "tex");
-            this.locUpTexel = GL20.glGetUniformLocation(this.progUp, "texel");
-            this.locUpIntensity = GL20.glGetUniformLocation(this.progUp, "intensity");
-            this.locCompTex = GL20.glGetUniformLocation(this.progComp, "tex");
-            this.locCompTint = GL20.glGetUniformLocation(this.progComp, "tint");
-            this.locCompExposure = GL20.glGetUniformLocation(this.progComp, "exposure");
+            this.locDownTex = GLCompat.glGetUniformLocation(this.progDown, "tex");
+            this.locDownTexel = GLCompat.glGetUniformLocation(this.progDown, "texel");
+            this.locUpTex = GLCompat.glGetUniformLocation(this.progUp, "tex");
+            this.locUpTexel = GLCompat.glGetUniformLocation(this.progUp, "texel");
+            this.locUpIntensity = GLCompat.glGetUniformLocation(this.progUp, "intensity");
+            this.locCompTex = GLCompat.glGetUniformLocation(this.progComp, "tex");
+            this.locCompTint = GLCompat.glGetUniformLocation(this.progComp, "tint");
+            this.locCompExposure = GLCompat.glGetUniformLocation(this.progComp, "exposure");
             return true;
         } catch (Throwable throwable) {
             Logging.warnTagged("Lyrics", "DeepGlow disabled: %s", throwable);
@@ -213,7 +216,7 @@ public final class DeepGlow {
     private boolean useFloat() {
         if (this.floatFormat == null) {
             try {
-                org.lwjgl.opengl.ContextCapabilities caps = GLContext.getCapabilities();
+                org.lwjgl.opengl.ContextCapabilities caps = GLCapabilities.getCapabilities();
                 this.floatFormat = caps.OpenGL30 || caps.GL_ARB_texture_float;
             } catch (Throwable throwable) {
                 this.floatFormat = Boolean.FALSE;
@@ -224,14 +227,14 @@ public final class DeepGlow {
     }
 
     private static int newTexture(int w, int h, boolean hdr) {
-        int id = GL11.glGenTextures();
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+        int id = GLCompat.glGenTextures();
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, id);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
         int internal = hdr ? 0x881A /* GL_RGBA16F */ : GL11.GL_RGBA8;
-        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, internal, w, h, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (ByteBuffer)null);
+        GLCompat.glTexImage2D(GL11.GL_TEXTURE_2D, 0, internal, w, h, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (ByteBuffer)null);
         return id;
     }
 
@@ -244,7 +247,7 @@ public final class DeepGlow {
 
     private void release() {
         if (this.maskTex != 0) {
-            GL11.glDeleteTextures(this.maskTex);
+            GLCompat.glDeleteTextures(this.maskTex);
         }
 
         if (this.maskFbo != 0) {
@@ -253,7 +256,7 @@ public final class DeepGlow {
 
         for (int i = 0; i < LEVELS; i++) {
             if (this.levelTex[i] != 0) {
-                GL11.glDeleteTextures(this.levelTex[i]);
+                GLCompat.glDeleteTextures(this.levelTex[i]);
             }
 
             if (this.levelFbo[i] != 0) {
@@ -325,31 +328,31 @@ public final class DeepGlow {
         // glow 永远在 framebufferMc 内被调用，直接取它的句柄，省掉一次 glGetInteger（管线同步点）。
         this.savedFbo = mc.getFramebuffer().framebufferObject;
         this.savedViewport.clear();
-        GL11.glGetInteger(GL11.GL_VIEWPORT, this.savedViewport);
+        GLCompat.glGetInteger(GL11.GL_VIEWPORT, this.savedViewport);
 
         // prevTex 只有 ensureTargets 真的重建纹理时才会被顶掉；缓存命中时根本不用读。
         boolean rebuild = this.maskFbo == 0 || this.width != w || this.height != h;
         int prevTex = 0;
 
         if (rebuild) {
-            prevTex = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+            prevTex = GLCompat.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
         }
 
         this.ensureTargets(w, h);
 
         if (rebuild) {
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, prevTex);
+            GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, prevTex);
         }
 
         OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.maskFbo);
-        GL11.glViewport(0, 0, w, h);
+        GLCompat.glViewport(0, 0, w, h);
         // 清空画布要临时把清屏颜色设成透明黑，清完马上改回去：
         // MC 每帧开头用这个颜色（天空 / 雾的颜色）清屏，不改回去的话远处会露出一圈黑色
         this.savedClear.clear();
-        GL11.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, this.savedClear);
-        GL11.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
-        GL11.glClearColor(this.savedClear.get(0), this.savedClear.get(1), this.savedClear.get(2), this.savedClear.get(3));
+        GLCompat.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, this.savedClear);
+        GLCompat.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        GLCompat.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        GLCompat.glClearColor(this.savedClear.get(0), this.savedClear.get(1), this.savedClear.get(2), this.savedClear.get(3));
         this.active = true;
         return true;
     }
@@ -369,26 +372,26 @@ public final class DeepGlow {
         this.active = false;
         GlCaps.Saved caps = GlCaps.save();
 
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glDisable(GL11.GL_ALPHA_TEST);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
-        GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_FOG);
-        GL13.glActiveTexture(GL13.GL_TEXTURE0);
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glMatrixMode(GL11.GL_PROJECTION);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
+        GLCompat.glDisable(GL11.GL_DEPTH_TEST);
+        GLCompat.glDisable(GL11.GL_ALPHA_TEST);
+        GLCompat.glDisable(GL11.GL_CULL_FACE);
+        GLCompat.glDisable(GL11.GL_SCISSOR_TEST);
+        GLCompat.glDisable(GL11.GL_LIGHTING);
+        GLCompat.glDisable(GL11.GL_FOG);
+        GLCompat.glActiveTexture(GL13.GL_TEXTURE0);
+        GLCompat.glEnable(GL11.GL_TEXTURE_2D);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glMatrixMode(GL11.GL_PROJECTION);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
+        GLCompat.glMatrixMode(GL11.GL_MODELVIEW);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
 
         // 逐级缩小
-        GL11.glDisable(GL11.GL_BLEND);
-        GL20.glUseProgram(this.progDown);
-        GL20.glUniform1i(this.locDownTex, 0);
+        GLCompat.glDisable(GL11.GL_BLEND);
+        GLCompat.glUseProgram(this.progDown);
+        GLCompat.glUniform1i(this.locDownTex, 0);
         int texelDown = this.locDownTexel;
         int srcTex = this.maskTex;
         int srcW = this.width;
@@ -396,9 +399,9 @@ public final class DeepGlow {
 
         for (int i = 0; i < LEVELS; i++) {
             OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.levelFbo[i]);
-            GL11.glViewport(0, 0, this.levelW[i], this.levelH[i]);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, srcTex);
-            GL20.glUniform2f(texelDown, 1.0F / srcW, 1.0F / srcH);
+            GLCompat.glViewport(0, 0, this.levelW[i], this.levelH[i]);
+            GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, srcTex);
+            GLCompat.glUniform2f(texelDown, 1.0F / srcW, 1.0F / srcH);
             quad();
             srcTex = this.levelTex[i];
             srcW = this.levelW[i];
@@ -406,41 +409,41 @@ public final class DeepGlow {
         }
 
         // 逐级放大并叠加（加法混合）
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
-        GL20.glUseProgram(this.progUp);
-        GL20.glUniform1i(this.locUpTex, 0);
+        GLCompat.glEnable(GL11.GL_BLEND);
+        GLCompat.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
+        GLCompat.glUseProgram(this.progUp);
+        GLCompat.glUniform1i(this.locUpTex, 0);
         int texelUp = this.locUpTexel;
-        GL20.glUniform1f(this.locUpIntensity, 0.55F + Math.max(0.0F, Math.min(1.0F, spread)) * 0.6F);
+        GLCompat.glUniform1f(this.locUpIntensity, 0.55F + Math.max(0.0F, Math.min(1.0F, spread)) * 0.6F);
 
         for (int i = LEVELS - 2; i >= 0; i--) {
             OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.levelFbo[i]);
-            GL11.glViewport(0, 0, this.levelW[i], this.levelH[i]);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.levelTex[i + 1]);
-            GL20.glUniform2f(texelUp, 1.0F / this.levelW[i + 1], 1.0F / this.levelH[i + 1]);
+            GLCompat.glViewport(0, 0, this.levelW[i], this.levelH[i]);
+            GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, this.levelTex[i + 1]);
+            GLCompat.glUniform2f(texelUp, 1.0F / this.levelW[i + 1], 1.0F / this.levelH[i + 1]);
             quad();
         }
 
         // 合成到原来的画面上（加法混合）
         OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.savedFbo);
-        GL11.glViewport(
+        GLCompat.glViewport(
             this.savedViewport.get(0), this.savedViewport.get(1), this.savedViewport.get(2), this.savedViewport.get(3)
         );
-        GL20.glUseProgram(this.progComp);
-        GL20.glUniform1i(this.locCompTex, 0);
-        GL20.glUniform3f(this.locCompTint, r, g, b);
-        GL20.glUniform1f(this.locCompExposure, exposure);
-        GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.levelTex[0]);
+        GLCompat.glUseProgram(this.progComp);
+        GLCompat.glUniform1i(this.locCompTex, 0);
+        GLCompat.glUniform3f(this.locCompTint, r, g, b);
+        GLCompat.glUniform1f(this.locCompExposure, exposure);
+        GLCompat.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, this.levelTex[0]);
         quad();
 
-        GL20.glUseProgram(0);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glMatrixMode(GL11.GL_PROJECTION);
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glPopMatrix();
+        GLCompat.glUseProgram(0);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GLCompat.glMatrixMode(GL11.GL_PROJECTION);
+        GLCompat.glPopMatrix();
+        GLCompat.glMatrixMode(GL11.GL_MODELVIEW);
+        GLCompat.glPopMatrix();
         GlCaps.restore(caps);   // 原样恢复雾等开关，否则天边会露出黑底
     }
 
@@ -452,21 +455,21 @@ public final class DeepGlow {
 
         this.active = false;
         OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.savedFbo);
-        GL11.glViewport(
+        GLCompat.glViewport(
             this.savedViewport.get(0), this.savedViewport.get(1), this.savedViewport.get(2), this.savedViewport.get(3)
         );
     }
 
     private static void quad() {
-        GL11.glBegin(GL11.GL_QUADS);
-        GL11.glTexCoord2f(0.0F, 0.0F);
-        GL11.glVertex2f(-1.0F, -1.0F);
-        GL11.glTexCoord2f(1.0F, 0.0F);
-        GL11.glVertex2f(1.0F, -1.0F);
-        GL11.glTexCoord2f(1.0F, 1.0F);
-        GL11.glVertex2f(1.0F, 1.0F);
-        GL11.glTexCoord2f(0.0F, 1.0F);
-        GL11.glVertex2f(-1.0F, 1.0F);
-        GL11.glEnd();
+        GLCompat.glBegin(GL11.GL_QUADS);
+        GLCompat.glTexCoord2f(0.0F, 0.0F);
+        GLCompat.glVertex2f(-1.0F, -1.0F);
+        GLCompat.glTexCoord2f(1.0F, 0.0F);
+        GLCompat.glVertex2f(1.0F, -1.0F);
+        GLCompat.glTexCoord2f(1.0F, 1.0F);
+        GLCompat.glVertex2f(1.0F, 1.0F);
+        GLCompat.glTexCoord2f(0.0F, 1.0F);
+        GLCompat.glVertex2f(-1.0F, 1.0F);
+        GLCompat.glEnd();
     }
 }

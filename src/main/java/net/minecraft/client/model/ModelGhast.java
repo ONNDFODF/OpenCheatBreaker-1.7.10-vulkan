@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
@@ -38,14 +40,14 @@ public class ModelGhast extends ModelBase {
     @Override
     public void render(Entity entity, float f, float f2, float f3, float f4, float f5, float f6) {
         this.setRotationAngles(f, f2, f3, f4, f5, f6, entity);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 0.6F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(0.0F, 0.6F, 0.0F);
         this.body.render(f6);
 
         for (ModelRenderer modelRenderer : this.tentacles) {
             modelRenderer.render(f6);
         }
 
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 }

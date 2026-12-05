@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.ui.component.UIElement;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -81,7 +83,7 @@ public abstract class UIScreen extends GuiScreen {
     public void drawScreen(int n, int n2, float f) throws java.io.IOException {
         float uiScale = this.getUiScale();
         GlStateManager.pushMatrix();
-        GL11.glScalef(uiScale, uiScale, uiScale);
+        GLCompat.glScalef(uiScale, uiScale, uiScale);
         this.drawScreenScaled(n / uiScale, n2 / uiScale);
         GlStateManager.popMatrix();
     }

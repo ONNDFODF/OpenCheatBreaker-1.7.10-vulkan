@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.Translations;
 import java.text.Collator;
 import java.util.ArrayList;
@@ -69,7 +71,7 @@ public class MobListSlot extends GuiSlot {
             SelectMobsScreen.setTooltip(this.selectMobsScreen, str2);
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlUtils.bindTextureByName("textures/gui/container/inventory.png");
         int n10 = flag3 ? 72 : 90;
         short s = 216;

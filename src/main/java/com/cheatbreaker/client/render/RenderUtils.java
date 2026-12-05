@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.render;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.FastTrig;
 import java.awt.Color;
 import net.minecraft.client.Minecraft;
@@ -31,7 +33,7 @@ public class RenderUtils {
     }
 
     public static void drawBorderedRect(float f, float f2, float f3, float f4, int n, int n2) {
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GLCompat.glScalef(0.5F, 0.5F, 0.5F);
         float f5;
         float f6;
         float f7;
@@ -45,7 +47,7 @@ public class RenderUtils {
         drawHorizontalLine(f7 - 2.0F, f7 - 2.0F, f6 + 1.0F, n);
         drawHorizontalLine(f7 - 2.0F, f7 - 2.0F, f8 - 2.0F, n);
         drawHorizontalLine(f5 + 1.0F, f5 + 1.0F, f8 - 2.0F, n);
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
+        GLCompat.glScalef(2.0F, 2.0F, 2.0F);
     }
 
     public static void drawVerticalLine(float f, float f2, float f3, int n) {
@@ -68,7 +70,7 @@ public class RenderUtils {
         GlStateManager.disableAlpha();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         GlStateManager.shadeModel(7425);
-        GL11.glColor4f(f2, f3, f4, f);
+        GLCompat.glColor4f(f2, f3, f4, f);
     }
 
     public static void scissor(int n, int n2, int n3, int n4, ScaledResolution scaledResolution) {
@@ -76,7 +78,7 @@ public class RenderUtils {
         int n5 = n4 - n2;
         int n6 = n3 - n;
         int n7 = scaledResolution.getScaledHeight() - n4;
-        GL11.glScissor(n * scaleFactor, n7 * scaleFactor, n6 * scaleFactor, n5 * scaleFactor);
+        GLCompat.glScissor(n * scaleFactor, n7 * scaleFactor, n6 * scaleFactor, n5 * scaleFactor);
     }
 
     public static void drawRectSized(float f, float f2, float f3, float f4, int n) {
@@ -114,16 +116,16 @@ public class RenderUtils {
         float f7 = 0.0F;
         GlStateManager.enableBlend();
         Minecraft.getMinecraft().renderEngine.bindTexture(resourceLocation);
-        GL11.glBegin(7);
-        GL11.glTexCoord2d(f6 / f, f7 / f);
-        GL11.glVertex2d(f2, f3);
-        GL11.glTexCoord2d(f6 / f, (f7 + f) / f);
-        GL11.glVertex2d(f2, f3 + f5);
-        GL11.glTexCoord2d((f6 + f) / f, (f7 + f) / f);
-        GL11.glVertex2d(f2 + f4, f3 + f5);
-        GL11.glTexCoord2d((f6 + f) / f, f7 / f);
-        GL11.glVertex2d(f2 + f4, f3);
-        GL11.glEnd();
+        GLCompat.glBegin(7);
+        GLCompat.glTexCoord2d(f6 / f, f7 / f);
+        GLCompat.glVertex2d(f2, f3);
+        GLCompat.glTexCoord2d(f6 / f, (f7 + f) / f);
+        GLCompat.glVertex2d(f2, f3 + f5);
+        GLCompat.glTexCoord2d((f6 + f) / f, (f7 + f) / f);
+        GLCompat.glVertex2d(f2 + f4, f3 + f5);
+        GLCompat.glTexCoord2d((f6 + f) / f, f7 / f);
+        GLCompat.glVertex2d(f2 + f4, f3);
+        GLCompat.glEnd();
         GlStateManager.disableBlend();
     }
 
@@ -134,16 +136,16 @@ public class RenderUtils {
         float f7 = 0.0F;
         GlStateManager.enableBlend();
         Minecraft.getMinecraft().getTextureManager().bindTexture(resourceLocation);
-        GL11.glBegin(7);
-        GL11.glTexCoord2d(f6 / f, f7 / f);
-        GL11.glVertex2d(f2, f3);
-        GL11.glTexCoord2d(f6 / f, (f7 + f) / f);
-        GL11.glVertex2d(f2, f3 + f5);
-        GL11.glTexCoord2d((f6 + f) / f, (f7 + f) / f);
-        GL11.glVertex2d(f2 + f4, f3 + f5);
-        GL11.glTexCoord2d((f6 + f) / f, f7 / f);
-        GL11.glVertex2d(f2 + f4, f3);
-        GL11.glEnd();
+        GLCompat.glBegin(7);
+        GLCompat.glTexCoord2d(f6 / f, f7 / f);
+        GLCompat.glVertex2d(f2, f3);
+        GLCompat.glTexCoord2d(f6 / f, (f7 + f) / f);
+        GLCompat.glVertex2d(f2, f3 + f5);
+        GLCompat.glTexCoord2d((f6 + f) / f, (f7 + f) / f);
+        GLCompat.glVertex2d(f2 + f4, f3 + f5);
+        GLCompat.glTexCoord2d((f6 + f) / f, f7 / f);
+        GLCompat.glVertex2d(f2 + f4, f3);
+        GLCompat.glEnd();
         GlStateManager.disableBlend();
     }
 
@@ -163,8 +165,8 @@ public class RenderUtils {
 
     public static void drawProgressRing(double d, double d2, double d3, double d4, double d5, int n, double d6) {
         GlStateManager.enableBlend();
-        GL11.glDisable(3553);
-        GL11.glEnable(2848);
+        GLCompat.glDisable(3553);
+        GLCompat.glEnable(2848);
         d5 = (d5 + n) % n;
         Tessellator instance = Tessellator.instance;
 
@@ -185,11 +187,11 @@ public class RenderUtils {
 
         instance.draw();
 
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
         GlStateManager.disableBlend();
-        GL11.glDisable(2848);
+        GLCompat.glDisable(2848);
         GlStateManager.disableBlend();
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
     }
 
     public static void drawRoundedRectFilledPrecise(double d, double d2, double d3, double d4, double d5, int n) {
@@ -197,50 +199,50 @@ public class RenderUtils {
         float f2 = (n >> 16 & 0xFF) / 255.0F;
         float f3 = (n >> 8 & 0xFF) / 255.0F;
         float f4 = (n & 0xFF) / 255.0F;
-        GL11.glPushAttrib(0);
-        GL11.glScaled(0.5, 0.5, 0.5);
+        GLCompat.glPushAttrib(0);
+        GLCompat.glScaled(0.5, 0.5, 0.5);
         d *= 2.0;
         d2 *= 2.0;
         d3 *= 2.0;
         d4 *= 2.0;
         GlStateManager.enableBlend();
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
         GlStateManager.color(f2, f3, f4, f);
-        GL11.glEnable(2848);
-        GL11.glBegin(9);
+        GLCompat.glEnable(2848);
+        GLCompat.glBegin(9);
 
         for (int i = 0; i <= 90; i += 3) {
-            GL11.glVertex2d(
+            GLCompat.glVertex2d(
                 d + d5 + FastTrig.sin(i * Math.PI / 180.0) * (d5 * -1.0), d2 + d5 + FastTrig.cos(i * Math.PI / 180.0) * (d5 * -1.0)
             );
         }
 
         for (int i = 90; i <= 180; i += 3) {
-            GL11.glVertex2d(
+            GLCompat.glVertex2d(
                 d + d5 + FastTrig.sin(i * Math.PI / 180.0) * (d5 * -1.0), d4 - d5 + FastTrig.cos(i * Math.PI / 180.0) * (d5 * -1.0)
             );
         }
 
         for (int i = 0; i <= 90; i += 3) {
-            GL11.glVertex2d(d3 - d5 + FastTrig.sin(i * Math.PI / 180.0) * d5, d4 - d5 + FastTrig.cos(i * Math.PI / 180.0) * d5);
+            GLCompat.glVertex2d(d3 - d5 + FastTrig.sin(i * Math.PI / 180.0) * d5, d4 - d5 + FastTrig.cos(i * Math.PI / 180.0) * d5);
         }
 
         for (int i = 90; i <= 180; i += 3) {
-            GL11.glVertex2d(d3 - d5 + FastTrig.sin(i * Math.PI / 180.0) * d5, d2 + d5 + FastTrig.cos(i * Math.PI / 180.0) * d5);
+            GLCompat.glVertex2d(d3 - d5 + FastTrig.sin(i * Math.PI / 180.0) * d5, d2 + d5 + FastTrig.cos(i * Math.PI / 180.0) * d5);
         }
 
-        GL11.glEnd();
-        GL11.glEnable(3553);
+        GLCompat.glEnd();
+        GLCompat.glEnable(3553);
         GlStateManager.disableBlend();
-        GL11.glDisable(2848);
+        GLCompat.glDisable(2848);
         GlStateManager.disableBlend();
-        GL11.glEnable(3553);
-        GL11.glScaled(2.0, 2.0, 2.0);
-        GL11.glPopAttrib();
+        GLCompat.glEnable(3553);
+        GLCompat.glScaled(2.0, 2.0, 2.0);
+        GLCompat.glPopAttrib();
     }
 
     public static void drawBorderedGradientRect(float f, float f2, float f3, float f4, int n, int n2, int n3) {
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GLCompat.glScalef(0.5F, 0.5F, 0.5F);
         float f5;
         float f6;
         float f7;
@@ -254,48 +256,48 @@ public class RenderUtils {
         drawHorizontalLine(f7 - 2.0F, f7 - 2.0F, f6 + 1.0F, n);
         drawHorizontalLine(f7 - 2.0F, f7 - 2.0F, f8 - 2.0F, n);
         drawHorizontalLine(f5 + 1.0F, f5 + 1.0F, f8 - 2.0F, n);
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
+        GLCompat.glScalef(2.0F, 2.0F, 2.0F);
     }
 
     public static void drawRoundedBorderLines(float f, float f2, float f3, float f4, float f5, float f6, int n) {
-        GL11.glPushAttrib(0);
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GLCompat.glPushAttrib(0);
+        GLCompat.glScalef(0.5F, 0.5F, 0.5F);
         f = (float)(f * 2.0);
         f2 = (float)(f2 * 2.0);
         f3 = (float)(f3 * 2.0);
         f4 = (float)(f4 * 2.0);
-        GL11.glEnable(3042);
-        GL11.glDisable(3553);
+        GLCompat.glEnable(3042);
+        GLCompat.glDisable(3553);
         applyColor(n);
-        GL11.glEnable(2848);
-        GL11.glLineWidth(f6);
-        GL11.glBegin(2);
+        GLCompat.glEnable(2848);
+        GLCompat.glLineWidth(f6);
+        GLCompat.glBegin(2);
 
         for (int i = 0; i <= 90; i += 3) {
-            GL11.glVertex2d(f + f5 + FastTrig.sin(i * Math.PI / 180.0) * f5 * -1.0, f2 + f5 + FastTrig.cos(i * Math.PI / 180.0) * f5 * -1.0);
+            GLCompat.glVertex2d(f + f5 + FastTrig.sin(i * Math.PI / 180.0) * f5 * -1.0, f2 + f5 + FastTrig.cos(i * Math.PI / 180.0) * f5 * -1.0);
         }
 
         for (int i = 90; i <= 180; i += 3) {
-            GL11.glVertex2d(f + f5 + FastTrig.sin(i * Math.PI / 180.0) * f5 * -1.0, f4 - f5 + FastTrig.cos(i * Math.PI / 180.0) * f5 * -1.0);
+            GLCompat.glVertex2d(f + f5 + FastTrig.sin(i * Math.PI / 180.0) * f5 * -1.0, f4 - f5 + FastTrig.cos(i * Math.PI / 180.0) * f5 * -1.0);
         }
 
         for (int i = 0; i <= 90; i += 3) {
-            GL11.glVertex2d(f3 - f5 + FastTrig.sin(i * Math.PI / 180.0) * f5, f4 - f5 + FastTrig.cos(i * Math.PI / 180.0) * f5);
+            GLCompat.glVertex2d(f3 - f5 + FastTrig.sin(i * Math.PI / 180.0) * f5, f4 - f5 + FastTrig.cos(i * Math.PI / 180.0) * f5);
         }
 
         for (int i = 90; i <= 180; i += 3) {
-            GL11.glVertex2d(f3 - f5 + FastTrig.sin(i * Math.PI / 180.0) * f5, f2 + f5 + FastTrig.cos(i * Math.PI / 180.0) * f5);
+            GLCompat.glVertex2d(f3 - f5 + FastTrig.sin(i * Math.PI / 180.0) * f5, f2 + f5 + FastTrig.cos(i * Math.PI / 180.0) * f5);
         }
 
-        GL11.glEnd();
-        GL11.glEnable(3553);
-        GL11.glDisable(3042);
-        GL11.glDisable(2848);
-        GL11.glDisable(3042);
-        GL11.glEnable(3553);
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
-        GL11.glPopAttrib();
-        GL11.glLineWidth(1.0F);
+        GLCompat.glEnd();
+        GLCompat.glEnable(3553);
+        GLCompat.glDisable(3042);
+        GLCompat.glDisable(2848);
+        GLCompat.glDisable(3042);
+        GLCompat.glEnable(3553);
+        GLCompat.glScalef(2.0F, 2.0F, 2.0F);
+        GLCompat.glPopAttrib();
+        GLCompat.glLineWidth(1.0F);
         applyColor(n);
     }
 
@@ -311,7 +313,7 @@ public class RenderUtils {
         int n6 = n4 - n2;
         int n7 = n3 - n;
         int n8 = n5 - n4;
-        GL11.glScissor((int)(n * f), (int)(n8 * f), (int)(n7 * f), (int)(n6 * f));
+        GLCompat.glScissor((int)(n * f), (int)(n8 * f), (int)(n7 * f), (int)(n6 * f));
     }
 
     public static void drawTexture(ResourceLocation resourceLocation, float f, float f2, float f3, float f4) {
@@ -320,22 +322,22 @@ public class RenderUtils {
         float f7 = 0.0F;
         GlStateManager.enableBlend();
         Minecraft.getMinecraft().renderEngine.bindTexture(resourceLocation);
-        GL11.glBegin(7);
-        GL11.glTexCoord2d(f6 / f5, f7 / f5);
-        GL11.glVertex2d(f, f2);
-        GL11.glTexCoord2d(f6 / f5, (f7 + f5) / f5);
-        GL11.glVertex2d(f, f2 + f4);
-        GL11.glTexCoord2d((f6 + f5) / f5, (f7 + f5) / f5);
-        GL11.glVertex2d(f + f3, f2 + f4);
-        GL11.glTexCoord2d((f6 + f5) / f5, f7 / f5);
-        GL11.glVertex2d(f + f3, f2);
-        GL11.glEnd();
+        GLCompat.glBegin(7);
+        GLCompat.glTexCoord2d(f6 / f5, f7 / f5);
+        GLCompat.glVertex2d(f, f2);
+        GLCompat.glTexCoord2d(f6 / f5, (f7 + f5) / f5);
+        GLCompat.glVertex2d(f, f2 + f4);
+        GLCompat.glTexCoord2d((f6 + f5) / f5, (f7 + f5) / f5);
+        GLCompat.glVertex2d(f + f3, f2 + f4);
+        GLCompat.glTexCoord2d((f6 + f5) / f5, f7 / f5);
+        GLCompat.glVertex2d(f + f3, f2);
+        GLCompat.glEnd();
         GlStateManager.disableBlend();
     }
 
     public static void drawFilledCircle(double d, double d2, double d3) {
         GlStateManager.enableBlend();
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
         GlStateManager.blendFunc(770, 771);
         Tessellator instance = Tessellator.instance;
         instance.startDrawing(6);
@@ -348,7 +350,7 @@ public class RenderUtils {
         }
 
         instance.draw();
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
         GlStateManager.disableBlend();
     }
 
@@ -370,44 +372,44 @@ public class RenderUtils {
     }
 
     public static void drawRoundedRectFilled(float f, float f2, float f3, float f4, float f5, int n) {
-        GL11.glPushAttrib(0);
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        GLCompat.glPushAttrib(0);
+        GLCompat.glScalef(0.5F, 0.5F, 0.5F);
         f = (float)(f * 2.0);
         f2 = (float)(f2 * 2.0);
         f3 = (float)(f3 * 2.0);
         f4 = (float)(f4 * 2.0);
-        GL11.glEnable(3042);
-        GL11.glDisable(3553);
-        GL11.glEnable(2848);
+        GLCompat.glEnable(3042);
+        GLCompat.glDisable(3553);
+        GLCompat.glEnable(2848);
         applyColor(n);
-        GL11.glEnable(2848);
-        GL11.glBegin(9);
+        GLCompat.glEnable(2848);
+        GLCompat.glBegin(9);
 
         for (int i = 0; i <= 90; i += 3) {
-            GL11.glVertex2d(f + f5 + FastTrig.sin(i * Math.PI / 180.0) * f5 * -1.0, f2 + f5 + FastTrig.cos(i * Math.PI / 180.0) * f5 * -1.0);
+            GLCompat.glVertex2d(f + f5 + FastTrig.sin(i * Math.PI / 180.0) * f5 * -1.0, f2 + f5 + FastTrig.cos(i * Math.PI / 180.0) * f5 * -1.0);
         }
 
         for (int i = 90; i <= 180; i += 3) {
-            GL11.glVertex2d(f + f5 + FastTrig.sin(i * Math.PI / 180.0) * f5 * -1.0, f4 - f5 + FastTrig.cos(i * Math.PI / 180.0) * f5 * -1.0);
+            GLCompat.glVertex2d(f + f5 + FastTrig.sin(i * Math.PI / 180.0) * f5 * -1.0, f4 - f5 + FastTrig.cos(i * Math.PI / 180.0) * f5 * -1.0);
         }
 
         for (int i = 0; i <= 90; i += 3) {
-            GL11.glVertex2d(f3 - f5 + FastTrig.sin(i * Math.PI / 180.0) * f5, f4 - f5 + FastTrig.cos(i * Math.PI / 180.0) * f5);
+            GLCompat.glVertex2d(f3 - f5 + FastTrig.sin(i * Math.PI / 180.0) * f5, f4 - f5 + FastTrig.cos(i * Math.PI / 180.0) * f5);
         }
 
         for (int i = 90; i <= 180; i += 3) {
-            GL11.glVertex2d(f3 - f5 + FastTrig.sin(i * Math.PI / 180.0) * f5, f2 + f5 + FastTrig.cos(i * Math.PI / 180.0) * f5);
+            GLCompat.glVertex2d(f3 - f5 + FastTrig.sin(i * Math.PI / 180.0) * f5, f2 + f5 + FastTrig.cos(i * Math.PI / 180.0) * f5);
         }
 
-        GL11.glEnd();
-        GL11.glEnable(3553);
-        GL11.glDisable(3042);
-        GL11.glDisable(2848);
-        GL11.glDisable(3042);
-        GL11.glDisable(2848);
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
-        GL11.glEnable(3042);
-        GL11.glPopAttrib();
+        GLCompat.glEnd();
+        GLCompat.glEnable(3553);
+        GLCompat.glDisable(3042);
+        GLCompat.glDisable(2848);
+        GLCompat.glDisable(3042);
+        GLCompat.glDisable(2848);
+        GLCompat.glScalef(2.0F, 2.0F, 2.0F);
+        GLCompat.glEnable(3042);
+        GLCompat.glPopAttrib();
         applyColor(n);
     }
 
@@ -438,8 +440,8 @@ public class RenderUtils {
 
     public static void drawArc(double d, double d2, double d3, double d4, double d5, double d6) {
         GlStateManager.enableBlend();
-        GL11.glDisable(3553);
-        GL11.glEnable(2848);
+        GLCompat.glDisable(3553);
+        GLCompat.glEnable(2848);
         Tessellator instance = Tessellator.instance;
 
         // 同上：原来每 0.5 度就 startDrawingQuads + draw 一次，整圆是 720 次。
@@ -459,11 +461,11 @@ public class RenderUtils {
 
         instance.draw();
 
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
         GlStateManager.disableBlend();
-        GL11.glDisable(2848);
+        GLCompat.glDisable(2848);
         GlStateManager.disableBlend();
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
     }
 
     public static void drawRoundedRect(float f, float f2, float f3, float f4, float f5, int n) {
@@ -481,6 +483,6 @@ public class RenderUtils {
         float f2 = (n >> 16 & 0xFF) / 255.0F;
         float f3 = (n >> 8 & 0xFF) / 255.0F;
         float f4 = (n & 0xFF) / 255.0F;
-        GL11.glColor4f(f2, f3, f4, f);
+        GLCompat.glColor4f(f2, f3, f4, f);
     }
 }

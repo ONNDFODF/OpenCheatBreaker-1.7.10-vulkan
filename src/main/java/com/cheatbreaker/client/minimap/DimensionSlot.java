@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.minimap;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.Translations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -71,7 +73,7 @@ public class DimensionSlot extends MinimapSlotList {
             WaypointEditScreen.setTooltip(this.waypointEditScreen, str);
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlUtils.bindTextureByName("textures/gui/container/beacon.png");
         int n7 = this.waypointEditScreen.waypoint.dimensions.contains(dimensionContainer.id) ? 91 : 113;
         short s = 222;

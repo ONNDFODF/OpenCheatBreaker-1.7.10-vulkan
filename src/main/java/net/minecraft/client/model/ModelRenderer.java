@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.GLAllocation;
@@ -93,52 +95,52 @@ public class ModelRenderer {
                 this.compileDisplayList(f);
             }
 
-            GL11.glTranslatef(this.offsetX, this.offsetY, this.offsetZ);
+            GLCompat.glTranslatef(this.offsetX, this.offsetY, this.offsetZ);
             if (this.rotateAngleX == 0.0F && this.rotateAngleY == 0.0F && this.rotateAngleZ == 0.0F) {
                 if (this.rotationPointX == 0.0F && this.rotationPointY == 0.0F && this.rotationPointZ == 0.0F) {
-                    GL11.glCallList(this.displayList);
+                    GLCompat.glCallList(this.displayList);
                     if (this.childModels != null) {
                         for (int i = 0; i < this.childModels.size(); i++) {
                             ((ModelRenderer)this.childModels.get(i)).render(f);
                         }
                     }
                 } else {
-                    GL11.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
-                    GL11.glCallList(this.displayList);
+                    GLCompat.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
+                    GLCompat.glCallList(this.displayList);
                     if (this.childModels != null) {
                         for (int i = 0; i < this.childModels.size(); i++) {
                             ((ModelRenderer)this.childModels.get(i)).render(f);
                         }
                     }
 
-                    GL11.glTranslatef(-this.rotationPointX * f, -this.rotationPointY * f, -this.rotationPointZ * f);
+                    GLCompat.glTranslatef(-this.rotationPointX * f, -this.rotationPointY * f, -this.rotationPointZ * f);
                 }
             } else {
-                GL11.glPushMatrix();
-                GL11.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
                 if (this.rotateAngleZ != 0.0F) {
-                    GL11.glRotatef(this.rotateAngleZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                    GLCompat.glRotatef(this.rotateAngleZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                 }
 
                 if (this.rotateAngleY != 0.0F) {
-                    GL11.glRotatef(this.rotateAngleY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(this.rotateAngleY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                 }
 
                 if (this.rotateAngleX != 0.0F) {
-                    GL11.glRotatef(this.rotateAngleX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(this.rotateAngleX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                 }
 
-                GL11.glCallList(this.displayList);
+                GLCompat.glCallList(this.displayList);
                 if (this.childModels != null) {
                     for (int i = 0; i < this.childModels.size(); i++) {
                         ((ModelRenderer)this.childModels.get(i)).render(f);
                     }
                 }
 
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
 
-            GL11.glTranslatef(-this.offsetX, -this.offsetY, -this.offsetZ);
+            GLCompat.glTranslatef(-this.offsetX, -this.offsetY, -this.offsetZ);
         }
     }
 
@@ -148,22 +150,22 @@ public class ModelRenderer {
                 this.compileDisplayList(f);
             }
 
-            GL11.glPushMatrix();
-            GL11.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
+            GLCompat.glPushMatrix();
+            GLCompat.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
             if (this.rotateAngleY != 0.0F) {
-                GL11.glRotatef(this.rotateAngleY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(this.rotateAngleY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
             }
 
             if (this.rotateAngleX != 0.0F) {
-                GL11.glRotatef(this.rotateAngleX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(this.rotateAngleX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
             }
 
             if (this.rotateAngleZ != 0.0F) {
-                GL11.glRotatef(this.rotateAngleZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(this.rotateAngleZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
             }
 
-            GL11.glCallList(this.displayList);
-            GL11.glPopMatrix();
+            GLCompat.glCallList(this.displayList);
+            GLCompat.glPopMatrix();
         }
     }
 
@@ -174,20 +176,20 @@ public class ModelRenderer {
             }
 
             if (this.rotateAngleX != 0.0F || this.rotateAngleY != 0.0F || this.rotateAngleZ != 0.0F) {
-                GL11.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
+                GLCompat.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
                 if (this.rotateAngleZ != 0.0F) {
-                    GL11.glRotatef(this.rotateAngleZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                    GLCompat.glRotatef(this.rotateAngleZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                 }
 
                 if (this.rotateAngleY != 0.0F) {
-                    GL11.glRotatef(this.rotateAngleY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(this.rotateAngleY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                 }
 
                 if (this.rotateAngleX != 0.0F) {
-                    GL11.glRotatef(this.rotateAngleX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(this.rotateAngleX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                 }
             } else if (this.rotationPointX != 0.0F || this.rotationPointY != 0.0F || this.rotationPointZ != 0.0F) {
-                GL11.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
+                GLCompat.glTranslatef(this.rotationPointX * f, this.rotationPointY * f, this.rotationPointZ * f);
             }
         }
     }
@@ -198,7 +200,7 @@ public class ModelRenderer {
             this.displayList = GLAllocation.generateDisplayLists(1);
         }
 
-        GL11.glNewList(this.displayList, 4864);
+        GLCompat.glNewList(this.displayList, 4864);
         Tessellator instance = Tessellator.instance;
 
         for (int i = 0; i < this.cubeList.size(); i++) {
@@ -210,7 +212,7 @@ public class ModelRenderer {
             modelSprite.render(Tessellator.instance, f);
         }
 
-        GL11.glEndList();
+        GLCompat.glEndList();
         this.compiled = true;
     }
 

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.io.IOException;
@@ -145,7 +147,7 @@ public class TextureManager implements IResourceManagerReloadListener, ITickable
                 ITextureObject textureObject = (ITextureObject)this.mapTextureObjects.get(resourceLocation);
                 int glTextureId = textureObject.getGlTextureId();
                 if (glTextureId > 0) {
-                    GL11.glDeleteTextures(glTextureId);
+                    GLCompat.glDeleteTextures(glTextureId);
                 }
 
                 iterator.remove();

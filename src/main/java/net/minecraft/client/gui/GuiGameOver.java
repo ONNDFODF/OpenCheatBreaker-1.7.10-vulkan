@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.ui.screen.ClassicMainMenuScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.EnumChatFormatting;
@@ -66,12 +68,12 @@ public class GuiGameOver extends GuiScreen implements GuiYesNoCallback {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) throws java.io.IOException {
         drawVerticalGradient(0.0F, 0.0F, this.width, this.height, 1615855616, -1602211792);
-        GL11.glPushMatrix();
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(2.0F, 2.0F, 2.0F);
         boolean isHardcoreModeEnabled = this.mc.theWorld.getWorldInfo().isHardcoreModeEnabled();
         String str = isHardcoreModeEnabled ? I18n.format("deathScreen.title.hardcore") : I18n.format("deathScreen.title");
         this.drawCenteredString(this.fontRendererObj, str, this.width / 2 / 2, 30, 16777215);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         if (isHardcoreModeEnabled) {
             this.drawCenteredString(this.fontRendererObj, I18n.format("deathScreen.hardcoreInfo"), this.width / 2, 144, 16777215);
         }

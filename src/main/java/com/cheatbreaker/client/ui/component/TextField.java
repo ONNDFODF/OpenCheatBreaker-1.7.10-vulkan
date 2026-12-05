@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.font.CustomFontRenderer;
 import com.cheatbreaker.client.render.RenderUtils;
@@ -195,17 +197,17 @@ public class TextField extends UIElement {
 
         Tessellator instance = Tessellator.instance;
         GlStateManager.color(0.0F, 0.0F, 255.0F, 255.0F);
-        GL11.glDisable(3553);
-        GL11.glEnable(3058);
-        GL11.glLogicOp(5387);
+        GLCompat.glDisable(3553);
+        GLCompat.glEnable(3058);
+        GLCompat.glLogicOp(5387);
         instance.startDrawingQuads();
         instance.addVertex(f, f4, 0.0);
         instance.addVertex(f3, f4, 0.0);
         instance.addVertex(f3, f2, 0.0);
         instance.addVertex(f, f2, 0.0);
         instance.draw();
-        GL11.glDisable(3058);
-        GL11.glEnable(3553);
+        GLCompat.glDisable(3058);
+        GLCompat.glEnable(3553);
     }
 
     public TextField(CustomFontRenderer customFontRenderer, String str, int n, int n2) {

@@ -1,5 +1,7 @@
 package net.minecraft.client.shader;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -149,8 +151,8 @@ public class ShaderManager {
 
         for (int i = 0; i < this.shaderSamplerLocations.size(); i++) {
             if (this.shaderSamplers.get(this.samplerNames.get(i)) != null) {
-                GL13.glActiveTexture(33984 + i);
-                GL11.glBindTexture(3553, 0);
+                GLCompat.glActiveTexture(33984 + i);
+                GLCompat.glBindTexture(3553, 0);
             }
         }
     }
@@ -167,16 +169,16 @@ public class ShaderManager {
         if (active != this.useFaceCulling) {
             active = this.useFaceCulling;
             if (this.useFaceCulling) {
-                GL11.glEnable(2884);
+                GLCompat.glEnable(2884);
             } else {
-                GL11.glDisable(2884);
+                GLCompat.glDisable(2884);
             }
         }
 
         for (int i = 0; i < this.shaderSamplerLocations.size(); i++) {
             if (this.shaderSamplers.get(this.samplerNames.get(i)) != null) {
-                GL13.glActiveTexture(33984 + i);
-                GL11.glEnable(3553);
+                GLCompat.glActiveTexture(33984 + i);
+                GLCompat.glEnable(3553);
                 Object obj = this.shaderSamplers.get(this.samplerNames.get(i));
                 int n = -1;
                 if (obj instanceof Framebuffer) {
@@ -188,7 +190,7 @@ public class ShaderManager {
                 }
 
                 if (n != -1) {
-                    GL11.glBindTexture(3553, n);
+                    GLCompat.glBindTexture(3553, n);
                     OpenGlHelper.glUniform1i(OpenGlHelper.glGetUniformLocation(this.program, (CharSequence)this.samplerNames.get(i)), i);
                 }
             }

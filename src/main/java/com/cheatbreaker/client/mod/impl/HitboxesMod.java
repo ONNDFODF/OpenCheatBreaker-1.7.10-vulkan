@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.mod.impl;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.EntityDoubleFloatEvent;
 import com.cheatbreaker.client.event.IntEvent4;
 import com.cheatbreaker.client.mod.AbstractMod;
@@ -57,13 +59,13 @@ public class HitboxesMod extends AbstractMod {
         HitboxesMod.HitboxSettings findHitboxSettings = this.findHitboxSettings(entity);
         Color toColor = RenderUtils.toColor((flag ? findHitboxSettings.ownHitboxOutlineColor : findHitboxSettings.outlineColor).getColorValue());
         Color toColor2 = RenderUtils.toColor((flag ? findHitboxSettings.ownHitboxOverlayColor : findHitboxSettings.overlayColor).getColorValue());
-        GL11.glLineWidth(findHitboxSettings.lineThickness.getIntValue());
+        GLCompat.glLineWidth(findHitboxSettings.lineThickness.getIntValue());
         if (findHitboxSettings.show.getBooleanValue()) {
             if (booleanValue || !flag) {
                 GlStateManager.depthMask(false);
-                GL11.glDisable(3553);
-                GL11.glDisable(2896);
-                GL11.glDisable(2884);
+                GLCompat.glDisable(3553);
+                GLCompat.glDisable(2896);
+                GLCompat.glDisable(2884);
                 GlStateManager.disableBlend();
                 float f = entity.width / 2.0F;
                 double d = doubleValue2;
@@ -74,20 +76,20 @@ public class HitboxesMod extends AbstractMod {
                 }
 
                 AxisAlignedBB boundingBox = AxisAlignedBB.getBoundingBox(doubleValue1 - f, d, doubleValue3 - f, doubleValue1 + f, d2, doubleValue3 + f);
-                GL11.glEnable(3042);
+                GLCompat.glEnable(3042);
                 if (findHitboxSettings.show2.getBooleanValue()) {
                     if (findHitboxSettings.show4.getBooleanValue()) {
-                        GL11.glPushAttrib(8192);
-                        GL11.glLineStipple(findHitboxSettings.lineDistance.getIntValue(), (short)-21846);
-                        GL11.glEnable(2852);
-                        GL11.glBegin(1);
-                        GL11.glEnd();
+                        GLCompat.glPushAttrib(8192);
+                        GLCompat.glLineStipple(findHitboxSettings.lineDistance.getIntValue(), (short)-21846);
+                        GLCompat.glEnable(2852);
+                        GLCompat.glBegin(1);
+                        GLCompat.glEnd();
                     }
 
                     GlStateManager.color(toColor.getRed() / 255.0F, toColor.getBlue() / 255.0F, toColor.getGreen() / 255.0F, toColor.getAlpha() / 255.0F);
                     RenderGlobal.drawOutlinedBoundingBox(boundingBox, -1);
                     if (findHitboxSettings.show4.getBooleanValue()) {
-                        GL11.glPopAttrib();
+                        GLCompat.glPopAttrib();
                     }
                 }
 
@@ -96,10 +98,10 @@ public class HitboxesMod extends AbstractMod {
                     RenderGlobal.drawBox(boundingBox, -1);
                 }
 
-                GL11.glDisable(3042);
-                GL11.glEnable(3553);
-                GL11.glEnable(2896);
-                GL11.glEnable(2884);
+                GLCompat.glDisable(3042);
+                GLCompat.glEnable(3553);
+                GLCompat.glEnable(2896);
+                GLCompat.glEnable(2884);
                 GlStateManager.disableBlend();
                 GlStateManager.depthMask(true);
             }

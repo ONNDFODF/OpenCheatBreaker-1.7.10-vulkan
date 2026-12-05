@@ -1,5 +1,7 @@
 package net.minecraft.client;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -44,20 +46,20 @@ public class LoadingScreenRenderer implements IProgressUpdate {
                 throw new MinecraftError();
             }
         } else {
-            GL11.glClear(256);
-            GL11.glMatrixMode(5889);
-            GL11.glLoadIdentity();
+            GLCompat.glClear(256);
+            GLCompat.glMatrixMode(5889);
+            GLCompat.glLoadIdentity();
             if (OpenGlHelper.isFramebufferEnabled()) {
                 int scaleFactor = this.window.getScaleFactor();
-                GL11.glOrtho(0.0, this.window.getScaledWidth() * scaleFactor, this.window.getScaledHeight() * scaleFactor, 0.0, 100.0, 300.0);
+                GLCompat.glOrtho(0.0, this.window.getScaledWidth() * scaleFactor, this.window.getScaledHeight() * scaleFactor, 0.0, 100.0, 300.0);
             } else {
                 ScaledResolution scaledResolution = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
-                GL11.glOrtho(0.0, scaledResolution.getScaledWidth_double(), scaledResolution.getScaledHeight_double(), 0.0, 100.0, 300.0);
+                GLCompat.glOrtho(0.0, scaledResolution.getScaledWidth_double(), scaledResolution.getScaledHeight_double(), 0.0, 100.0, 300.0);
             }
 
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -200.0F);
+            GLCompat.glMatrixMode(5888);
+            GLCompat.glLoadIdentity();
+            GLCompat.glTranslatef(0.0F, 0.0F, -200.0F);
         }
     }
 
@@ -92,18 +94,18 @@ public class LoadingScreenRenderer implements IProgressUpdate {
                 if (OpenGlHelper.isFramebufferEnabled()) {
                     this.framebuffer.framebufferClear();
                 } else {
-                    GL11.glClear(256);
+                    GLCompat.glClear(256);
                 }
 
                 this.framebuffer.bindFramebuffer(false);
-                GL11.glMatrixMode(5889);
-                GL11.glLoadIdentity();
-                GL11.glOrtho(0.0, scaledResolution.getScaledWidth_double(), scaledResolution.getScaledHeight_double(), 0.0, 100.0, 300.0);
-                GL11.glMatrixMode(5888);
-                GL11.glLoadIdentity();
-                GL11.glTranslatef(0.0F, 0.0F, -200.0F);
+                GLCompat.glMatrixMode(5889);
+                GLCompat.glLoadIdentity();
+                GLCompat.glOrtho(0.0, scaledResolution.getScaledWidth_double(), scaledResolution.getScaledHeight_double(), 0.0, 100.0, 300.0);
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glLoadIdentity();
+                GLCompat.glTranslatef(0.0F, 0.0F, -200.0F);
                 if (!OpenGlHelper.isFramebufferEnabled()) {
-                    GL11.glClear(16640);
+                    GLCompat.glClear(16640);
                 }
 
                 Tessellator instance = Tessellator.instance;
@@ -121,7 +123,7 @@ public class LoadingScreenRenderer implements IProgressUpdate {
                     byte b2 = 2;
                     int n2 = scaledWidth / 2 - b / 2;
                     int n3 = scaledHeight / 2 + 16;
-                    GL11.glDisable(3553);
+                    GLCompat.glDisable(3553);
                     instance.startDrawingQuads();
                     instance.setColorOpaque_I(8421504);
                     instance.addVertex(n2, n3, 0.0);
@@ -134,10 +136,10 @@ public class LoadingScreenRenderer implements IProgressUpdate {
                     instance.addVertex(n2 + n, n3 + b2, 0.0);
                     instance.addVertex(n2 + n, n3, 0.0);
                     instance.draw();
-                    GL11.glEnable(3553);
+                    GLCompat.glEnable(3553);
                 }
 
-                GL11.glEnable(3042);
+                GLCompat.glEnable(3042);
                 OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                 this.mc
                     .fontRendererObj

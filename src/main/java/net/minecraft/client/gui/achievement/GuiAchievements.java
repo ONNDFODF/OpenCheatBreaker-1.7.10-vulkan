@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.achievement;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
@@ -152,11 +154,11 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
 
             this.drawDefaultBackground();
             this.drawAchievementScreen(mouseX, mouseY, partialTicks);
-            GL11.glDisable(2896);
-            GL11.glDisable(2929);
+            GLCompat.glDisable(2896);
+            GLCompat.glDisable(2929);
             this.drawTitle();
-            GL11.glEnable(2896);
-            GL11.glEnable(2929);
+            GLCompat.glEnable(2896);
+            GLCompat.glEnable(2929);
         }
     }
 
@@ -214,14 +216,14 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
         int n7 = n5 + 16;
         int n8 = n6 + 17;
         floatValue = 0.0F;
-        GL11.glDepthFunc(518);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(n7, n8, -200.0F);
-        GL11.glScalef(1.0F / this.fov, 1.0F / this.fov, 0.0F);
-        GL11.glEnable(3553);
-        GL11.glDisable(2896);
-        GL11.glEnable(32826);
-        GL11.glEnable(2903);
+        GLCompat.glDepthFunc(518);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(n7, n8, -200.0F);
+        GLCompat.glScalef(1.0F / this.fov, 1.0F / this.fov, 0.0F);
+        GLCompat.glEnable(3553);
+        GLCompat.glDisable(2896);
+        GLCompat.glEnable(32826);
+        GLCompat.glEnable(2903);
         int n9 = n3 + 288 >> 4;
         int n10 = n4 + 288 >> 4;
         int n11 = (n3 + 288) % 16;
@@ -237,7 +239,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
 
         for (int i = 0; i * f2 - n12 < 155.0F; i++) {
             float f4 = 0.6F - (n10 + i) / 25.0F * 0.3F;
-            GL11.glColor4f(f4, f4, f4, 1.0F);
+            GLCompat.glColor4f(f4, f4, f4, 1.0F);
 
             for (int j = 0; j * f3 - n11 < 224.0F; j++) {
                 random.setSeed(this.mc.getSession().getPlayerID().hashCode() + n9 + j + (n10 + i) * 16);
@@ -266,8 +268,8 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
             }
         }
 
-        GL11.glEnable(2929);
-        GL11.glDepthFunc(515);
+        GLCompat.glEnable(2929);
+        GLCompat.glDepthFunc(515);
         this.mc.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
 
         for (int i = 0; i < AchievementList.achievementList.size(); i++) {
@@ -308,9 +310,9 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
         float f4 = (n - n7) * this.fov;
         float f5 = (n2 - n8) * this.fov;
         RenderHelper.enableGUIStandardItemLighting();
-        GL11.glDisable(2896);
-        GL11.glEnable(32826);
-        GL11.glEnable(2903);
+        GLCompat.glDisable(2896);
+        GLCompat.glEnable(32826);
+        GLCompat.glEnable(2903);
 
         for (int i = 0; i < AchievementList.achievementList.size(); i++) {
             Achievement achievement2 = (Achievement)AchievementList.achievementList.get(i);
@@ -320,23 +322,23 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
                 int achievementDepth = this.statFileWriter.getAchievementDepth(achievement2);
                 if (this.statFileWriter.hasAchievementUnlocked(achievement2)) {
                     float f6 = 0.75F;
-                    GL11.glColor4f(f6, f6, f6, 1.0F);
+                    GLCompat.glColor4f(f6, f6, f6, 1.0F);
                 } else if (this.statFileWriter.canUnlockAchievement(achievement2)) {
                     float f6 = 1.0F;
-                    GL11.glColor4f(f6, f6, f6, 1.0F);
+                    GLCompat.glColor4f(f6, f6, f6, 1.0F);
                 } else if (achievementDepth < 3) {
                     float f6 = 0.3F;
-                    GL11.glColor4f(f6, f6, f6, 1.0F);
+                    GLCompat.glColor4f(f6, f6, f6, 1.0F);
                 } else if (achievementDepth == 3) {
                     float f6 = 0.2F;
-                    GL11.glColor4f(f6, f6, f6, 1.0F);
+                    GLCompat.glColor4f(f6, f6, f6, 1.0F);
                 } else {
                     if (achievementDepth != 4) {
                         continue;
                     }
 
                     float f6 = 0.1F;
-                    GL11.glColor4f(f6, f6, f6, 1.0F);
+                    GLCompat.glColor4f(f6, f6, f6, 1.0F);
                 }
 
                 this.mc.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
@@ -348,36 +350,36 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
 
                 if (!this.statFileWriter.canUnlockAchievement(achievement2)) {
                     float f6 = 0.1F;
-                    GL11.glColor4f(f6, f6, f6, 1.0F);
+                    GLCompat.glColor4f(f6, f6, f6, 1.0F);
                     renderItem.renderWithColor = false;
                 }
 
-                GL11.glEnable(2896);
-                GL11.glEnable(2884);
+                GLCompat.glEnable(2896);
+                GLCompat.glEnable(2884);
                 renderItem.renderItemAndEffectIntoGUI(this.mc.fontRendererObj, this.mc.getTextureManager(), achievement2.theItemStack, n13 + 3, n14 + 3);
-                GL11.glBlendFunc(770, 771);
-                GL11.glDisable(2896);
+                GLCompat.glBlendFunc(770, 771);
+                GLCompat.glDisable(2896);
                 if (!this.statFileWriter.canUnlockAchievement(achievement2)) {
                     renderItem.renderWithColor = true;
                 }
 
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 if (f4 >= n13 && f4 <= n13 + 22 && f5 >= n14 && f5 <= n14 + 22) {
                     achievement = achievement2;
                 }
             }
         }
 
-        GL11.glDisable(2929);
-        GL11.glEnable(3042);
-        GL11.glPopMatrix();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(2929);
+        GLCompat.glEnable(3042);
+        GLCompat.glPopMatrix();
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
         drawTexturedRect(n5, n6, 0.0F, 0.0F, this.originX, this.originY);
         floatValue = 0.0F;
-        GL11.glDepthFunc(515);
-        GL11.glDisable(2929);
-        GL11.glEnable(3553);
+        GLCompat.glDepthFunc(515);
+        GLCompat.glDisable(2929);
+        GLCompat.glEnable(3553);
         super.drawScreen(n, n2, f);
         if (achievement != null) {
             String unformattedText = achievement.getStatName().getUnformattedText();
@@ -427,8 +429,8 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
             }
         }
 
-        GL11.glEnable(2929);
-        GL11.glEnable(2896);
+        GLCompat.glEnable(2929);
+        GLCompat.glEnable(2896);
         RenderHelper.disableStandardItemLighting();
     }
 

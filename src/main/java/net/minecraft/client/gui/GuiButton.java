@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.audio.SoundHandler;
@@ -47,12 +49,12 @@ public class GuiButton extends Gui {
         if (this.visible) {
             FontRenderer fontRendererObj = mc.fontRendererObj;
             mc.getTextureManager().bindTexture(buttonTextures);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = mouseX >= this.xPosition && mouseY >= this.yPosition && mouseX < this.xPosition + this.width && mouseY < this.yPosition + this.height;
             int hoverState = this.getHoverState(this.hovered);
-            GL11.glEnable(3042);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-            GL11.glBlendFunc(770, 771);
+            GLCompat.glBlendFunc(770, 771);
             drawTexturedRect(this.xPosition, this.yPosition, 0.0F, 46 + hoverState * 20, this.width / 2, this.height);
             drawTexturedRect(this.xPosition + this.width / 2, this.yPosition, 200 - this.width / 2, 46 + hoverState * 20, this.width / 2, this.height);
             this.mouseDragged(mc, mouseX, mouseY);

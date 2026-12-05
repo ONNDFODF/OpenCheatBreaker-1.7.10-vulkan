@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.FloatEvent4;
 import com.cheatbreaker.client.mod.impl.NametagMod;
@@ -62,21 +64,21 @@ public abstract class Render {
     }
 
     public void renderEntityOnFire(Entity entity, double d, double d2, double d3, float f) {
-        GL11.glDisable(2896);
+        GLCompat.glDisable(2896);
         IIcon fireIcon = Blocks.fire.getFireIcon(0);
         IIcon fireIcon2 = Blocks.fire.getFireIcon(1);
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
         float f2 = entity.width * 1.4F;
-        GL11.glScalef(f2, f2, f2);
+        GLCompat.glScalef(f2, f2, f2);
         Tessellator instance = Tessellator.instance;
         float f3 = 0.5F;
         float f4 = 0.0F;
         float f5 = entity.height / f2;
         float f6 = (float)(entity.posY - entity.boundingBox.minY);
-        GL11.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(0.0F, 0.0F, -0.3F + (int)f5 * 0.02F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+        GLCompat.glTranslatef(0.0F, 0.0F, -0.3F + (int)f5 * 0.02F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f7 = 0.0F;
         int n = 0;
         instance.startDrawingQuads();
@@ -106,17 +108,17 @@ public abstract class Render {
         }
 
         instance.draw();
-        GL11.glPopMatrix();
-        GL11.glEnable(2896);
+        GLCompat.glPopMatrix();
+        GLCompat.glEnable(2896);
     }
 
     public void renderShadow(Entity entity, double d, double d2, double d3, float f, float f2) {
         if (!Config.isShaders() || !Shaders.shouldSkipDefaultShadow) {
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLCompat.glEnable(3042);
+            GLCompat.glBlendFunc(770, 771);
             this.renderManager.renderEngine.bindTexture(shadowTextures);
             World worldFromRenderManager = this.getWorldFromRenderManager();
-            GL11.glDepthMask(false);
+            GLCompat.glDepthMask(false);
             float shadowSize = this.shadowSize;
             if (entity instanceof EntityLiving) {
                 EntityLiving entityLiving = (EntityLiving)entity;
@@ -155,9 +157,9 @@ public abstract class Render {
             }
 
             instance.draw();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(3042);
-            GL11.glDepthMask(true);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glDisable(3042);
+            GLCompat.glDepthMask(true);
         }
     }
 
@@ -195,9 +197,9 @@ public abstract class Render {
     }
 
     public static void renderOffsetAABB(AxisAlignedBB axisAlignedBB, double d, double d2, double d3) {
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
         Tessellator instance = Tessellator.instance;
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         instance.startDrawingQuads();
         instance.setTranslation(d, d2, d3);
         instance.setNormal(0.0F, 0.0F, -1.0F);
@@ -232,7 +234,7 @@ public abstract class Render {
         instance.addVertex(axisAlignedBB.maxX, axisAlignedBB.minY, axisAlignedBB.maxZ);
         instance.setTranslation(0.0, 0.0, 0.0);
         instance.draw();
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
     }
 
     public static void renderAABB(AxisAlignedBB axisAlignedBB) {
@@ -359,12 +361,12 @@ public abstract class Render {
                 float f3 = (logoColor & 0xFF) / 255.0F;
                 if (nametagMod.textShadow.getBooleanValue()) {
                     if (flag2) {
-                        GL11.glColor4f(f / 4.0F, f2 / 4.0F, f3 / 4.0F, n5 / 255.0F);
+                        GLCompat.glColor4f(f / 4.0F, f2 / 4.0F, f3 / 4.0F, n5 / 255.0F);
                         RenderUtils.drawSquareTextureViaRenderEngine(
                             new ResourceLocation("client/icons/nametag/logo_circle_" + i + ".png"), 3.6F, logoX + 1.0F, 0.0F
                         );
                     } else {
-                        GL11.glColor4f(f / 4.0F, f2 / 4.0F, f3 / 4.0F, n5 / 255.0F);
+                        GLCompat.glColor4f(f / 4.0F, f2 / 4.0F, f3 / 4.0F, n5 / 255.0F);
                         RenderUtils.drawTexture(
                             new ResourceLocation("client/icons/nametag/logo_white_" + i + ".png"), logoX + 1.0F, 1.0F, 13.0F, 7.0F
                         );
@@ -372,19 +374,19 @@ public abstract class Render {
                 }
 
                 if (flag2) {
-                    GL11.glColor4f(f, f2, f3, n5 / 255.0F);
+                    GLCompat.glColor4f(f, f2, f3, n5 / 255.0F);
                     RenderUtils.drawSquareTextureViaRenderEngine(
                         new ResourceLocation("client/icons/nametag/logo_circle_" + i + ".png"), 3.6F, logoX + 1.0F, 0.0F
                     );
                 } else {
-                    GL11.glColor4f(f, f2, f3, n5 / 255.0F);
+                    GLCompat.glColor4f(f, f2, f3, n5 / 255.0F);
                     RenderUtils.drawTexture(new ResourceLocation("client/icons/nametag/logo_white_" + i + ".png"), logoX, 0.0F, 13.0F, 7.0F);
                 }
             }
 
             if (nametagMod.showSubIcons.getBooleanValue() && !playerData.getText2().equalsIgnoreCase("")) {
                 if (nametagMod.textShadow.getBooleanValue()) {
-                    GL11.glColor4f(0.25F, 0.25F, 0.25F, n5 / 255.0F);
+                    GLCompat.glColor4f(0.25F, 0.25F, 0.25F, n5 / 255.0F);
                     RenderUtils.drawTexture(
                         new ResourceLocation("client/icons/nametag/subicons/" + playerData.getText2() + ".png"),
                         -(n * 2) / 2.0F + 10.0F + 0.33333334F,
@@ -394,7 +396,7 @@ public abstract class Render {
                     );
                 }
 
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, n5 / 255.0F);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, n5 / 255.0F);
                 RenderUtils.drawTexture(
                     new ResourceLocation("client/icons/nametag/subicons/" + playerData.getText2() + ".png"), -(n * 2) / 2.0F + 10.0F, -2.0F, 4.3333335F, 4.3333335F
                 );
@@ -430,20 +432,20 @@ public abstract class Render {
                 FontRenderer fontRendererFromRenderManager = this.getFontRendererFromRenderManager();
                 float f = 1.6F;
                 float f2 = 0.016666668F * f;
-                GL11.glPushMatrix();
-                GL11.glTranslatef((float)d2 + 0.0F, (float)(d3 + entity.height + 0.5 - d / 3.0), (float)d4);
-                GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-                GL11.glRotatef(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
-                GL11.glScalef(-f2, -f2, f2);
-                GL11.glDisable(2896);
-                GL11.glDepthMask(false);
-                GL11.glDisable(2929);
-                GL11.glEnable(3042);
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslatef((float)d2 + 0.0F, (float)(d3 + entity.height + 0.5 - d / 3.0), (float)d4);
+                GLCompat.glNormal3f(0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+                GLCompat.glScalef(-f2, -f2, f2);
+                GLCompat.glDisable(2896);
+                GLCompat.glDepthMask(false);
+                GLCompat.glDisable(2929);
+                GLCompat.glEnable(3042);
                 OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                 Tessellator instance = Tessellator.instance;
                 byte b = 0;
-                GL11.glDisable(3553);
+                GLCompat.glDisable(3553);
                 boolean flag2 = nametagMod.stripColorFormatting.getBooleanValue() && isEnabled;
                 String str2 = flag2 ? this.formatText(str) : str;
                 int n2 = fontRendererFromRenderManager.getStringWidth(str2) / 2;
@@ -466,15 +468,15 @@ public abstract class Render {
                     instance.draw();
                 }
 
-                GL11.glEnable(3553);
+                GLCompat.glEnable(3553);
                 this.render(n2, b, n3, n4, fontRendererFromRenderManager, str2, findPlayerData, nametagMod, flag, value, 32, ownPlayer);
-                GL11.glEnable(2929);
-                GL11.glDepthMask(true);
+                GLCompat.glEnable(2929);
+                GLCompat.glDepthMask(true);
                 this.render(n2, b, n3, n4, fontRendererFromRenderManager, str2, findPlayerData, nametagMod, flag, value, 255, ownPlayer);
-                GL11.glEnable(2896);
-                GL11.glDisable(3042);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glPopMatrix();
+                GLCompat.glEnable(2896);
+                GLCompat.glDisable(3042);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GLCompat.glPopMatrix();
             }
         }
     }

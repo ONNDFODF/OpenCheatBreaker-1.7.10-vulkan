@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityCaveSpider;
@@ -15,7 +17,7 @@ public class RenderCaveSpider extends RenderSpider {
     }
 
     public void preRenderCallback(EntityCaveSpider entityCaveSpider, float f) {
-        GL11.glScalef(0.7F, 0.7F, 0.7F);
+        GLCompat.glScalef(0.7F, 0.7F, 0.7F);
     }
 
     public ResourceLocation getEntityTexture(EntityCaveSpider entityCaveSpider) {

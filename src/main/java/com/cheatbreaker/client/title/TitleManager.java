@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.title;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.event.ClientTickEvent;
 import com.cheatbreaker.client.event.ScaledResolutionEvent3;
 import com.cheatbreaker.client.mod.impl.TitleType;
@@ -25,7 +27,7 @@ public class TitleManager {
         float f = flag ? 4.0F : 1.5F;
         float f2 = flag ? -30.0F : 10.0F;
         float f3;
-        GL11.glScalef(f3 = f * Title.getScale(title), f3, f3);
+        GLCompat.glScalef(f3 = f * Title.getScale(title), f3, f3);
         float alpha = this.getAlpha(title);
         this.mc
             .fontRendererObj
@@ -35,7 +37,7 @@ public class TitleManager {
                 (int)((scaledResolutionEvent3.getScaledResolution().getScaledHeight() / 2 - this.mc.fontRendererObj.FONT_HEIGHT / 2 + f2) / f3),
                 new Color(1.0F, 1.0F, 1.0F, alpha).getRGB()
             );
-        GL11.glScalef(1.0F / f3, 1.0F / f3, 1.0F / f3);
+        GLCompat.glScalef(1.0F / f3, 1.0F / f3, 1.0F / f3);
     }
 
     public void onScaledResolutionEvent3(ScaledResolutionEvent3 scaledResolutionEvent3) {

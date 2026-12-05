@@ -1,5 +1,10 @@
 package com.cheatbreaker.client.ui.screen;
 
+import yt.ren.astatine.compat.GluCompat;
+import yt.ren.astatine.render.GLCapabilities;
+
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.ui.component.AccountButton;
 import com.google.gson.JsonElement;
@@ -45,8 +50,6 @@ import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GLContext;
-import org.lwjgl.util.glu.Project;
 
 public class LegacyMainMenuScreen extends GuiScreen implements GuiYesNoCallback {
     public int warning2Width;
@@ -87,9 +90,9 @@ public class LegacyMainMenuScreen extends GuiScreen implements GuiYesNoCallback 
 
     @Override
     public void drawScreen(int n, int n2, float f) throws IOException {
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
         this.renderSkybox(n, n2, f);
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
         short s = 274;
         int n3 = this.width / 2 - s / 2;
         byte b = 30;
@@ -105,41 +108,41 @@ public class LegacyMainMenuScreen extends GuiScreen implements GuiYesNoCallback 
             this.drawString(this.fontRendererObj, this.openGLWarning2, (this.width - this.warning2Width) / 2, this.buttonList.get(0).yPosition - 12, -1);
         }
 
-        GL11.glPushMatrix();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f2 = 30.0F;
         float f3 = 15.0F;
         float f4 = 0.0F;
         float f5 = 0.0F;
         float f6 = 10.0F;
         float f7 = 5.0F;
-        GL11.glEnable(3042);
+        GLCompat.glEnable(3042);
         this.mc.renderEngine.bindTexture(new ResourceLocation("client/icons/cb.png"));
-        GL11.glBegin(7);
-        GL11.glTexCoord2d(f4 / 5.0F, f5 / 5.0F);
-        GL11.glVertex2d(f6, f7);
-        GL11.glTexCoord2d(f4 / 5.0F, (f5 + 5.0F) / 5.0F);
-        GL11.glVertex2d(f6, f7 + f3);
-        GL11.glTexCoord2d((f4 + 5.0F) / 5.0F, (f5 + 5.0F) / 5.0F);
-        GL11.glVertex2d(f6 + f2, f7 + f3);
-        GL11.glTexCoord2d((f4 + 5.0F) / 5.0F, f5 / 5.0F);
-        GL11.glVertex2d(f6 + f2, f7);
-        GL11.glEnd();
-        GL11.glDisable(3042);
-        GL11.glPopMatrix();
+        GLCompat.glBegin(7);
+        GLCompat.glTexCoord2d(f4 / 5.0F, f5 / 5.0F);
+        GLCompat.glVertex2d(f6, f7);
+        GLCompat.glTexCoord2d(f4 / 5.0F, (f5 + 5.0F) / 5.0F);
+        GLCompat.glVertex2d(f6, f7 + f3);
+        GLCompat.glTexCoord2d((f4 + 5.0F) / 5.0F, (f5 + 5.0F) / 5.0F);
+        GLCompat.glVertex2d(f6 + f2, f7 + f3);
+        GLCompat.glTexCoord2d((f4 + 5.0F) / 5.0F, f5 / 5.0F);
+        GLCompat.glVertex2d(f6 + f2, f7);
+        GLCompat.glEnd();
+        GLCompat.glDisable(3042);
+        GLCompat.glPopMatrix();
     }
 
     public void rotateAndBlurSkybox(float f) {
         this.mc.getTextureManager().bindTexture(this.backgroundTexture);
-        GL11.glTexParameteri(3553, 10241, 9729);
-        GL11.glTexParameteri(3553, 10240, 9729);
-        GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
-        GL11.glEnable(3042);
+        GLCompat.glTexParameteri(3553, 10241, 9729);
+        GLCompat.glTexParameteri(3553, 10240, 9729);
+        GLCompat.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
+        GLCompat.glEnable(3042);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-        GL11.glColorMask(true, true, true, false);
+        GLCompat.glColorMask(true, true, true, false);
         Tessellator instance = Tessellator.instance;
         instance.startDrawingQuads();
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
         byte b = 3;
 
         for (int i = 0; i < b; i++) {
@@ -154,58 +157,58 @@ public class LegacyMainMenuScreen extends GuiScreen implements GuiYesNoCallback 
         }
 
         instance.draw();
-        GL11.glEnable(3008);
-        GL11.glColorMask(true, true, true, true);
+        GLCompat.glEnable(3008);
+        GLCompat.glColorMask(true, true, true, true);
     }
 
     public void drawPanorama(int n, int n2, float f) {
         Tessellator instance = Tessellator.instance;
-        GL11.glMatrixMode(5889);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        Project.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
-        GL11.glMatrixMode(5888);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glEnable(3042);
-        GL11.glDisable(3008);
-        GL11.glDisable(2884);
-        GL11.glDepthMask(false);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
+        GluCompat.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+        GLCompat.glEnable(3042);
+        GLCompat.glDisable(3008);
+        GLCompat.glDisable(2884);
+        GLCompat.glDepthMask(false);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         byte b = 8;
 
         for (int i = 0; i < b * b; i++) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             float f2 = ((float)(i % b) / b - 0.5F) / 64.0F;
             float f3 = ((float)(i / b) / b - 0.5F) / 64.0F;
             float f4 = 0.0F;
-            GL11.glTranslatef(f2, f3, f4);
-            GL11.glRotatef(MathHelper.sin((panoramaTimer + f) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(-(panoramaTimer + f) * 0.1F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glTranslatef(f2, f3, f4);
+            GLCompat.glRotatef(MathHelper.sin((panoramaTimer + f) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(-(panoramaTimer + f) * 0.1F, 0.0F, 1.0F, 0.0F);
 
             for (int j = 0; j < 6; j++) {
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 if (j == 1) {
-                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
                 if (j == 2) {
-                    GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
                 if (j == 3) {
-                    GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
                 if (j == 4) {
-                    GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
                 if (j == 5) {
-                    GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
                 this.mc.getTextureManager().bindTexture(TITLE_PANORAMA_PATHS[j]);
@@ -217,22 +220,22 @@ public class LegacyMainMenuScreen extends GuiScreen implements GuiYesNoCallback 
                 instance.addVertexWithUV(1.0, 1.0, 1.0, 1.0F - f5, 1.0F - f5);
                 instance.addVertexWithUV(-1.0, 1.0, 1.0, 0.0F + f5, 1.0F - f5);
                 instance.draw();
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
 
-            GL11.glPopMatrix();
-            GL11.glColorMask(true, true, true, false);
+            GLCompat.glPopMatrix();
+            GLCompat.glColorMask(true, true, true, false);
         }
 
         instance.setTranslation(0.0, 0.0, 0.0);
-        GL11.glColorMask(true, true, true, true);
-        GL11.glMatrixMode(5889);
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(5888);
-        GL11.glPopMatrix();
-        GL11.glDepthMask(true);
-        GL11.glEnable(2884);
-        GL11.glEnable(2929);
+        GLCompat.glColorMask(true, true, true, true);
+        GLCompat.glMatrixMode(5889);
+        GLCompat.glPopMatrix();
+        GLCompat.glMatrixMode(5888);
+        GLCompat.glPopMatrix();
+        GLCompat.glDepthMask(true);
+        GLCompat.glEnable(2884);
+        GLCompat.glEnable(2929);
     }
 
     public LegacyMainMenuScreen() {
@@ -272,7 +275,7 @@ public class LegacyMainMenuScreen extends GuiScreen implements GuiYesNoCallback 
 
         this.updateCounter = RANDOM.nextFloat();
         this.openGLWarning1 = "";
-        if (!GLContext.getCapabilities().OpenGL20 && !OpenGlHelper.areShadersSupported()) {
+        if (!GLCapabilities.getCapabilities().OpenGL20 && !OpenGlHelper.areShadersSupported()) {
             this.openGLWarning1 = I18n.format("title.oldgl1");
             this.openGLWarning2 = I18n.format("title.oldgl2");
             this.openGLWarningLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
@@ -309,8 +312,8 @@ public class LegacyMainMenuScreen extends GuiScreen implements GuiYesNoCallback 
     public void renderSkybox(int n, int n2, float f) {
         // 原为 panorama 天空盒（解绑 FBO → 256x256 全景 → 7 次模糊 → 重绑 → 全屏 quad 采样）。
         // 现改为纯色背景。
-        GL11.glClearColor(0.07F, 0.07F, 0.09F, 1.0F);
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        GLCompat.glClearColor(0.07F, 0.07F, 0.09F, 1.0F);
+        GLCompat.glClear(GL11.GL_COLOR_BUFFER_BIT);
     }
 
     @Override

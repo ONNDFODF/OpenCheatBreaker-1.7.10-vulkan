@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelMinecart;
@@ -23,14 +25,14 @@ public class RenderMinecart extends Render {
     }
 
     public void doRender(EntityMinecart entityMinecart, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         this.bindEntityTexture(entityMinecart);
         long l = entityMinecart.getEntityId() * 493286711L;
         l = l * l * 4392167121L + l * 98761L;
         float f3 = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float f4 = (((float)(l >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float f5 = (((float)(l >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        GL11.glTranslatef(f3, f4, f5);
+        GLCompat.glTranslatef(f3, f4, f5);
         double d4 = entityMinecart.lastTickPosX + (entityMinecart.posX - entityMinecart.lastTickPosX) * f2;
         double d5 = entityMinecart.lastTickPosY + (entityMinecart.posY - entityMinecart.lastTickPosY) * f2;
         double d6 = entityMinecart.lastTickPosZ + (entityMinecart.posZ - entityMinecart.lastTickPosZ) * f2;
@@ -59,9 +61,9 @@ public class RenderMinecart extends Render {
             }
         }
 
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
-        GL11.glRotatef(180.0F - f, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-f6, 0.0F, 0.0F, 1.0F);
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glRotatef(180.0F - f, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(-f6, 0.0F, 0.0F, 1.0F);
         float f7 = entityMinecart.getRollingAmplitude() - f2;
         float f8 = entityMinecart.getDamage() - f2;
         if (f8 < 0.0F) {
@@ -69,27 +71,27 @@ public class RenderMinecart extends Render {
         }
 
         if (f7 > 0.0F) {
-            GL11.glRotatef(MathHelper.sin(f7) * f7 * f8 / 10.0F * entityMinecart.getRollingDirection(), 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(MathHelper.sin(f7) * f7 * f8 / 10.0F * entityMinecart.getRollingDirection(), 1.0F, 0.0F, 0.0F);
         }
 
         int displayTileOffset = entityMinecart.getDisplayTileOffset();
         Block displayTile = entityMinecart.getDisplayTile();
         int displayTileData = entityMinecart.getDisplayTileData();
         if (displayTile.getRenderType() != -1) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.bindTexture(TextureMap.locationBlocksTexture);
             float f9 = 0.75F;
-            GL11.glScalef(f9, f9, f9);
-            GL11.glTranslatef(0.0F, displayTileOffset / 16.0F, 0.0F);
+            GLCompat.glScalef(f9, f9, f9);
+            GLCompat.glTranslatef(0.0F, displayTileOffset / 16.0F, 0.0F);
             this.render(entityMinecart, f2, displayTile, displayTileData);
-            GL11.glPopMatrix();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glPopMatrix();
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindEntityTexture(entityMinecart);
         }
 
-        GL11.glScalef(-1.0F, -1.0F, 1.0F);
+        GLCompat.glScalef(-1.0F, -1.0F, 1.0F);
         this.modelMinecart.render(entityMinecart, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public ResourceLocation getEntityTexture(EntityMinecart entityMinecart) {
@@ -98,9 +100,9 @@ public class RenderMinecart extends Render {
 
     public void render(EntityMinecart entityMinecart, float f, Block block, int n) {
         float brightness = entityMinecart.getBrightness(f);
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         this.renderBlocks2.renderBlockAsItem(block, n, brightness);
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     @Override

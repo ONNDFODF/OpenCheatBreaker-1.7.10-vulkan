@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.tileentity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.model.ModelSign;
@@ -15,12 +17,12 @@ public class TileEntitySignRenderer extends TileEntitySpecialRenderer {
 
     public void renderTileEntityAt(TileEntitySign tileEntitySign, double d, double d2, double d3, float f) {
         Block blockType = tileEntitySign.getBlockType();
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         float f2 = 0.6666667F;
         if (blockType == Blocks.standing_sign) {
-            GL11.glTranslatef((float)d + 0.5F, (float)d2 + 0.75F * f2, (float)d3 + 0.5F);
+            GLCompat.glTranslatef((float)d + 0.5F, (float)d2 + 0.75F * f2, (float)d3 + 0.5F);
             float f3 = tileEntitySign.getBlockMetadata() * 360 / 16.0F;
-            GL11.glRotatef(-f3, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(-f3, 0.0F, 1.0F, 0.0F);
             this.model.signStick.showModel = true;
         } else {
             int blockMetadata = tileEntitySign.getBlockMetadata();
@@ -37,23 +39,23 @@ public class TileEntitySignRenderer extends TileEntitySpecialRenderer {
                 f3 = -90.0F;
             }
 
-            GL11.glTranslatef((float)d + 0.5F, (float)d2 + 0.75F * f2, (float)d3 + 0.5F);
-            GL11.glRotatef(-f3, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(0.0F, -0.3125F, -0.4375F);
+            GLCompat.glTranslatef((float)d + 0.5F, (float)d2 + 0.75F * f2, (float)d3 + 0.5F);
+            GLCompat.glRotatef(-f3, 0.0F, 1.0F, 0.0F);
+            GLCompat.glTranslatef(0.0F, -0.3125F, -0.4375F);
             this.model.signStick.showModel = false;
         }
 
         this.bindTexture(TEXTURE);
-        GL11.glPushMatrix();
-        GL11.glScalef(f2, -f2, -f2);
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(f2, -f2, -f2);
         this.model.renderSign();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         FontRenderer textRenderer = this.getTextRenderer();
         float f3 = 0.016666668F * f2;
-        GL11.glTranslatef(0.0F, 0.5F * f2, 0.07F * f2);
-        GL11.glScalef(f3, -f3, f3);
-        GL11.glNormal3f(0.0F, 0.0F, -1.0F * f3);
-        GL11.glDepthMask(false);
+        GLCompat.glTranslatef(0.0F, 0.5F * f2, 0.07F * f2);
+        GLCompat.glScalef(f3, -f3, f3);
+        GLCompat.glNormal3f(0.0F, 0.0F, -1.0F * f3);
+        GLCompat.glDepthMask(false);
         byte b = 0;
 
         for (int i = 0; i < tileEntitySign.signText.length; i++) {
@@ -66,9 +68,9 @@ public class TileEntitySignRenderer extends TileEntitySpecialRenderer {
             }
         }
 
-        GL11.glDepthMask(true);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPopMatrix();
+        GLCompat.glDepthMask(true);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glPopMatrix();
     }
 
     @Override

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
@@ -17,8 +19,8 @@ public class RenderXPOrb extends Render {
     }
 
     public void doRender(EntityXPOrb entityXPOrb, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)d, (float)d2, (float)d3);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef((float)d, (float)d2, (float)d3);
         this.bindEntityTexture(entityXPOrb);
         int textureByXP = entityXPOrb.getTextureByXP();
         float f3 = (textureByXP % 4 * 16 + 0) / 64.0F;
@@ -32,17 +34,17 @@ public class RenderXPOrb extends Render {
         int n = brightnessForRender % 65536;
         int n2 = brightnessForRender / 65536;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n / 1.0F, n2 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f10 = 255.0F;
         float f11 = (entityXPOrb.xpColor + f2) / 2.0F;
         n2 = (int)((MathHelper.sin(f11 + 0.0F) + 1.0F) * 0.5F * f10);
         int n3 = (int)f10;
         int n4 = (int)((MathHelper.sin(f11 + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * f10);
         int n5 = n2 << 16 | n3 << 8 | n4;
-        GL11.glRotatef(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
         float f12 = 0.3F;
-        GL11.glScalef(f12, f12, f12);
+        GLCompat.glScalef(f12, f12, f12);
         Tessellator instance = Tessellator.instance;
         instance.startDrawingQuads();
         instance.setColorRGBA_I(n5, 128);
@@ -52,9 +54,9 @@ public class RenderXPOrb extends Render {
         instance.addVertexWithUV(f7 - f8, 1.0F - f9, 0.0, f4, f5);
         instance.addVertexWithUV(0.0F - f8, 1.0F - f9, 0.0, f3, f5);
         instance.draw();
-        GL11.glDisable(3042);
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
+        GLCompat.glDisable(3042);
+        GLCompat.glDisable(32826);
+        GLCompat.glPopMatrix();
     }
 
     public ResourceLocation getEntityTexture(EntityXPOrb entityXPOrb) {

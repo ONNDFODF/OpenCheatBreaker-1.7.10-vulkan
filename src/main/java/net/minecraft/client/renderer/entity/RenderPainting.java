@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
@@ -13,17 +15,17 @@ public class RenderPainting extends Render {
     public static ResourceLocation resourceLocation = new ResourceLocation("textures/painting/paintings_kristoffer_zetterstrand.png");
 
     public void doRender(EntityPainting entityPainting, double d, double d2, double d3, float f, float f2) {
-        GL11.glPushMatrix();
-        GL11.glTranslated(d, d2, d3);
-        GL11.glRotatef(f, 0.0F, 1.0F, 0.0F);
-        GL11.glEnable(32826);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslated(d, d2, d3);
+        GLCompat.glRotatef(f, 0.0F, 1.0F, 0.0F);
+        GLCompat.glEnable(32826);
         this.bindEntityTexture(entityPainting);
         EnumArt art = entityPainting.art;
         float f3 = 0.0625F;
-        GL11.glScalef(f3, f3, f3);
+        GLCompat.glScalef(f3, f3, f3);
         this.handleEntityPainting(entityPainting, art.sizeX, art.sizeY, art.offsetX, art.offsetY);
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
+        GLCompat.glDisable(32826);
+        GLCompat.glPopMatrix();
     }
 
     public ResourceLocation getEntityTexture(EntityPainting entityPainting) {
@@ -119,7 +121,7 @@ public class RenderPainting extends Render {
         int n4 = lightBrightnessForSkyBlocks % 65536;
         int n5 = lightBrightnessForSkyBlocks / 65536;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n4, n5);
-        GL11.glColor3f(1.0F, 1.0F, 1.0F);
+        GLCompat.glColor3f(1.0F, 1.0F, 1.0F);
     }
 
     @Override

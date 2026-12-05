@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.SimpleEvent5;
 import com.cheatbreaker.client.mod.impl.EnchantmentGlintMod;
@@ -46,29 +48,29 @@ public class ItemRenderer {
     }
 
     public void renderItem(EntityLivingBase entityLivingBase, ItemStack itemStack, int n) {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         TextureManager textureManager = this.mc.getTextureManager();
         Item item = itemStack.getItem();
         Block blockFromItem = Block.getBlockFromItem(item);
         if (itemStack != null && blockFromItem != null && blockFromItem.getRenderBlockPass() != 0) {
-            GL11.glEnable(3042);
-            GL11.glEnable(2884);
+            GLCompat.glEnable(3042);
+            GLCompat.glEnable(2884);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         }
 
         if (itemStack.getItemSpriteNumber() == 0 && item instanceof ItemBlock && RenderBlocks.renderItemIn3d(blockFromItem.getRenderType())) {
             textureManager.bindTexture(textureManager.getResourceLocation(0));
             if (itemStack != null && blockFromItem != null && blockFromItem.getRenderBlockPass() != 0) {
-                GL11.glDepthMask(false);
+                GLCompat.glDepthMask(false);
                 this.renderBlocksIr.renderBlockAsItem(blockFromItem, itemStack.getMetadata(), 1.0F);
-                GL11.glDepthMask(true);
+                GLCompat.glDepthMask(true);
             } else {
                 this.renderBlocksIr.renderBlockAsItem(blockFromItem, itemStack.getMetadata(), 1.0F);
             }
         } else {
             IIcon itemIcon = entityLivingBase.getItemIcon(itemStack, n);
             if (itemIcon == null) {
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
                 return;
             }
 
@@ -81,20 +83,20 @@ public class ItemRenderer {
             float maxV = itemIcon.getMaxV();
             float f = 0.0F;
             float f2 = 0.3F;
-            GL11.glEnable(32826);
-            GL11.glTranslatef(-f, -f2, 0.0F);
+            GLCompat.glEnable(32826);
+            GLCompat.glTranslatef(-f, -f2, 0.0F);
             float f3 = 1.5F;
-            GL11.glScalef(f3, f3, f3);
-            GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
+            GLCompat.glScalef(f3, f3, f3);
+            GLCompat.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glTranslatef(-0.9375F, -0.0625F, 0.0F);
             renderItemIn2D(instance, maxU, minV, minU, maxV, itemIcon.getIconWidth(), itemIcon.getIconHeight(), 0.0625F);
             EnchantmentGlintMod enchantmentGlintMod = CheatBreaker.getInstance().getModManager().enchantmentGlintMod;
             if (itemStack.hasEffect() && n == 0 && enchantmentGlintMod.isEnabled() && (Boolean)enchantmentGlintMod.held.glint.getValue()) {
-                GL11.glDepthFunc(514);
-                GL11.glDisable(2896);
+                GLCompat.glDepthFunc(514);
+                GLCompat.glDisable(2896);
                 textureManager.bindTexture(RES_ITEM_GLINT);
-                GL11.glEnable(3042);
+                GLCompat.glEnable(3042);
                 OpenGlHelper.glBlendFunc(768, 1, 1, 0);
                 int colorValue = enchantmentGlintMod.held.glintColor.getColorValue();
                 float f4 = (colorValue >> 24 & 0xFF) / 255.0F;
@@ -102,39 +104,39 @@ public class ItemRenderer {
                 float f6 = (colorValue >> 8 & 0xFF) / 255.0F;
                 float f7 = (colorValue & 0xFF) / 255.0F;
                 float f8 = f4 * 0.76F;
-                GL11.glColor4f(f5 * f8, f6 * f8, f7 * f8, 1.0F);
-                GL11.glMatrixMode(5890);
-                GL11.glPushMatrix();
+                GLCompat.glColor4f(f5 * f8, f6 * f8, f7 * f8, 1.0F);
+                GLCompat.glMatrixMode(5890);
+                GLCompat.glPushMatrix();
                 float f9 = 0.125F;
-                GL11.glScalef(f9, f9, f9);
+                GLCompat.glScalef(f9, f9, f9);
                 float f10 = (float)(Minecraft.getSystemTime() % 3000L) / 3000.0F * 8.0F;
-                GL11.glTranslatef(f10, 0.0F, 0.0F);
-                GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(f10, 0.0F, 0.0F);
+                GLCompat.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
                 renderItemIn2D(instance, 0.0F, 0.0F, 1.0F, 1.0F, 256, 256, 0.0625F);
-                GL11.glPopMatrix();
-                GL11.glPushMatrix();
-                GL11.glScalef(f9, f9, f9);
+                GLCompat.glPopMatrix();
+                GLCompat.glPushMatrix();
+                GLCompat.glScalef(f9, f9, f9);
                 f10 = (float)(Minecraft.getSystemTime() % 4873L) / 4873.0F * 8.0F;
-                GL11.glTranslatef(-f10, 0.0F, 0.0F);
-                GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(-f10, 0.0F, 0.0F);
+                GLCompat.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
                 renderItemIn2D(instance, 0.0F, 0.0F, 1.0F, 1.0F, 256, 256, 0.0625F);
-                GL11.glPopMatrix();
-                GL11.glMatrixMode(5888);
-                GL11.glDisable(3042);
-                GL11.glEnable(2896);
-                GL11.glDepthFunc(515);
+                GLCompat.glPopMatrix();
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glDisable(3042);
+                GLCompat.glEnable(2896);
+                GLCompat.glDepthFunc(515);
             }
 
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
             textureManager.bindTexture(textureManager.getResourceLocation(itemStack.getItemSpriteNumber()));
             TextureUtil.restoreTextureScaling();
         }
 
         if (itemStack != null && blockFromItem != null && blockFromItem.getRenderBlockPass() != 0) {
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
         }
 
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public static void renderItemIn2D(Tessellator tessellator, float f, float f2, float f3, float f4, int n, int n2, float f5) {
@@ -234,19 +236,19 @@ public class ItemRenderer {
         float f3 = this.prevEquippedProgress + (this.equippedProgress - this.prevEquippedProgress) * f;
         EntityClientPlayerMP thePlayer = this.mc.thePlayer;
         float f4 = thePlayer.prevRotationPitch + (thePlayer.rotationPitch - thePlayer.prevRotationPitch) * f;
-        GL11.glPushMatrix();
-        GL11.glRotatef(f4, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef(thePlayer.prevRotationYaw + (thePlayer.rotationYaw - thePlayer.prevRotationYaw) * f, 0.0F, 1.0F, 0.0F);
+        GLCompat.glPushMatrix();
+        GLCompat.glRotatef(f4, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef(thePlayer.prevRotationYaw + (thePlayer.rotationYaw - thePlayer.prevRotationYaw) * f, 0.0F, 1.0F, 0.0F);
         RenderHelper.enableStandardItemLighting();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         EntityClientPlayerMP entityClientPlayerMP = thePlayer;
         float f5 = entityClientPlayerMP.prevRenderArmPitch + (entityClientPlayerMP.renderArmPitch - entityClientPlayerMP.prevRenderArmPitch) * f;
         float f6 = entityClientPlayerMP.prevRenderArmYaw + (entityClientPlayerMP.renderArmYaw - entityClientPlayerMP.prevRenderArmYaw) * f + f2 * 10.0F;
-        GL11.glRotatef((thePlayer.rotationPitch - f5) * 0.1F, 1.0F, 0.0F, 0.0F);
-        GL11.glRotatef((thePlayer.rotationYaw - f6) * 0.1F, 0.0F, 1.0F, 0.0F);
+        GLCompat.glRotatef((thePlayer.rotationPitch - f5) * 0.1F, 1.0F, 0.0F, 0.0F);
+        GLCompat.glRotatef((thePlayer.rotationYaw - f6) * 0.1F, 0.0F, 1.0F, 0.0F);
         ItemStack itemToRender = this.itemToRender;
         if (itemToRender != null && itemToRender.getItem() instanceof ItemCloth) {
-            GL11.glEnable(3042);
+            GLCompat.glEnable(3042);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         }
 
@@ -256,24 +258,24 @@ public class ItemRenderer {
         int n = lightBrightnessForSkyBlocks % 65536;
         int n2 = lightBrightnessForSkyBlocks / 65536;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, n / 1.0F, n2 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (itemToRender != null) {
             int colorFromItemStack = itemToRender.getItem().getColorFromItemStack(itemToRender, 0);
             float f7 = (colorFromItemStack >> 16 & 0xFF) / 255.0F;
             float f8 = (colorFromItemStack >> 8 & 0xFF) / 255.0F;
             float f9 = (colorFromItemStack & 0xFF) / 255.0F;
-            GL11.glColor4f(f7, f8, f9, 1.0F);
+            GLCompat.glColor4f(f7, f8, f9, 1.0F);
         } else {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         if (itemToRender != null && itemToRender.getItem() == Items.filled_map) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             float f7 = 0.8F;
             float swingProgress = thePlayer.getSwingProgress(f);
             float sin = MathHelper.sin(swingProgress * (float) Math.PI);
             float sin2 = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
-            GL11.glTranslatef(-sin2 * 0.4F, MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI * 2.0F) * 0.2F, -sin * 0.2F);
+            GLCompat.glTranslatef(-sin2 * 0.4F, MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI * 2.0F) * 0.2F, -sin * 0.2F);
             swingProgress = 1.0F - f4 / 45.0F + 0.1F;
             if (swingProgress < 0.0F) {
                 swingProgress = 0.0F;
@@ -284,44 +286,44 @@ public class ItemRenderer {
             }
 
             swingProgress = -MathHelper.cos(swingProgress * (float) Math.PI) * 0.5F + 0.5F;
-            GL11.glTranslatef(0.0F, 0.0F * f7 - (1.0F - f3) * 1.2F - swingProgress * 0.5F + 0.04F, -0.9F * f7);
-            GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(swingProgress * -85.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glEnable(32826);
+            GLCompat.glTranslatef(0.0F, 0.0F * f7 - (1.0F - f3) * 1.2F - swingProgress * 0.5F + 0.04F, -0.9F * f7);
+            GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(swingProgress * -85.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glEnable(32826);
             this.mc.getTextureManager().bindTexture(thePlayer.getLocationSkin());
 
             for (int i = 0; i < 2; i++) {
                 int n3 = i * 2 - 1;
-                GL11.glPushMatrix();
-                GL11.glTranslatef(-0.0F, -0.6F, 1.1F * n3);
-                GL11.glRotatef(-45 * n3, 1.0F, 0.0F, 0.0F);
-                GL11.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(59.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glRotatef(-65 * n3, 0.0F, 1.0F, 0.0F);
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslatef(-0.0F, -0.6F, 1.1F * n3);
+                GLCompat.glRotatef(-45 * n3, 1.0F, 0.0F, 0.0F);
+                GLCompat.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(59.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glRotatef(-65 * n3, 0.0F, 1.0F, 0.0F);
                 Render entityRenderObject = RenderManager.instance.getEntityRenderObject(this.mc.thePlayer);
                 RenderPlayer renderPlayer = (RenderPlayer)entityRenderObject;
                 float f8 = 1.0F;
-                GL11.glScalef(f8, f8, f8);
+                GLCompat.glScalef(f8, f8, f8);
                 renderPlayer.renderFirstPersonArm(this.mc.thePlayer);
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
 
             sin = thePlayer.getSwingProgress(f);
             sin2 = MathHelper.sin(sin * sin * (float) Math.PI);
             float sin3 = MathHelper.sin(MathHelper.sqrt_float(sin) * (float) Math.PI);
-            GL11.glRotatef(-sin2 * 20.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-sin3 * 20.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(-sin3 * 80.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(-sin2 * 20.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(-sin3 * 20.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(-sin3 * 80.0F, 1.0F, 0.0F, 0.0F);
             float f8 = 0.38F;
-            GL11.glScalef(f8, f8, f8);
-            GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(-1.0F, -1.0F, 0.0F);
+            GLCompat.glScalef(f8, f8, f8);
+            GLCompat.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glTranslatef(-1.0F, -1.0F, 0.0F);
             float f9 = 0.015625F;
-            GL11.glScalef(f9, f9, f9);
+            GLCompat.glScalef(f9, f9, f9);
             this.mc.getTextureManager().bindTexture(RES_MAP_BACKGROUND);
             Tessellator instance = Tessellator.instance;
-            GL11.glNormal3f(0.0F, 0.0F, -1.0F);
+            GLCompat.glNormal3f(0.0F, 0.0F, -1.0F);
             instance.startDrawingQuads();
             byte b = 7;
             instance.addVertexWithUV(0 - b, 128 + b, 0.0, 0.0, 1.0);
@@ -334,9 +336,9 @@ public class ItemRenderer {
                 this.mc.entityRenderer.getMapItemRenderer().draw(mapData, false);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         } else if (itemToRender != null) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             float f7 = 0.8F;
             if (thePlayer.getItemInUseCount() > 0) {
                 EnumAction itemUseAction = itemToRender.getItemUseAction();
@@ -348,11 +350,11 @@ public class ItemRenderer {
                     f10 = f10 * f10 * f10;
                     f10 = f10 * f10 * f10;
                     float f11 = 1.0F - f10;
-                    GL11.glTranslatef(0.0F, MathHelper.abs(MathHelper.cos(f8 / 4.0F * (float) Math.PI) * 0.1F) * (f9 > 0.2 ? 1 : 0), 0.0F);
-                    GL11.glTranslatef(f11 * 0.6F, -f11 * 0.5F, 0.0F);
-                    GL11.glRotatef(f11 * 90.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(f11 * 10.0F, 1.0F, 0.0F, 0.0F);
-                    GL11.glRotatef(f11 * 30.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glTranslatef(0.0F, MathHelper.abs(MathHelper.cos(f8 / 4.0F * (float) Math.PI) * 0.1F) * (f9 > 0.2 ? 1 : 0), 0.0F);
+                    GLCompat.glTranslatef(f11 * 0.6F, -f11 * 0.5F, 0.0F);
+                    GLCompat.glRotatef(f11 * 90.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(f11 * 10.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(f11 * 30.0F, 0.0F, 0.0F, 1.0F);
                 }
             } else {
                 float swingProgress = thePlayer.getSwingProgress(f);
@@ -361,29 +363,29 @@ public class ItemRenderer {
                 perspectiveMod.applyTranslation(-sin2 * 0.4F, MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI * 2.0F) * 0.2F, -sin * 0.2F);
             }
 
-            GL11.glTranslatef(0.7F * f7, -0.65F * f7 - (1.0F - f3) * 0.6F, -0.9F * f7);
-            GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glEnable(32826);
+            GLCompat.glTranslatef(0.7F * f7, -0.65F * f7 - (1.0F - f3) * 0.6F, -0.9F * f7);
+            GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glEnable(32826);
             float swingProgress = thePlayer.getSwingProgress(f);
             float sin = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
             float sin2 = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
             perspectiveMod.applyRotation(-sin * 20.0F);
-            GL11.glRotatef(-sin2 * 20.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(-sin2 * 80.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(-sin2 * 20.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(-sin2 * 80.0F, 1.0F, 0.0F, 0.0F);
             float f8 = perspectiveMod.isEnabled() ? perspectiveMod.staticItemScale.getFloatValue() : 0.4F;
-            GL11.glScalef(f8, f8, f8);
+            GLCompat.glScalef(f8, f8, f8);
             if (thePlayer.getItemInUseCount() > 0) {
                 EnumAction itemUseAction = itemToRender.getItemUseAction();
                 if (itemUseAction == EnumAction.block) {
-                    GL11.glTranslatef(-0.5F, 0.2F, 0.0F);
-                    GL11.glRotatef(30.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-80.0F, 1.0F, 0.0F, 0.0F);
-                    GL11.glRotatef(60.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glTranslatef(-0.5F, 0.2F, 0.0F);
+                    GLCompat.glRotatef(30.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(-80.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glRotatef(60.0F, 0.0F, 1.0F, 0.0F);
                 } else if (itemUseAction == EnumAction.bow) {
-                    GL11.glRotatef(-18.0F, 0.0F, 0.0F, 1.0F);
-                    GL11.glRotatef(-12.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-8.0F, 1.0F, 0.0F, 0.0F);
-                    GL11.glTranslatef(-0.9F, 0.2F, 0.0F);
+                    GLCompat.glRotatef(-18.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glRotatef(-12.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(-8.0F, 1.0F, 0.0F, 0.0F);
+                    GLCompat.glTranslatef(-0.9F, 0.2F, 0.0F);
                     float f9 = itemToRender.getMaxItemUseDuration() - (thePlayer.getItemInUseCount() - f + 1.0F);
                     float f10 = f9 / 20.0F;
                     f10 = (f10 * f10 + f10 * 2.0F) / 3.0F;
@@ -392,23 +394,23 @@ public class ItemRenderer {
                     }
 
                     if (f10 > 0.1F) {
-                        GL11.glTranslatef(0.0F, MathHelper.sin((f9 - 0.1F) * 1.3F) * 0.01F * (f10 - 0.1F), 0.0F);
+                        GLCompat.glTranslatef(0.0F, MathHelper.sin((f9 - 0.1F) * 1.3F) * 0.01F * (f10 - 0.1F), 0.0F);
                     }
 
-                    GL11.glTranslatef(0.0F, 0.0F, f10 * 0.1F);
-                    GL11.glRotatef(-335.0F, 0.0F, 0.0F, 1.0F);
-                    GL11.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glTranslatef(0.0F, 0.5F, 0.0F);
+                    GLCompat.glTranslatef(0.0F, 0.0F, f10 * 0.1F);
+                    GLCompat.glRotatef(-335.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glTranslatef(0.0F, 0.5F, 0.0F);
                     float f11 = 1.0F + f10 * 0.2F;
-                    GL11.glScalef(1.0F, 1.0F, f11);
-                    GL11.glTranslatef(0.0F, -0.5F, 0.0F);
-                    GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
+                    GLCompat.glScalef(1.0F, 1.0F, f11);
+                    GLCompat.glTranslatef(0.0F, -0.5F, 0.0F);
+                    GLCompat.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
+                    GLCompat.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
                 }
             }
 
             if (itemToRender.getItem().shouldRotateAroundWhenRendering()) {
-                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                GLCompat.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
             }
 
             if (itemToRender.getItem().requiresMultipleRenderPasses()) {
@@ -417,53 +419,53 @@ public class ItemRenderer {
                 float f9 = (colorFromItemStack >> 16 & 0xFF) / 255.0F;
                 float f10 = (colorFromItemStack >> 8 & 0xFF) / 255.0F;
                 float f11 = (colorFromItemStack & 0xFF) / 255.0F;
-                GL11.glColor4f(1.0F * f9, 1.0F * f10, 1.0F * f11, 1.0F);
+                GLCompat.glColor4f(1.0F * f9, 1.0F * f10, 1.0F * f11, 1.0F);
                 this.renderItem(thePlayer, itemToRender, 1);
             } else {
                 this.renderItem(thePlayer, itemToRender, 0);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         } else if (!thePlayer.isInvisible()) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             float f7 = 0.8F;
             float swingProgress = thePlayer.getSwingProgress(f);
             float sin = MathHelper.sin(swingProgress * (float) Math.PI);
             float sin2 = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
-            GL11.glTranslatef(-sin2 * 0.3F, MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI * 2.0F) * 0.4F, -sin * 0.4F);
-            GL11.glTranslatef(0.8F * f7, -0.75F * f7 - (1.0F - f3) * 0.6F, -0.9F * f7);
-            GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glEnable(32826);
+            GLCompat.glTranslatef(-sin2 * 0.3F, MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI * 2.0F) * 0.4F, -sin * 0.4F);
+            GLCompat.glTranslatef(0.8F * f7, -0.75F * f7 - (1.0F - f3) * 0.6F, -0.9F * f7);
+            GLCompat.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glEnable(32826);
             swingProgress = thePlayer.getSwingProgress(f);
             sin = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
             sin2 = MathHelper.sin(MathHelper.sqrt_float(swingProgress) * (float) Math.PI);
-            GL11.glRotatef(sin2 * 70.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-sin * 20.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(sin2 * 70.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(-sin * 20.0F, 0.0F, 0.0F, 1.0F);
             this.mc.getTextureManager().bindTexture(thePlayer.getLocationSkin());
-            GL11.glTranslatef(-1.0F, 3.6F, 3.5F);
-            GL11.glRotatef(120.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(200.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glScalef(1.0F, 1.0F, 1.0F);
-            GL11.glTranslatef(5.6F, 0.0F, 0.0F);
+            GLCompat.glTranslatef(-1.0F, 3.6F, 3.5F);
+            GLCompat.glRotatef(120.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(200.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glScalef(1.0F, 1.0F, 1.0F);
+            GLCompat.glTranslatef(5.6F, 0.0F, 0.0F);
             Render entityRenderObject = RenderManager.instance.getEntityRenderObject(this.mc.thePlayer);
             RenderPlayer renderPlayer = (RenderPlayer)entityRenderObject;
             float f8 = 1.0F;
-            GL11.glScalef(f8, f8, f8);
+            GLCompat.glScalef(f8, f8, f8);
             renderPlayer.renderFirstPersonArm(this.mc.thePlayer);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
         if (itemToRender != null && itemToRender.getItem() instanceof ItemCloth) {
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
         }
 
-        GL11.glDisable(32826);
+        GLCompat.glDisable(32826);
         RenderHelper.disableStandardItemLighting();
     }
 
     public void renderOverlays(float f) {
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
         if (this.mc.thePlayer.isBurning()) {
             SimpleEvent5 simpleEvent5 = new SimpleEvent5();
             CheatBreaker.getInstance().getEventBus().handleEvent(simpleEvent5);
@@ -502,15 +504,15 @@ public class ItemRenderer {
             this.renderWaterOverlayTexture(f);
         }
 
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
     }
 
     public void renderInsideOfBlock(float f, IIcon icon) {
         this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
         Tessellator instance = Tessellator.instance;
         float f2 = 0.1F;
-        GL11.glColor4f(f2, f2, f2, 0.5F);
-        GL11.glPushMatrix();
+        GLCompat.glColor4f(f2, f2, f2, 0.5F);
+        GLCompat.glPushMatrix();
         float f3 = -1.0F;
         float f4 = 1.0F;
         float f5 = -1.0F;
@@ -526,18 +528,18 @@ public class ItemRenderer {
         instance.addVertexWithUV(f4, f6, f7, minU, minV);
         instance.addVertexWithUV(f3, f6, f7, maxU, minV);
         instance.draw();
-        GL11.glPopMatrix();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glPopMatrix();
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     public void renderWaterOverlayTexture(float f) {
         this.mc.getTextureManager().bindTexture(RES_UNDERWATER_OVERLAY);
         Tessellator instance = Tessellator.instance;
         float brightness = this.mc.thePlayer.getBrightness(f);
-        GL11.glColor4f(brightness, brightness, brightness, 0.5F);
-        GL11.glEnable(3042);
+        GLCompat.glColor4f(brightness, brightness, brightness, 0.5F);
+        GLCompat.glEnable(3042);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         float f2 = 4.0F;
         float f3 = -1.0F;
         float f4 = 1.0F;
@@ -552,25 +554,25 @@ public class ItemRenderer {
         instance.addVertexWithUV(f4, f6, f7, 0.0F + f8, 0.0F + f9);
         instance.addVertexWithUV(f3, f6, f7, f2 + f8, 0.0F + f9);
         instance.draw();
-        GL11.glPopMatrix();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
+        GLCompat.glPopMatrix();
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(3042);
     }
 
     public void renderFireInFirstPerson(float f) {
         Tessellator instance = Tessellator.instance;
         if (CheatBreaker.getInstance().getModManager().packTweaksMod.isEnabled()) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, (Float)CheatBreaker.getInstance().getModManager().packTweaksMod.fireOpacity.getValue() / 100.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, (Float)CheatBreaker.getInstance().getModManager().packTweaksMod.fireOpacity.getValue() / 100.0F);
         } else {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.9F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 0.9F);
         }
 
-        GL11.glEnable(3042);
+        GLCompat.glEnable(3042);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         float f2 = 1.0F;
 
         for (int i = 0; i < 2; i++) {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             IIcon fireIcon = Blocks.fire.getFireIcon(1);
             this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
             float minU = fireIcon.getMinU();
@@ -583,23 +585,23 @@ public class ItemRenderer {
             float f6 = f5 + f2;
             float f7 = -0.5F;
             if (CheatBreaker.getInstance().getModManager().packTweaksMod.isEnabled()) {
-                GL11.glTranslatef(-(i * 2 - 1) * 0.24F, -1.3F + (Float)CheatBreaker.getInstance().getModManager().packTweaksMod.fireHeight.getValue(), 0.0F);
+                GLCompat.glTranslatef(-(i * 2 - 1) * 0.24F, -1.3F + (Float)CheatBreaker.getInstance().getModManager().packTweaksMod.fireHeight.getValue(), 0.0F);
             } else {
-                GL11.glTranslatef(-(i * 2 - 1) * 0.24F, -0.3F, 0.0F);
+                GLCompat.glTranslatef(-(i * 2 - 1) * 0.24F, -0.3F, 0.0F);
             }
 
-            GL11.glRotatef((i * 2 - 1) * 10.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef((i * 2 - 1) * 10.0F, 0.0F, 1.0F, 0.0F);
             instance.startDrawingQuads();
             instance.addVertexWithUV(f3, f5, f7, maxU, maxV);
             instance.addVertexWithUV(f4, f5, f7, minU, maxV);
             instance.addVertexWithUV(f4, f6, f7, minU, minV);
             instance.addVertexWithUV(f3, f6, f7, maxU, minV);
             instance.draw();
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(3042);
     }
 
     public void updateEquippedItem() {

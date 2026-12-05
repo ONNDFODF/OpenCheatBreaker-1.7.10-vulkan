@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.network.packet.FriendRequestReceivedPacket;
 import com.cheatbreaker.client.network.packet.SetFriendRequestsEnabledPacket;
@@ -111,7 +113,7 @@ public class FriendRequestsPanel extends ListPanel<FriendRequestElement> {
             CheatBreaker.getInstance().getFontManager().playRegular14.drawCenteredString("Please try again later.", f3, f4, -1);
         } else {
             GlStateManager.pushMatrix();
-            GL11.glEnable(3089);
+            GLCompat.glEnable(3089);
             FriendsScreen friendsScreen = FriendsScreen.getFriendsScreen();
             this.scrollBar.scrollDown(f, f2, flag);
             RenderUtils.scissorScaled(
@@ -143,7 +145,7 @@ public class FriendRequestsPanel extends ListPanel<FriendRequestElement> {
             this.add.renderAndTestHover(f, f2, true);
             this.sectionHeader
                 .drawHeader((CheatBreaker.getInstance().getWebsocketController().isFlag2() ? "Disable" : "Enable") + " incoming friend requests", f, f2, true);
-            GL11.glDisable(3089);
+            GLCompat.glDisable(3089);
             GlStateManager.popMatrix();
             this.scrollBar.render(f, f2, flag);
         }

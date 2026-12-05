@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.render;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.util.Logging;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -118,17 +120,17 @@ public final class EdgeGlow {
     /* ------------------------------------------------------------------ */
 
     private static int compile(int type, String src) {
-        int id = GL20.glCreateShader(type);
+        int id = GLCompat.glCreateShader(type);
         byte[] bytes = src.getBytes(StandardCharsets.UTF_8);
         ByteBuffer source = BufferUtils.createByteBuffer(bytes.length);
         source.put(bytes);
         source.flip();
-        GL20.glShaderSource(id, source);
-        GL20.glCompileShader(id);
+        GLCompat.glShaderSource(id, source);
+        GLCompat.glCompileShader(id);
 
-        if (GL20.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE) {
-            String log = GL20.glGetShaderInfoLog(id, 4096);
-            GL20.glDeleteShader(id);
+        if (GLCompat.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE) {
+            String log = GLCompat.glGetShaderInfoLog(id, 4096);
+            GLCompat.glDeleteShader(id);
             throw new IllegalStateException("EdgeGlow shader compile failed: " + log);
         }
 
@@ -138,15 +140,15 @@ public final class EdgeGlow {
     private static int program(String frag) {
         int vs = compile(GL20.GL_VERTEX_SHADER, VERT);
         int fs = compile(GL20.GL_FRAGMENT_SHADER, frag);
-        int p = GL20.glCreateProgram();
-        GL20.glAttachShader(p, vs);
-        GL20.glAttachShader(p, fs);
-        GL20.glLinkProgram(p);
-        GL20.glDeleteShader(vs);
-        GL20.glDeleteShader(fs);
+        int p = GLCompat.glCreateProgram();
+        GLCompat.glAttachShader(p, vs);
+        GLCompat.glAttachShader(p, fs);
+        GLCompat.glLinkProgram(p);
+        GLCompat.glDeleteShader(vs);
+        GLCompat.glDeleteShader(fs);
 
-        if (GL20.glGetProgrami(p, GL20.GL_LINK_STATUS) == GL11.GL_FALSE) {
-            throw new IllegalStateException("EdgeGlow shader link failed: " + GL20.glGetProgramInfoLog(p, 4096));
+        if (GLCompat.glGetProgrami(p, GL20.GL_LINK_STATUS) == GL11.GL_FALSE) {
+            throw new IllegalStateException("EdgeGlow shader link failed: " + GLCompat.glGetProgramInfoLog(p, 4096));
         }
 
         return p;
@@ -164,13 +166,13 @@ public final class EdgeGlow {
         try {
             this.progBand = program(BAND);
             this.progRim = program(RIM);
-            this.locBandSrc = GL20.glGetUniformLocation(this.progBand, "src");
-            this.locBandTexel = GL20.glGetUniformLocation(this.progBand, "texel");
-            this.locBandRadius = GL20.glGetUniformLocation(this.progBand, "radius");
-            this.locBandSoftness = GL20.glGetUniformLocation(this.progBand, "softness");
-            this.locRimBand = GL20.glGetUniformLocation(this.progRim, "bandTex");
-            this.locRimTint = GL20.glGetUniformLocation(this.progRim, "tint");
-            this.locRimExposure = GL20.glGetUniformLocation(this.progRim, "exposure");
+            this.locBandSrc = GLCompat.glGetUniformLocation(this.progBand, "src");
+            this.locBandTexel = GLCompat.glGetUniformLocation(this.progBand, "texel");
+            this.locBandRadius = GLCompat.glGetUniformLocation(this.progBand, "radius");
+            this.locBandSoftness = GLCompat.glGetUniformLocation(this.progBand, "softness");
+            this.locRimBand = GLCompat.glGetUniformLocation(this.progRim, "bandTex");
+            this.locRimTint = GLCompat.glGetUniformLocation(this.progRim, "tint");
+            this.locRimExposure = GLCompat.glGetUniformLocation(this.progRim, "exposure");
             return true;
         } catch (Throwable throwable) {
             Logging.warnTagged("GlowHeldItem", "EdgeGlow disabled: %s", throwable);
@@ -180,13 +182,13 @@ public final class EdgeGlow {
     }
 
     private static int newTexture(int w, int h) {
-        int id = GL11.glGenTextures();
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
-        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, w, h, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (ByteBuffer)null);
+        int id = GLCompat.glGenTextures();
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, id);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+        GLCompat.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, w, h, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (ByteBuffer)null);
         return id;
     }
 
@@ -199,12 +201,12 @@ public final class EdgeGlow {
 
     private void release() {
         if (this.maskTex != 0) {
-            GL11.glDeleteTextures(this.maskTex);
+            GLCompat.glDeleteTextures(this.maskTex);
             this.maskTex = 0;
         }
 
         if (this.bandTex != 0) {
-            GL11.glDeleteTextures(this.bandTex);
+            GLCompat.glDeleteTextures(this.bandTex);
             this.bandTex = 0;
         }
 
@@ -249,27 +251,27 @@ public final class EdgeGlow {
         int h = Math.max(1, mc.displayHeight / Math.max(1, downsample));
         this.savedFbo = mc.getFramebuffer().framebufferObject;
         this.savedViewport.clear();
-        GL11.glGetInteger(GL11.GL_VIEWPORT, this.savedViewport);
+        GLCompat.glGetInteger(GL11.GL_VIEWPORT, this.savedViewport);
         boolean rebuild = this.maskFbo == 0 || this.width != w || this.height != h;
         int prevTex = 0;
 
         if (rebuild) {
-            prevTex = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+            prevTex = GLCompat.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
         }
 
         this.ensureTargets(w, h);
 
         if (rebuild) {
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, prevTex);
+            GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, prevTex);
         }
 
         OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.maskFbo);
-        GL11.glViewport(0, 0, w, h);
+        GLCompat.glViewport(0, 0, w, h);
         this.savedClear.clear();
-        GL11.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, this.savedClear);
-        GL11.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
-        GL11.glClearColor(this.savedClear.get(0), this.savedClear.get(1), this.savedClear.get(2), this.savedClear.get(3));
+        GLCompat.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, this.savedClear);
+        GLCompat.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        GLCompat.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        GLCompat.glClearColor(this.savedClear.get(0), this.savedClear.get(1), this.savedClear.get(2), this.savedClear.get(3));
         this.active = true;
         return true;
     }
@@ -286,56 +288,56 @@ public final class EdgeGlow {
         this.active = false;
         GlCaps.Saved caps = GlCaps.save();
 
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glDisable(GL11.GL_ALPHA_TEST);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
-        GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_FOG);
-        GL13.glActiveTexture(GL13.GL_TEXTURE0);
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glMatrixMode(GL11.GL_PROJECTION);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glPushMatrix();
-        GL11.glLoadIdentity();
+        GLCompat.glDisable(GL11.GL_DEPTH_TEST);
+        GLCompat.glDisable(GL11.GL_ALPHA_TEST);
+        GLCompat.glDisable(GL11.GL_CULL_FACE);
+        GLCompat.glDisable(GL11.GL_SCISSOR_TEST);
+        GLCompat.glDisable(GL11.GL_LIGHTING);
+        GLCompat.glDisable(GL11.GL_FOG);
+        GLCompat.glActiveTexture(GL13.GL_TEXTURE0);
+        GLCompat.glEnable(GL11.GL_TEXTURE_2D);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glMatrixMode(GL11.GL_PROJECTION);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
+        GLCompat.glMatrixMode(GL11.GL_MODELVIEW);
+        GLCompat.glPushMatrix();
+        GLCompat.glLoadIdentity();
 
         // widen the silhouette and subtract the original coverage
-        GL11.glDisable(GL11.GL_BLEND);
-        GL20.glUseProgram(this.progBand);
-        GL20.glUniform1i(this.locBandSrc, 0);
-        GL20.glUniform2f(this.locBandTexel, 1.0F / this.width, 1.0F / this.height);
-        GL20.glUniform1f(this.locBandRadius, Math.max(0.5F, radiusPixels));
-        GL20.glUniform1f(this.locBandSoftness, softness);
+        GLCompat.glDisable(GL11.GL_BLEND);
+        GLCompat.glUseProgram(this.progBand);
+        GLCompat.glUniform1i(this.locBandSrc, 0);
+        GLCompat.glUniform2f(this.locBandTexel, 1.0F / this.width, 1.0F / this.height);
+        GLCompat.glUniform1f(this.locBandRadius, Math.max(0.5F, radiusPixels));
+        GLCompat.glUniform1f(this.locBandSoftness, softness);
         OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.bandFbo);
-        GL11.glViewport(0, 0, this.width, this.height);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.maskTex);
+        GLCompat.glViewport(0, 0, this.width, this.height);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, this.maskTex);
         quad();
 
         // add the band onto the main framebuffer
         OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.savedFbo);
-        GL11.glViewport(
+        GLCompat.glViewport(
             this.savedViewport.get(0), this.savedViewport.get(1), this.savedViewport.get(2), this.savedViewport.get(3)
         );
-        GL20.glUseProgram(this.progRim);
-        GL20.glUniform1i(this.locRimBand, 0);
-        GL20.glUniform3f(this.locRimTint, r, g, b);
-        GL20.glUniform1f(this.locRimExposure, exposure);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
-        GL13.glActiveTexture(GL13.GL_TEXTURE0);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.bandTex);
+        GLCompat.glUseProgram(this.progRim);
+        GLCompat.glUniform1i(this.locRimBand, 0);
+        GLCompat.glUniform3f(this.locRimTint, r, g, b);
+        GLCompat.glUniform1f(this.locRimExposure, exposure);
+        GLCompat.glEnable(GL11.GL_BLEND);
+        GLCompat.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
+        GLCompat.glActiveTexture(GL13.GL_TEXTURE0);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, this.bandTex);
         quad();
 
-        GL20.glUseProgram(0);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glMatrixMode(GL11.GL_PROJECTION);
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glPopMatrix();
+        GLCompat.glUseProgram(0);
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GLCompat.glMatrixMode(GL11.GL_PROJECTION);
+        GLCompat.glPopMatrix();
+        GLCompat.glMatrixMode(GL11.GL_MODELVIEW);
+        GLCompat.glPopMatrix();
         GlCaps.restore(caps);
     }
 
@@ -346,21 +348,21 @@ public final class EdgeGlow {
 
         this.active = false;
         OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.savedFbo);
-        GL11.glViewport(
+        GLCompat.glViewport(
             this.savedViewport.get(0), this.savedViewport.get(1), this.savedViewport.get(2), this.savedViewport.get(3)
         );
     }
 
     private static void quad() {
-        GL11.glBegin(GL11.GL_QUADS);
-        GL11.glTexCoord2f(0.0F, 0.0F);
-        GL11.glVertex2f(-1.0F, -1.0F);
-        GL11.glTexCoord2f(1.0F, 0.0F);
-        GL11.glVertex2f(1.0F, -1.0F);
-        GL11.glTexCoord2f(1.0F, 1.0F);
-        GL11.glVertex2f(1.0F, 1.0F);
-        GL11.glTexCoord2f(0.0F, 1.0F);
-        GL11.glVertex2f(-1.0F, 1.0F);
-        GL11.glEnd();
+        GLCompat.glBegin(GL11.GL_QUADS);
+        GLCompat.glTexCoord2f(0.0F, 0.0F);
+        GLCompat.glVertex2f(-1.0F, -1.0F);
+        GLCompat.glTexCoord2f(1.0F, 0.0F);
+        GLCompat.glVertex2f(1.0F, -1.0F);
+        GLCompat.glTexCoord2f(1.0F, 1.0F);
+        GLCompat.glVertex2f(1.0F, 1.0F);
+        GLCompat.glTexCoord2f(0.0F, 1.0F);
+        GLCompat.glVertex2f(-1.0F, 1.0F);
+        GLCompat.glEnd();
     }
 }

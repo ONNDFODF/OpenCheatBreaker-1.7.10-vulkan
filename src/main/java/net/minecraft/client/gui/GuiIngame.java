@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.event.RenderDebugOverlayEvent;
 import com.cheatbreaker.client.event.RenderPlayerListEvent;
@@ -75,7 +77,7 @@ public class GuiIngame extends Gui {
         int scaledHeight = scaledResolution.getScaledHeight();
         FontRenderer fontRendererObj = this.mc.fontRendererObj;
         this.mc.entityRenderer.setupOverlayRendering();
-        GL11.glEnable(3042);
+        GLCompat.glEnable(3042);
         PackTweaksMod packTweaksMod = CheatBreaker.getInstance().getModManager().packTweaksMod;
         boolean isEnabled = packTweaksMod.isEnabled();
         if (packTweaksMod.lowHealthOverlay.getBooleanValue() && packTweaksMod.isEnabled()) {
@@ -120,21 +122,21 @@ public class GuiIngame extends Gui {
 
         f2 *= CheatBreaker.getInstance().getKeybindSettings().hotbarScaleMultiplier.getFloatValue();
         if (!this.mc.playerController.enableEverythingIsScrewedUpMode()) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.mc.getTextureManager().bindTexture(widgetsTexPath);
             InventoryPlayer inventory = this.mc.thePlayer.inventory;
             floatValue = -90.0F;
-            GL11.glPushMatrix();
-            GL11.glScalef(f2, f2, f2);
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(f2, f2, f2);
             drawTexturedRect(scaledWidth / 2 / f2 - 91.0F, scaledHeight / f2 - 22.0F, 0.0F, 0.0F, 182, 22);
             drawTexturedRect(scaledWidth / 2 / f2 - 91.0F - 1.0F + inventory.currentItem * 20, scaledHeight / f2 - 22.0F - 1.0F, 0.0F, 22.0F, 24, 22);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             ScaledResolutionIntEvent scaledResolutionIntEvent = new ScaledResolutionIntEvent(scaledResolution, scaledWidth / 2, scaledHeight / 2);
             CheatBreaker.getInstance().getEventBus().handleEvent(scaledResolutionIntEvent);
             if (!scaledResolutionIntEvent.isCancelled()) {
                 this.mc.getTextureManager().bindTexture(icons);
-                GL11.glEnable(3042);
-                GL11.glEnable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glEnable(3008);
                 OpenGlHelper.glBlendFunc(775, 769, 1, 0);
                 drawTexturedRect(scaledWidth / 2 - 7, scaledHeight / 2 - 7, 0.0F, 0.0F, 16, 16);
                 OpenGlHelper.glBlendFunc(770, 771, 1, 0);
@@ -143,17 +145,17 @@ public class GuiIngame extends Gui {
             this.mc.mcProfiler.startSection("bossHealth");
             CheatBreaker.getInstance().getEventBus().handleEvent(new ScaledResolutionEvent8(scaledResolution));
             this.mc.mcProfiler.endSection();
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             if (this.mc.playerController.shouldDrawHUD()) {
                 this.process(scaledWidth, scaledHeight, f2);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             this.mc.mcProfiler.startSection("actionBar");
-            GL11.glEnable(32826);
+            GLCompat.glEnable(32826);
             RenderHelper.enableGUIStandardItemLighting();
-            GL11.glPushMatrix();
-            GL11.glScalef(f2, f2, f2);
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(f2, f2, f2);
 
             for (int i = 0; i < 9; i++) {
                 int n3 = (int)(scaledWidth / 2 / f2) - 90 + i * 20 + 2;
@@ -161,17 +163,17 @@ public class GuiIngame extends Gui {
                 this.renderInventorySlot(i, n3, n4, f);
             }
 
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             RenderHelper.disableStandardItemLighting();
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
             this.mc.mcProfiler.endSection();
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
         }
 
         if (this.mc.thePlayer.getSleepTimer() > 0) {
             this.mc.mcProfiler.startSection("sleep");
-            GL11.glDisable(2929);
-            GL11.glDisable(3008);
+            GLCompat.glDisable(2929);
+            GLCompat.glDisable(3008);
             int sleepTimer = this.mc.thePlayer.getSleepTimer();
             float f3 = sleepTimer / 100.0F;
             if (f3 > 1.0F) {
@@ -180,16 +182,16 @@ public class GuiIngame extends Gui {
 
             int n3 = (int)(220.0F * f3) << 24 | 1052704;
             drawRect(0.0F, 0.0F, scaledWidth, scaledHeight, n3);
-            GL11.glEnable(3008);
-            GL11.glEnable(2929);
+            GLCompat.glEnable(3008);
+            GLCompat.glEnable(2929);
             this.mc.mcProfiler.endSection();
         }
 
         int n3 = 16777215;
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         int n4 = (int)(scaledWidth / 2 / f2) - 91;
-        GL11.glPushMatrix();
-        GL11.glScalef(f2, f2, f2);
+        GLCompat.glPushMatrix();
+        GLCompat.glScalef(f2, f2, f2);
         if (this.mc.thePlayer.isRidingHorse()) {
             this.mc.mcProfiler.startSection("jumpBar");
             this.mc.getTextureManager().bindTexture(Gui.icons);
@@ -236,10 +238,10 @@ public class GuiIngame extends Gui {
             }
         }
 
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         if (this.mc.gameSettings.heldItemTooltips) {
-            GL11.glPushMatrix();
-            GL11.glScalef(f2, f2, f2);
+            GLCompat.glPushMatrix();
+            GLCompat.glScalef(f2, f2, f2);
             this.mc.mcProfiler.startSection("toolHighlight");
             if (this.remainingHighlightTicks > 0 && this.highlightingItemStack != null) {
                 String displayName = this.highlightingItemStack.getDisplayName();
@@ -255,22 +257,22 @@ public class GuiIngame extends Gui {
                 }
 
                 if (n7 > 0) {
-                    GL11.glPushMatrix();
-                    GL11.glEnable(3042);
+                    GLCompat.glPushMatrix();
+                    GLCompat.glEnable(3042);
                     OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                     fontRendererObj.drawShadowedString(displayName, n5, n6, 16777215 + (n7 << 24));
-                    GL11.glDisable(3042);
-                    GL11.glPopMatrix();
+                    GLCompat.glDisable(3042);
+                    GLCompat.glPopMatrix();
                 }
             }
 
             this.mc.mcProfiler.endSection();
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
         if (this.mc.gameSettings.showDebugInfo) {
             this.mc.mcProfiler.startSection("debug");
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             fontRendererObj.drawShadowedString("Minecraft 1.7.10 (" + this.mc.debug + ")", 2.0F, 2.0F, 16777215);
             fontRendererObj.drawShadowedString(this.mc.debugInfoRenders(), 2.0F, 12.0F, 16777215);
             fontRendererObj.drawShadowedString(this.mc.getEntityDebug(), 2.0F, 22.0F, 16777215);
@@ -333,7 +335,7 @@ public class GuiIngame extends Gui {
             }
 
             CheatBreaker.getInstance().getEventBus().handleEvent(new RenderDebugOverlayEvent(scaledResolution));
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
             this.mc.mcProfiler.endSection();
         }
 
@@ -365,9 +367,9 @@ public class GuiIngame extends Gui {
             }
 
             if (n5 > 8) {
-                GL11.glPushMatrix();
-                GL11.glTranslatef(scaledWidth / 2, scaledHeight - 68, 0.0F);
-                GL11.glEnable(3042);
+                GLCompat.glPushMatrix();
+                GLCompat.glTranslatef(scaledWidth / 2, scaledHeight - 68, 0.0F);
+                GLCompat.glEnable(3042);
                 OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                 int n6 = 16777215;
                 if (this.recordIsPlaying) {
@@ -375,24 +377,24 @@ public class GuiIngame extends Gui {
                 }
 
                 fontRendererObj.drawString(this.recordPlaying, -fontRendererObj.getStringWidth(this.recordPlaying) / 2, -4, n6 + (n5 << 24 & 0xFF000000));
-                GL11.glDisable(3042);
-                GL11.glPopMatrix();
+                GLCompat.glDisable(3042);
+                GLCompat.glPopMatrix();
             }
 
             this.mc.mcProfiler.endSection();
         }
 
         this.mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(1);
-        GL11.glEnable(3042);
+        GLCompat.glEnable(3042);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-        GL11.glDisable(3008);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, scaledHeight - 48, 0.0F);
+        GLCompat.glDisable(3008);
+        GLCompat.glPushMatrix();
+        GLCompat.glTranslatef(0.0F, scaledHeight - 48, 0.0F);
         this.mc.mcProfiler.startSection("chat");
         ScaledResolutionEvent5 scaledResolutionEvent5 = new ScaledResolutionEvent5(scaledResolution);
         CheatBreaker.getInstance().getEventBus().handleEvent(scaledResolutionEvent5);
         this.mc.mcProfiler.endSection();
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
         ScoreObjective objectiveInDisplaySlot = this.mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(0);
         if (this.mc.gameSettings.keyBindPlayerList.getIsKeyPressed()
             && (!this.mc.isIntegratedServerRunning() || this.mc.thePlayer.sendQueue.playerInfoList.size() > 1 || objectiveInDisplaySlot != null)) {
@@ -416,9 +418,9 @@ public class GuiIngame extends Gui {
             CheatBreaker.getInstance().getEventBus().handleEvent(new RenderPlayerListEvent(scaledResolution, n8 - 1, 9));
         }
 
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(2896);
-        GL11.glEnable(3008);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDisable(2896);
+        GLCompat.glEnable(3008);
     }
 
     public void renderBossHealth() {
@@ -439,22 +441,22 @@ public class GuiIngame extends Gui {
 
             String bossName = BossStatus.bossName;
             fontRendererObj.drawShadowedString(bossName, scaledWidth / 2 - fontRendererObj.getStringWidth(bossName) / 2, b - 10, 16777215);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.mc.getTextureManager().bindTexture(icons);
         }
     }
 
     public void renderPumpkinBlur(int n, int n2) {
-        GL11.glDisable(2929);
-        GL11.glDepthMask(false);
+        GLCompat.glDisable(2929);
+        GLCompat.glDepthMask(false);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         if (CheatBreaker.getInstance().getModManager().packTweaksMod.isEnabled()) {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, (Float)CheatBreaker.getInstance().getModManager().packTweaksMod.pumpkinOverlayOpacity.getValue() / 100.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, (Float)CheatBreaker.getInstance().getModManager().packTweaksMod.pumpkinOverlayOpacity.getValue() / 100.0F);
         } else {
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
         this.mc.getTextureManager().bindTexture(pumpkinBlurTexPath);
         Tessellator instance = Tessellator.instance;
         instance.startDrawingQuads();
@@ -463,10 +465,10 @@ public class GuiIngame extends Gui {
         instance.addVertexWithUV(n, 0.0, -90.0, 1.0, 0.0);
         instance.addVertexWithUV(0.0, 0.0, -90.0, 0.0, 0.0);
         instance.draw();
-        GL11.glDepthMask(true);
-        GL11.glEnable(2929);
-        GL11.glEnable(3008);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDepthMask(true);
+        GLCompat.glEnable(2929);
+        GLCompat.glEnable(3008);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     public void renderVignette(float f, int n, int n2) {
@@ -499,10 +501,10 @@ public class GuiIngame extends Gui {
         }
 
         this.prevVignetteBrightness = (float)(this.prevVignetteBrightness + (f - this.prevVignetteBrightness) * 0.01);
-        GL11.glDisable(2929);
-        GL11.glDepthMask(false);
+        GLCompat.glDisable(2929);
+        GLCompat.glDepthMask(false);
         OpenGlHelper.glBlendFunc(0, 769, 1, 0);
-        GL11.glColor4f(this.prevVignetteBrightness, this.prevVignetteBrightness, this.prevVignetteBrightness, 1.0F);
+        GLCompat.glColor4f(this.prevVignetteBrightness, this.prevVignetteBrightness, this.prevVignetteBrightness, 1.0F);
         this.mc.getTextureManager().bindTexture(vignetteTexPath);
         Tessellator instance = Tessellator.instance;
         instance.startDrawingQuads();
@@ -511,9 +513,9 @@ public class GuiIngame extends Gui {
         instance.addVertexWithUV(n, 0.0, -90.0, 1.0, 0.0);
         instance.addVertexWithUV(0.0, 0.0, -90.0, 0.0, 0.0);
         instance.draw();
-        GL11.glDepthMask(true);
-        GL11.glEnable(2929);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDepthMask(true);
+        GLCompat.glEnable(2929);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
     }
 
@@ -524,11 +526,11 @@ public class GuiIngame extends Gui {
             f = f * 0.8F + 0.2F;
         }
 
-        GL11.glDisable(3008);
-        GL11.glDisable(2929);
-        GL11.glDepthMask(false);
+        GLCompat.glDisable(3008);
+        GLCompat.glDisable(2929);
+        GLCompat.glDepthMask(false);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, f);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, f);
         IIcon blockTextureFromSide = Blocks.portal.getBlockTextureFromSide(1);
         this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
         float minU = blockTextureFromSide.getMinU();
@@ -542,10 +544,10 @@ public class GuiIngame extends Gui {
         instance.addVertexWithUV(n, 0.0, -90.0, maxU, minV);
         instance.addVertexWithUV(0.0, 0.0, -90.0, minU, minV);
         instance.draw();
-        GL11.glDepthMask(true);
-        GL11.glEnable(2929);
-        GL11.glEnable(3008);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GLCompat.glDepthMask(true);
+        GLCompat.glEnable(2929);
+        GLCompat.glEnable(3008);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     public void renderInventorySlot(int n, int n2, int n3, float f) {
@@ -553,16 +555,16 @@ public class GuiIngame extends Gui {
         if (itemStack != null) {
             float f2 = itemStack.animationsToGo - f;
             if (f2 > 0.0F) {
-                GL11.glPushMatrix();
+                GLCompat.glPushMatrix();
                 float f3 = 1.0F + f2 / 5.0F;
-                GL11.glTranslatef(n2 + 8, n3 + 12, 0.0F);
-                GL11.glScalef(1.0F / f3, (f3 + 1.0F) / 2.0F, 1.0F);
-                GL11.glTranslatef(-(n2 + 8), -(n3 + 12), 0.0F);
+                GLCompat.glTranslatef(n2 + 8, n3 + 12, 0.0F);
+                GLCompat.glScalef(1.0F / f3, (f3 + 1.0F) / 2.0F, 1.0F);
+                GLCompat.glTranslatef(-(n2 + 8), -(n3 + 12), 0.0F);
             }
 
             itemRenderer.renderItemAndEffectIntoGUI(this.mc.fontRendererObj, this.mc.getTextureManager(), itemStack, n2, n3);
             if (f2 > 0.0F) {
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
             }
 
             itemRenderer.renderItemOverlayIntoGUI(this.mc.fontRendererObj, this.mc.getTextureManager(), itemStack, n2, n3);
@@ -614,7 +616,7 @@ public class GuiIngame extends Gui {
 
     public void process(int n, int n2, float f) {
         boolean flag = this.mc.thePlayer.hurtResistantTime / 3 % 2 == 1;
-        GL11.glScalef(f, f, f);
+        GLCompat.glScalef(f, f, f);
         if (this.mc.thePlayer.hurtResistantTime < 10) {
             flag = false;
         }

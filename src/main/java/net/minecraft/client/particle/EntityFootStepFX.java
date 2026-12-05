@@ -1,5 +1,7 @@
 package net.minecraft.client.particle;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.util.MathHelper;
@@ -30,7 +32,7 @@ public class EntityFootStepFX extends EntityFX {
         }
 
         f8 *= 0.2F;
-        GL11.glDisable(2896);
+        GLCompat.glDisable(2896);
         float f9 = 0.125F;
         float f10 = (float)(this.posX - interpPosX);
         float f11 = (float)(this.posY - interpPosY);
@@ -38,8 +40,8 @@ public class EntityFootStepFX extends EntityFX {
         float lightBrightness = this.worldObj
             .getLightBrightness(MathHelper.floor_double(this.posX), MathHelper.floor_double(this.posY), MathHelper.floor_double(this.posZ));
         this.currentFootSteps.bindTexture(FOOTPRINT);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GLCompat.glEnable(3042);
+        GLCompat.glBlendFunc(770, 771);
         tessellator.startDrawingQuads();
         tessellator.setColorRGBA_F(lightBrightness, lightBrightness, lightBrightness, f8);
         tessellator.addVertexWithUV(f10 - f9, f11, f12 + f9, 0.0, 1.0);
@@ -47,8 +49,8 @@ public class EntityFootStepFX extends EntityFX {
         tessellator.addVertexWithUV(f10 + f9, f11, f12 - f9, 1.0, 0.0);
         tessellator.addVertexWithUV(f10 - f9, f11, f12 - f9, 0.0, 0.0);
         tessellator.draw();
-        GL11.glDisable(3042);
-        GL11.glEnable(2896);
+        GLCompat.glDisable(3042);
+        GLCompat.glEnable(2896);
     }
 
     @Override

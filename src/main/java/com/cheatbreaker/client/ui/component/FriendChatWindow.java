@@ -1,5 +1,7 @@
 package com.cheatbreaker.client.ui.component;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.friends.Friend;
 import com.cheatbreaker.client.network.TimedEntry;
@@ -196,7 +198,7 @@ public class FriendChatWindow extends DraggableElement {
         Gui.drawRect(this.x + 27.0F, this.y + 22.0F, this.x + this.width - 2.0F, this.y + this.height - 17.0F, -1356783327);
         this.scrollBar2.scrollDown(f, f2, flag);
         GlStateManager.pushMatrix();
-        GL11.glEnable(3089);
+        GLCompat.glEnable(3089);
         FriendsScreen friendsScreen = FriendsScreen.getFriendsScreen();
         RenderUtils.scissorScaled(
             0,
@@ -244,7 +246,7 @@ public class FriendChatWindow extends DraggableElement {
         }
 
         this.scrollBar2.setContentHeight(n);
-        GL11.glDisable(3089);
+        GLCompat.glDisable(3089);
         GlStateManager.popMatrix();
         this.scrollBar2.render(f, f2, flag);
         this.scrollBar.scrollUp(f, f2, flag);
@@ -252,7 +254,7 @@ public class FriendChatWindow extends DraggableElement {
         try {
             if (CheatBreaker.getInstance().getFriendsManager().getMessageHistory().containsKey(this.friend.getPlayerId())) {
                 GlStateManager.pushMatrix();
-                GL11.glEnable(3089);
+                GLCompat.glEnable(3089);
                 RenderUtils.scissorScaled(
                     (int)(this.x + 2.0F),
                     (int)(this.y + 22.0F),
@@ -278,7 +280,7 @@ public class FriendChatWindow extends DraggableElement {
                 }
 
                 this.scrollBar.setContentHeight(n2 + 4);
-                GL11.glDisable(3089);
+                GLCompat.glDisable(3089);
                 GlStateManager.popMatrix();
             }
         } catch (Exception e) {

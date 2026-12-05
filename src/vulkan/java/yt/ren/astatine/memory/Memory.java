@@ -2,6 +2,7 @@ package yt.ren.astatine.memory;
 
 import java.lang.reflect.Field;
 import java.nio.Buffer;
+import sun.misc.Unsafe;
 
 /**
  * 直接内存访问。
@@ -43,6 +44,11 @@ public final class Memory {
 
 	public static long allocate(long bytes) {
 		return UNSAFE.allocateMemory(bytes);
+	}
+
+	/** 给 GLCapabilities 用：Unsafe.allocateInstance 造一个不跑构造器的 ContextCapabilities。 */
+	public static Unsafe unsafe() {
+		return UNSAFE;
 	}
 
 	public static void free(long address) {

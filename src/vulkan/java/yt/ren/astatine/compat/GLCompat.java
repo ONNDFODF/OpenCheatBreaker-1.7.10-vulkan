@@ -1,9 +1,10 @@
-﻿package yt.ren.astatine.compat;
+package yt.ren.astatine.compat;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.nio.ShortBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -511,7 +512,6 @@ public final class GLCompat {
 		if (fbo.handle != 0L) {
 			FRAMEBUFFER_IDS.remove(fbo.handle);
 			if (fbo.handle == mainFramebuffer) mainFramebuffer = 0L;
-			yt.ren.astatine.backend.MainTarget.released(fbo.handle); // luka: shader packs keep views of the main target
 			Native.framebufferRelease(fbo.handle);
 		}
 		if (fbo.color != 0 && TEXTURES.containsKey(fbo.color)) TextureNames.remove(fbo.color);
@@ -1466,5 +1466,263 @@ public final class GLCompat {
 				Native.draw(positionTexLayout, 7, source, count);
 			}
 		}
+	}
+
+	// ---- 顶点数组（Tessellator 的 VBO 路径）----
+	//
+	// 1.7.10 的 Tessellator.draw() 不走 glBegin/glVertex，而是把每个顶点打包成 32 字节、
+	// 用 glVertexPointer/glTexCoordPointer/glColorPointer/glNormalPointer 指到同一块堆外内存的不同偏移，
+	// 最后 glDrawArrays 一次画完：
+	//   0  xyz  (float x3)   12  uv (float x2)   20  color (byte x4)
+	//   24 normal (byte x3)  28 lightmap uv (short x2)
+	// 这里把这套数组读出来，逐顶点喂回 immediate 路径（vertex()），
+	// 于是 VBO 和 glBegin 两条路共用同一套状态与命令流，画出来的东西完全一致。
+	//
+	// lightmap（28 处的那对 short）和 immediate 路径一样处理：GLCompat 的顶点格式里没有逐顶点 lightmap，
+	// 光照贴图作为全局状态由 GL.overlay / OpenGlHelper 走的独立命令传下去。
+
+	private static long vertexArrayAddress;
+	private static int vertexArraySize = 3;
+	private static int vertexArrayStride;
+	private static long colorArrayAddress;
+	private static int colorArraySize = 4;
+	private static int colorArrayStride;
+	private static boolean colorArrayNormalized;
+	private static long normalArrayAddress;
+	private static int normalArrayStride;
+	private static final long[] texCoordArrayAddress = new long[8];
+	private static final int[] texCoordArraySize = new int[8];
+	private static final int[] texCoordArrayStride = new int[8];
+	private static int clientActiveTexture;
+	private static final java.util.Set<Integer> CLIENT_STATES = new java.util.HashSet<>();
+
+	public static void glEnableClientState(int array) {
+		CLIENT_STATES.add(array);
+	}
+
+	public static void glDisableClientState(int array) {
+		CLIENT_STATES.remove(array);
+	}
+
+	public static void glClientActiveTexture(int texture) {
+		clientActiveTexture = texture & 7;
+	}
+
+	public static void glVertexPointer(int size, int stride, FloatBuffer buffer) {
+		vertexArrayAddress = Memory.address(buffer) + (long) buffer.position() * 4L;
+		vertexArraySize = size;
+		vertexArrayStride = stride > 0 ? stride : size * 4;
+	}
+
+	public static void glVertexPointer(int size, int type, int stride, long pointer) {
+		vertexArrayAddress = pointer;
+		vertexArraySize = size;
+		vertexArrayStride = stride > 0 ? stride : size * componentSize(type);
+	}
+
+	public static void glTexCoordPointer(int size, int stride, FloatBuffer buffer) {
+		texCoordArrayAddress[clientActiveTexture] = Memory.address(buffer) + (long) buffer.position() * 4L;
+		texCoordArraySize[clientActiveTexture] = size;
+		texCoordArrayStride[clientActiveTexture] = stride > 0 ? stride : size * 4;
+	}
+
+	public static void glTexCoordPointer(int size, int stride, ShortBuffer buffer) {
+		texCoordArrayAddress[clientActiveTexture] = Memory.address(buffer) + (long) buffer.position() * 2L;
+		texCoordArraySize[clientActiveTexture] = size;
+		texCoordArrayStride[clientActiveTexture] = stride > 0 ? stride : size * 2;
+	}
+
+	public static void glTexCoordPointer(int size, int type, int stride, long pointer) {
+		texCoordArrayAddress[clientActiveTexture] = pointer;
+		texCoordArraySize[clientActiveTexture] = size;
+		texCoordArrayStride[clientActiveTexture] = stride > 0 ? stride : size * componentSize(type);
+	}
+
+	public static void glColorPointer(int size, boolean normalized, int stride, ByteBuffer buffer) {
+		colorArrayAddress = Memory.address(buffer) + buffer.position();
+		colorArraySize = size;
+		colorArrayStride = stride > 0 ? stride : size;
+		colorArrayNormalized = normalized;
+	}
+
+	public static void glNormalPointer(int stride, ByteBuffer buffer) {
+		// Tessellator 传的是 3 个有符号 byte；步长为 0 时按紧排的 3 字节算
+		normalArrayAddress = Memory.address(buffer) + buffer.position();
+		normalArrayStride = stride > 0 ? stride : 3;
+	}
+
+	public static void glNormalPointer(int type, int stride, long pointer) {
+		normalArrayAddress = pointer;
+		normalArrayStride = stride > 0 ? stride : 3 * componentSize(type);
+	}
+
+	public static void glDrawArrays(int mode, int first, int count) {
+		if (vertexArrayAddress == 0L || count <= 0) return;
+		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076); // GL_COLOR_ARRAY
+		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075); // GL_NORMAL_ARRAY
+		long texCoords = texCoordArrayAddress[clientActiveTexture];
+		glBegin(mode);
+		for (int i = 0; i < count; i++) {
+			int index = first + i;
+			long base = vertexArrayAddress + (long) index * vertexArrayStride;
+			float x = Memory.getFloat(base);
+			float y = vertexArraySize >= 2 ? Memory.getFloat(base + 4) : 0f;
+			float z = vertexArraySize >= 3 ? Memory.getFloat(base + 8) : 0f;
+			if (colors) {
+				long at = colorArrayAddress + (long) index * colorArrayStride;
+				float scale = colorArrayNormalized ? 1.0f / 255.0f : 1.0f;
+				GL.currentColor[0] = (Memory.getByte(at) & 0xFF) * scale;
+				GL.currentColor[1] = colorArraySize >= 2 ? (Memory.getByte(at + 1) & 0xFF) * scale : 1.0f;
+				GL.currentColor[2] = colorArraySize >= 3 ? (Memory.getByte(at + 2) & 0xFF) * scale : 1.0f;
+				GL.currentColor[3] = colorArraySize >= 4 ? (Memory.getByte(at + 3) & 0xFF) * scale : 1.0f;
+			}
+			if (normals) {
+				long at = normalArrayAddress + (long) index * normalArrayStride;
+				GL.currentNormal[0] = Memory.getByte(at) / 127.0f;
+				GL.currentNormal[1] = Memory.getByte(at + 1) / 127.0f;
+				GL.currentNormal[2] = Memory.getByte(at + 2) / 127.0f;
+			}
+			if (texCoords != 0L) {
+				long at = texCoords + (long) index * texCoordArrayStride[clientActiveTexture];
+				currentS = Memory.getFloat(at);
+				currentT = texCoordArraySize[clientActiveTexture] >= 2 ? Memory.getFloat(at + 4) : 0f;
+			}
+			vertex(x, y, z);
+		}
+		glEnd();
+	}
+
+	public static void glDrawElements(int mode, int count, int type, long indices) {
+		if (vertexArrayAddress == 0L || count <= 0) return;
+		int indexSize = componentSize(type);
+		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076);
+		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075);
+		long texCoords = texCoordArrayAddress[clientActiveTexture];
+		glBegin(mode);
+		for (int i = 0; i < count; i++) {
+			long indexAt = indices + (long) i * indexSize;
+			int index;
+			if (indexSize == 1) index = Memory.getByte(indexAt) & 0xFF;
+			else if (indexSize == 2) index = Memory.getShort(indexAt) & 0xFFFF;
+			else index = Memory.getInt(indexAt);
+			long base = vertexArrayAddress + (long) index * vertexArrayStride;
+			float x = Memory.getFloat(base);
+			float y = vertexArraySize >= 2 ? Memory.getFloat(base + 4) : 0f;
+			float z = vertexArraySize >= 3 ? Memory.getFloat(base + 8) : 0f;
+			if (colors) {
+				long at = colorArrayAddress + (long) index * colorArrayStride;
+				float scale = colorArrayNormalized ? 1.0f / 255.0f : 1.0f;
+				GL.currentColor[0] = (Memory.getByte(at) & 0xFF) * scale;
+				GL.currentColor[1] = colorArraySize >= 2 ? (Memory.getByte(at + 1) & 0xFF) * scale : 1.0f;
+				GL.currentColor[2] = colorArraySize >= 3 ? (Memory.getByte(at + 2) & 0xFF) * scale : 1.0f;
+				GL.currentColor[3] = colorArraySize >= 4 ? (Memory.getByte(at + 3) & 0xFF) * scale : 1.0f;
+			}
+			if (normals) {
+				long at = normalArrayAddress + (long) index * normalArrayStride;
+				GL.currentNormal[0] = Memory.getByte(at) / 127.0f;
+				GL.currentNormal[1] = Memory.getByte(at + 1) / 127.0f;
+				GL.currentNormal[2] = Memory.getByte(at + 2) / 127.0f;
+			}
+			if (texCoords != 0L) {
+				long at = texCoords + (long) index * texCoordArrayStride[clientActiveTexture];
+				currentS = Memory.getFloat(at);
+				currentT = texCoordArraySize[clientActiveTexture] >= 2 ? Memory.getFloat(at + 4) : 0f;
+			}
+			vertex(x, y, z);
+		}
+		glEnd();
+	}
+
+	private static int componentSize(int type) {
+		switch (type) {
+			case 0x1400: // GL_BYTE
+			case 0x1401: // GL_UNSIGNED_BYTE
+				return 1;
+			case 0x1402: // GL_SHORT
+			case 0x1403: // GL_UNSIGNED_SHORT
+				return 2;
+			case 0x1406: // GL_FLOAT
+				return 4;
+			default:
+				return 4;
+		}
+	}
+
+	// ---- 固定管线残留：Vulkan 后端没有对应概念，记录状态或直接忽略 ----
+
+	public static void glFinish() {
+		// 把命令流立即交给 native（等价于等 GPU 画完当前内容）
+		Native.flush();
+	}
+
+	public static void glHint(int target, int mode) {
+		// 提示类的，无 Vulkan 等价物
+	}
+
+	public static void glPointSize(float size) {
+		// 1.7.10 的点精灵走 GL_POINTS，本渲染器按 quad 画；尺寸由顶点决定
+	}
+
+	public static void glLineStipple(int factor, short pattern) {
+		// 虚线为固定管线特性；Vulkan 后端画实线
+	}
+
+	public static void glAccum(int op, float value) {
+		// 累积缓冲：MotionBlurMod 用，Vulkan 后端没有累积缓冲
+	}
+
+	public static void glTexEnvi(int target, int name, int value) {
+		// 纹理环境（GL_MODULATE/GL_REPLACE 等）：本渲染器的 fixed_function 着色器固定用 modulate
+	}
+
+	private static final java.util.Set<Integer> COMPILED_SHADERS = new java.util.HashSet<>();
+
+	public static void glCompileShader(int shader) {
+		// 真正的翻译与编译在 glLinkProgram 里做（CustomProgram.link → native programCreate）；
+		// 这里只记下"编译过"，让 glGetShaderi(COMPILE_STATUS) 的回读与之一致。
+		COMPILED_SHADERS.add(shader);
+	}
+
+	public static int glGetAttribLocation(int program, CharSequence name) {
+		// 自定义 GLSL 程序在本分支不可用（CustomProgram.link 恒失败），所以没有顶点属性位置
+		return -1;
+	}
+
+	public static void glGenerateMipmap(int target) {
+		// mipmap 由 native 在 textureUpload 时按 MAX_LEVEL/过滤参数自行生成
+	}
+
+	// ---- Buffer 重载：1.7.10 里同一批调用有的传 IntBuffer 有的传 ByteBuffer/FloatBuffer ----
+
+	public static void glBufferData(int target, java.nio.Buffer data, int usage) {
+		// VBO 数据目前只记大小；顶点数据由 glDrawArrays 走 client-state 数组那条路读原内存
+		glBufferData(target, bufferBytes(data), usage);
+	}
+
+	public static void glGetTexImage(int target, int level, int format, int type, ByteBuffer pixels) {
+		long texture = Native.activeTexture();
+		if (texture != 0L) {
+			Native.readTexture(texture, Memory.address(pixels));
+		}
+	}
+
+	public static void glTexSubImage2D(int target, int level, int x, int y, int width, int height, int format, int type,
+	                                   ByteBuffer pixels) {
+		Native.textureUploadActive(level, x, y, width, height, Memory.address(pixels));
+	}
+
+	public static void glUniform2(int location, IntBuffer values) {
+		setIntBuffer(location, 2, values);
+	}
+
+	private static long bufferBytes(java.nio.Buffer buffer) {
+		int remaining = buffer.remaining();
+		if (buffer instanceof FloatBuffer || buffer instanceof IntBuffer) {
+			return (long) remaining * 4L;
+		}
+		if (buffer instanceof ShortBuffer) {
+			return (long) remaining * 2L;
+		}
+		return remaining;
 	}
 }
