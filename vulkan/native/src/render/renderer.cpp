@@ -26,6 +26,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <optional>
+#include <vector>
 
 #ifdef _WIN32
 // OpenCheatBreaker：用 LWJGL2 窗口的 HWND 自建 VK_KHR_win32_surface。
@@ -39,6 +40,9 @@
 
 namespace at {
     Renderer *Renderer::instance = nullptr;
+    // [probe] 每个 environment 块是第几帧、用什么 flags 写进去的（诊断 LIGHTING 泄漏：陈旧块 vs 写入时就带位）
+    static std::vector<u32> environmentProbeSerial;
+    static std::vector<i32> environmentProbeFlags;
     static std::unique_ptr<Instance> vulkanInstance;
     static VkSurfaceKHR windowSurface = VK_NULL_HANDLE;
     static WindowSystem windowSystem;
@@ -2126,6 +2130,15 @@ namespace at {
         block->alphaReference[1] = state.programValues[0];
         block->alphaReference[2] = state.programValues[1];
         block->alphaReference[3] = state.programValues[2];
+        if (currentEnvironment >= 0) {
+            const auto index = static_cast<std::size_t>(currentEnvironment);
+            if (environmentProbeSerial.size() <= index) {
+                environmentProbeSerial.resize(index + 1, 0);
+                environmentProbeFlags.resize(index + 1, 0);
+            }
+            environmentProbeSerial[index] = serial;
+            environmentProbeFlags[index] = flags;
+        }
     }
 
     // luka: what a mod's GLSL program reads behind its environment block, in 16-byte slots (CustomProgram.java):
@@ -2173,6 +2186,47 @@ namespace at {
         drawRecord->textures[1] = texture1;
         drawRecord->textures[2] = static_cast<i32>(flags);
         drawRecord->textures[3] = currentEnvironment;
+        // [probe] LIGHTING 泄漏：draw 时的 state.lighting 和它引用的 EnvironmentBlock 的 flags[0] 是否一致
+        {
+            auto *envBlock = reinterpret_cast<EnvironmentBlock *>(
+                environments->address(static_cast<u64>(currentEnvironment) * sizeof(EnvironmentBlock)));
+            const bool blockLit = (envBlock->flags[0] & ff::LIGHTING) != 0;
+            if (blockLit != state.lighting) {
+                static int leakProbes = 0;
+                if (leakProbes++ < 40) {
+                    u32 writtenSerial = 0;
+                    i32 writtenFlags = 0;
+                    if (currentEnvironment >= 0 && static_cast<std::size_t>(currentEnvironment) <
+                                                        environmentProbeSerial.size()) {
+                        writtenSerial = environmentProbeSerial[currentEnvironment];
+                        writtenFlags = environmentProbeFlags[currentEnvironment];
+                    }
+                    log::warn("[probe] LIGHTING leak #%d envIndex=%d blockFlags=0x%x blockLit=%d stateLighting=%d "
+                              "lights=%d/%d ambient=%.3f,%.3f,%.3f fog=%d alphaTest=%d tex2d=%d blend=%d external=%d "
+                              "blockSerial=%u nowSerial=%u writtenFlags=0x%x",
+                              leakProbes, currentEnvironment, envBlock->flags[0], blockLit ? 1 : 0,
+                              state.lighting ? 1 : 0, state.lights[0] ? 1 : 0, state.lights[1] ? 1 : 0,
+                              envBlock->sceneAmbient[0], envBlock->sceneAmbient[1], envBlock->sceneAmbient[2],
+                              (envBlock->flags[0] & ff::FOG) != 0 ? 1 : 0,
+                              (envBlock->flags[0] & ff::ALPHA_TEST) != 0 ? 1 : 0,
+                              (flags & ff::TEXTURE0) != 0 ? 1 : 0, state.blending() ? 1 : 0, externalPass ? 1 : 0,
+                              writtenSerial, serial, writtenFlags);
+                }
+            } else if (blockLit && !state.lights[0] && !state.lights[1]) {
+                // [probe] 「开着光照但两盏灯都没开」就是 color × sceneAmbient(0.4) 这条配方：0.36 倍的来源
+                static int ambientOnlyProbes = 0;
+                if (ambientOnlyProbes++ < 20) {
+                    const float *mv = state.modelView.top();
+                    log::warn("[probe] LIGHTING ambient-only #%d envIndex=%d flags=0x%x ambient=%.3f,%.3f,%.3f "
+                              "fog=%d tex2d=%d blend=%d mvZ=%.2f mvY=%.2f external=%d serial=%u",
+                              ambientOnlyProbes, currentEnvironment, envBlock->flags[0], envBlock->sceneAmbient[0],
+                              envBlock->sceneAmbient[1], envBlock->sceneAmbient[2],
+                              (envBlock->flags[0] & ff::FOG) != 0 ? 1 : 0,
+                              (flags & ff::TEXTURE0) != 0 ? 1 : 0, state.blending() ? 1 : 0, mv[14], mv[13],
+                              externalPass ? 1 : 0, serial);
+                }
+            }
+        }
         drawRecord->ids[0] = state.drawIdValues[0];
         drawRecord->ids[1] = state.drawIdValues[1];
         drawRecord->ids[2] = state.drawIdValues[2];

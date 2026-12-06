@@ -550,7 +550,8 @@ namespace at {
                     break;
                 case op::CLEAR_OVERLAY: s.clearOverlay();
                     break;
-                case op::PUSH_ATTRIB: s.pushAttributes();
+                case op::PUSH_ATTRIB: s.pushAttributes(static_cast<u32>(i(0)));
+                    slots = 1;
                     break;
                 case op::POP_ATTRIB: s.popAttributes();
                     break;

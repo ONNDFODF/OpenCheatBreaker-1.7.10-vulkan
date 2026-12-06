@@ -2,6 +2,7 @@
 
 #include "render/pipeline_key.h"
 
+#include "core/log.h"
 #include "core/vk.h"
 
 namespace at {
@@ -38,7 +39,18 @@ namespace at {
                 if (alphaTest != enabled) invalidatePipeline(); // luka: picks the shader with or without discard
                 environment(alphaTest);
                 return;
-            case gl::LIGHTING: environment(lighting, TRANSFORM);
+            case gl::LIGHTING:
+                // [probe] native 侧到底有没有收到 LIGHTING 的 enable/disable（每 200 次打一条，不刷屏）
+                if (lighting != enabled) {
+                    static int lightingEnables = 0, lightingDisables = 0;
+                    if (enabled) {
+                        if (++lightingEnables % 200 == 1)
+                            log::info("[probe] LIGHTING enable total=%d", lightingEnables);
+                    } else if (++lightingDisables % 200 == 1) {
+                        log::info("[probe] LIGHTING disable total=%d", lightingDisables);
+                    }
+                }
+                environment(lighting, TRANSFORM);
                 return;
             case gl::COLOR_MATERIAL: environment(colorMaterialEnabled);
                 return;
@@ -169,8 +181,9 @@ namespace at {
         dirty |= ENVIRONMENT;
     }
 
-    void RenderState::pushAttributes() {
+    void RenderState::pushAttributes(u32 mask) {
         auto &attributes = saved.emplace_back();
+        attributes.mask = mask;
         attributes.lighting = lighting;
         std::memcpy(attributes.lights, lights, sizeof(lights));
         attributes.colorMaterial = colorMaterialEnabled;
@@ -188,6 +201,12 @@ namespace at {
         // ReSharper disable once CppUseStructuredBinding
         const Attributes attributes = saved.back();
         saved.pop_back();
+        // glPushAttrib(0) 的语义是"什么都不保存、什么都不恢复"。以前这里不看 mask，一律整份恢复：
+        // push(0) 之后 glDisable(GL_LIGHTING) 关掉的光照会被 pop 拉回 push 时的 true，而 Java 侧的
+        // glIsEnabled 仍是 false —— 之后每条 draw 都带着 LIGHTING 画，lit() 输出 color * sceneAmbient，
+        // 3D 歌词就是这样被压暗到 0.36 倍（0.4 × 字形采样 0.91）。CB 里 glPushAttrib 用的全是 0，
+        // 所以 mask == 0 时直接返回、不动任何状态才是对的。非 0 的 mask 仍按原样整份恢复。
+        if (attributes.mask == 0) return;
         lighting = attributes.lighting;
         std::memcpy(lights, attributes.lights, sizeof(lights));
         colorMaterialEnabled = attributes.colorMaterial;

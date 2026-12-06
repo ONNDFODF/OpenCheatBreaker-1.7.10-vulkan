@@ -504,7 +504,7 @@ public final class GL {
             )
         );
         DrawState.push();
-        op(PUSH_ATTRIB);
+        op(PUSH_ATTRIB, mask);
     }
 
     public static void popAttributes() {
@@ -513,6 +513,13 @@ public final class GL {
         SavedAttributes saved = attributeStack.pollLast();
         if (saved == null) return;
         int mask = saved.mask;
+        // glPushAttrib(0) 的语义是"什么都不保存、什么都不恢复"，所以 mask==0 时直接返回。
+        // native 侧 RenderState::popAttributes() 现在也按同一个 mask 判断（PUSH_ATTRIB 会把 mask
+        // 传给 native），两边一起才一致：
+        //   · native 不看 mask 时，push(0) 之后 glDisable(GL_LIGHTING) 关掉的光照会在 pop 时被拉回
+        //     push 时的 true，而这里因为 mask==0 保持 false —— 两边 desync，HUD 里直接改状态的绘制
+        //     （3D 歌词）就一直带着 LIGHTING 画，lit() 输出 color * sceneAmbient(0.4)，
+        //     实测压暗到 0.36 倍（0.4 × 字形采样 0.91）。
         if (mask == 0) return;
         System.arraycopy(saved.capabilities, 0, capabilities, 0, capabilities.length);
         if ((mask & COLOR_BUFFER_BIT) != 0) {

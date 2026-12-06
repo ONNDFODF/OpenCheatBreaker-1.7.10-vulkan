@@ -226,7 +226,7 @@ namespace at {
             dirty |= ENVIRONMENT;
         }
 
-        void pushAttributes();
+        void pushAttributes(u32 mask);
 
         void popAttributes();
 
@@ -331,6 +331,9 @@ namespace at {
 
     private:
         struct Attributes {
+            // glPushAttrib 的 mask（GL_LIGHTING_BIT / GL_ENABLE_BIT / ...）。0 表示"什么都不保存、
+            // 什么都不恢复"：GL 的 glPushAttrib(0) 就是这个语义，CB 里所有 glPushAttrib(0) 都靠它。
+            u32 mask;
             bool lighting;
             bool lights[8];
             bool colorMaterial;
