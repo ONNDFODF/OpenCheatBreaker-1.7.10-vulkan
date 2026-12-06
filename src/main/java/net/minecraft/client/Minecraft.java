@@ -895,6 +895,9 @@ public class Minecraft implements IPlayerUsage {
     }
 
     public void runGameLoop() throws IOException {
+        // 低延迟模式（MODS 面板里的开关）：这一帧先等上一帧画完，读输入时前面没有排队的帧。
+        // 关着的时候这里就是一次静态字段读，零成本
+        yt.ren.astatine.compat.LowLatency.waitForPreviousFrame();
         this.mcProfiler.startSection("root");
         if (Display.isCreated() && Display.isCloseRequested()) {
             this.shutdown();

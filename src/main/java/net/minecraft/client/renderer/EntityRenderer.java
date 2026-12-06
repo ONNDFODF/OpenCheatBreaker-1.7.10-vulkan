@@ -1290,6 +1290,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             }
 
             frustrum.setPosition(d, d2, d3);
+            // 把本帧这个 Frustrum（平面 + 相机原点）交给粒子剔除用 —— 和地形剔除同源，
+            // 而且就在 renderParticles 之前（它在本方法 1413 行），不存在用到上一帧的情况
+            yt.ren.astatine.compat.ParticleCull.useFrustum(frustrum);
             this.mc.renderGlobal.clipRenderersByFrustum(frustrum, f);
             if (i == 0) {
                 if (Config.isShaders()) {

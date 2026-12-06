@@ -46,6 +46,7 @@ import com.cheatbreaker.client.mod.impl.HurtCamMod;
 import com.cheatbreaker.client.mod.impl.KeyStrokesMod;
 import com.cheatbreaker.client.mod.impl.LyricsHudMod;
 import com.cheatbreaker.client.mod.impl.MemoryUsageMod;
+import com.cheatbreaker.client.mod.impl.LowLatencyMod;
 import com.cheatbreaker.client.mod.impl.MotionBlurMod;
 import com.cheatbreaker.client.mod.impl.MusicMod;
 import com.cheatbreaker.client.mod.impl.NametagMod;
@@ -125,6 +126,7 @@ public class ModManager {
     public LyricsHudMod lyricsHudMod;
     public AntiCheatMod antiCheatMod;
     public ParticlesMod particlesMod;
+    public LowLatencyMod lowLatencyMod;
     public NametagMod nametagMod;
     public NickHiderMod nickHiderMod;
     public String text;
@@ -247,6 +249,7 @@ public class ModManager {
         this.abstractModList.add(this.hitColorMod = new HitColorMod());
         this.abstractModList.add(new HurtCamMod());
         this.abstractModList.add(this.particlesMod = new ParticlesMod());
+        this.abstractModList.add(this.lowLatencyMod = new LowLatencyMod());
         this.abstractModList.add(this.nametagMod = new NametagMod());
         this.abstractModList.add(this.nickHiderMod = new NickHiderMod());
         this.abstractModList.add(this.autoTextMod = new AutoTextMod());

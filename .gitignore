@@ -12,5 +12,5 @@ hs_err_pid*.log
 *.ipr
 *.iws
 
-# NativeLoader 运行时解压目录
-astatine/
+# NativeLoader 锟斤拷锟斤拷时锟斤拷压目录
+/astatine/

@@ -7,6 +7,7 @@ import com.cheatbreaker.client.mod.setting.SettingGroup;
 
 public class ParticlesMod extends AbstractMod {
     public Setting generalParticles;
+    public Setting cullInvisibleParticles;
     public Setting showSprintingParticles;
     public Setting showBlockBreakingParticles;
     public Setting attackParticles;
@@ -28,6 +29,11 @@ public class ParticlesMod extends AbstractMod {
         super("Particles");
         this.setCategories(ModCategory.HUD, ModCategory.SERVER);
         this.generalParticles = new SettingGroup(this, "General Particles").changeValue(true);
+        // 视锥外/被地形挡住的粒子不提交给渲染器（ParticleCull）。纯优化，默认开
+        this.cullInvisibleParticles = new Setting(this, "Cull Invisible Particles")
+            .setDescription("Skips particles outside the view or hidden behind terrain.")
+            .changeValue(true)
+            .withParents(this.generalParticles);
         this.showSprintingParticles = new Setting(this, "Show Sprinting Particles").changeValue(true).withParents(this.generalParticles);
         this.showBlockBreakingParticles = new Setting(this, "Show Block Breaking Particles").changeValue(true).withParents(this.generalParticles);
         this.attackParticles = new SettingGroup(this, "Attack Particles").changeValue(true);

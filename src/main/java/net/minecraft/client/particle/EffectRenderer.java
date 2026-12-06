@@ -1,6 +1,7 @@
 package net.minecraft.client.particle;
 
 import yt.ren.astatine.compat.GLCompat;
+import yt.ren.astatine.compat.ParticleCull;
 
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.impl.ParticlesMod;
@@ -99,6 +100,9 @@ public class EffectRenderer {
         EntityFX.interpPosX = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * f;
         EntityFX.interpPosY = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * f;
         EntityFX.interpPosZ = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * f;
+        // 视锥 + 遮挡剔除的起点（ParticleCull 从这里拿到本帧的 6 个平面、相机原点和可见 section 网格）。
+        // 传粒子总数：遮挡那一级有固定开销（~85µs/帧），粒子少的时候不值得开
+        ParticleCull.begin(this.fxLayers[0].size() + this.fxLayers[1].size() + this.fxLayers[2].size());
 
         for (int i = 0; i < 3; i++) {
             final int n = i;
@@ -125,6 +129,11 @@ public class EffectRenderer {
 
                 for (int j = 0; j < this.fxLayers[n].size(); j++) {
                     final EntityFX entityFX = (EntityFX)this.fxLayers[n].get(j);
+                    // 视锥外 / 被地形挡住的粒子：连 getBrightnessForRender 的光照查询都不做
+                    // （每颗粒子 2 次 chunk 查表 + 若干 block 查表，是这条循环里最贵的一步）
+                    if (!ParticleCull.visible(entityFX.posX, entityFX.posY, entityFX.posZ)) {
+                        continue;
+                    }
                     instance.setBrightness(entityFX.getBrightnessForRender(f));
 
                     try {
@@ -159,6 +168,8 @@ public class EffectRenderer {
                 GLCompat.glAlphaFunc(516, 0.1F);
             }
         }
+
+        ParticleCull.end();
     }
 
     public void renderLitParticles(Entity entity, float f) {
