@@ -1605,6 +1605,7 @@ public final class GLCompat {
 		glBegin(mode);
 		for (int i = 0; i < count; i++) {
 			int index = first + i;
+			if (vertexArrayBytes > 0L && (long) (index + 1) * vertexArrayStride > vertexArrayBytes) { continue; }
 			long base = vertexArrayAddress + (long) index * vertexArrayStride;
 			float x = Memory.getFloat(base);
 			float y = vertexArraySize >= 2 ? Memory.getFloat(base + 4) : 0f;
@@ -1651,6 +1652,7 @@ public final class GLCompat {
 			if (indexSize == 1) index = Memory.getByte(indexAt) & 0xFF;
 			else if (indexSize == 2) index = Memory.getShort(indexAt) & 0xFFFF;
 			else index = Memory.getInt(indexAt);
+			if (vertexArrayBytes > 0L && (long) (index + 1) * vertexArrayStride > vertexArrayBytes) { continue; }
 			long base = vertexArrayAddress + (long) index * vertexArrayStride;
 			float x = Memory.getFloat(base);
 			float y = vertexArraySize >= 2 ? Memory.getFloat(base + 4) : 0f;
