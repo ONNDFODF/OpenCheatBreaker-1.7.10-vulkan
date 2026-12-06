@@ -451,6 +451,13 @@ namespace at {
         vkDestroyDevice(handle, nullptr);
     }
 
+    VkResult Device::waitIdle() const {
+        const VkResult result = vkDeviceWaitIdle(handle);
+        if (result == VK_ERROR_DEVICE_LOST) lost::note(result, "vkDeviceWaitIdle (Device::waitIdle)");
+        else if (result != VK_SUCCESS) log::warn("vkDeviceWaitIdle returned %d", static_cast<int>(result));
+        return result;
+    }
+
     u32 Device::memoryType(u32 typeBits, VkMemoryPropertyFlags required, VkMemoryPropertyFlags preferred) const {
         int fallback = -1;
         for (u32 i = 0; i < memory.memoryTypeCount; i++) {

@@ -147,6 +147,11 @@ namespace at {
         bool written = false;
         bool vsync = true;
         u32 frameCounter = 0; // luka diagnostic
+        // luka: the device came back lost from a resize. Rebuilding a window on a dead device only produces a second,
+        // misleading error, so every rebuild after that is dropped instead (nothing is destroyed on a lost device).
+        bool deviceLost = false;
+        // how many rebuilds in a row did not produce a window (the swapchain logs the reason for each one)
+        u32 resizeFailures = 0;
 
     };
 } // namespace at

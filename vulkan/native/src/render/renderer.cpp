@@ -275,7 +275,8 @@ namespace at {
     Renderer::~Renderer() {
         Context &context = *contextValue;
         context.pipelines->stop();
-        context.device->waitIdle();
+        if (context.device->waitIdle() != VK_SUCCESS)
+            log::warn("[shutdown] the device was already lost; tearing down without waiting for the GPU");
         try {
             context.pipelines->save(layouts);
         } catch (const std::exception &error) {
@@ -1616,6 +1617,7 @@ namespace at {
 
     bool Renderer::bindState(const VertexLayout &layout, u32 topology) {
         Context &context = *contextValue;
+        drawShaderMask = layout.shaderMask;
         if (state.dirty & RenderState::TEXTURES) resolveTextures();
         if (state.dirty & RenderState::ENVIRONMENT) {
             EnvironmentBlock *block;
@@ -1808,6 +1810,7 @@ namespace at {
     void Renderer::capture(const VertexLayout &layout, u32 topology, VkBuffer first, u64 firstOffset, VkBuffer second,
                            u64 secondOffset, u32 firstVertex, u32 vertices, bool flat) {
         Context &context = *contextValue;
+        drawShaderMask = layout.shaderMask;
         if (state.dirty & RenderState::TEXTURES) resolveTextures();
         if (state.dirty & RenderState::ENVIRONMENT) {
             EnvironmentBlock *block;
@@ -2169,7 +2172,26 @@ namespace at {
         if (state.lighting || externalPass) {
             mat4::normalMatrix(modelView, state.rescaleNormal, &drawRecord->normalMatrix[0][0]);
         }
-        std::memcpy(drawRecord->color, meshTint ? state.colorValue : kWhite, 16);
+        // luka: which colour a draw is tinted with. A mesh's colours are baked when its display list is compiled (white),
+        // so the live glColor has to ride along in the record and be multiplied in the shader -- that is the only way the
+        // half-second hurt flash reaches vertices that were already on the GPU. Immediate draws carry the colour in their
+        // vertices already, so their record stays white; a layout with no colour attribute at all has nothing but the
+        // record to be coloured with, so that one keeps the live colour.
+        const bool vertexColour = (drawShaderMask & VertexLayout::COLOR) != 0;
+        const bool tint = meshTint || !vertexColour;
+        std::memcpy(drawRecord->color, tint ? state.colorValue : kWhite, 16);
+        if (tint && (state.colorValue[0] != 1.0f || state.colorValue[1] != 1.0f || state.colorValue[2] != 1.0f ||
+                     state.colorValue[3] != 1.0f)) {
+            // The flash lasts 10 ticks, so a screenshot cannot be trusted to say whether it happened: this line is the
+            // record of what the model was actually drawn with. First few only, or a hurt mob would fill the log.
+            static u32 tintProbes = 0;
+            if (tintProbes++ < 24) {
+                log::info("[tint] %s draw tinted (%.3f, %.3f, %.3f, %.3f): vertexColour=%d tex0=%d lighting=%d blend=%d",
+                          meshTint ? "mesh" : "immediate", state.colorValue[0], state.colorValue[1],
+                          state.colorValue[2], state.colorValue[3], vertexColour ? 1 : 0,
+                          (flags & ff::TEXTURE0) != 0 ? 1 : 0, state.lighting ? 1 : 0, state.blending() ? 1 : 0);
+            }
+        }
         drawRecord->normal[0] = state.normalValue[0];
         drawRecord->normal[1] = state.normalValue[1];
         drawRecord->normal[2] = state.normalValue[2];

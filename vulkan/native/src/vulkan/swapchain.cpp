@@ -22,12 +22,32 @@ namespace at {
         if (handle) vkDestroySwapchainKHR(device.handle, handle, nullptr);
     }
 
+    /*
+     * luka (OpenCheatBreaker, resize reports): a window that cannot be rebuilt used to fail without a word — the caller
+     * only saw "false" and the log ended at the resize line. Every branch here now says which call failed and, for the
+     * ones that depend on the surface, what the surface allowed (currentExtent / minImageExtent / maxImageExtent), so a
+     * resize that ends in VK_ERROR_DEVICE_LOST or in a rejected size can be read off the log instead of guessed at.
+     */
     bool Swapchain::create(u32 requestedWidth, u32 requestedHeight, bool vsync) {
         releaseHeld(); // an image kept from the old swapchain is not used any more
-        VkSurfaceCapabilitiesKHR capabilities;
-        check(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device.physical, surface, &capabilities),
-              "vkGetPhysicalDeviceSurfaceCapabilitiesKHR");
+        VkSurfaceCapabilitiesKHR capabilities{};
+        const VkResult capabilitiesResult =
+                vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device.physical, surface, &capabilities);
+        if (capabilitiesResult != VK_SUCCESS) {
+            log::error("[swapchain] vkGetPhysicalDeviceSurfaceCapabilitiesKHR failed: %d (surface %p, %ux%u asked for)",
+                       static_cast<int>(capabilitiesResult), reinterpret_cast<void *>(surface), requestedWidth,
+                       requestedHeight);
+            if (capabilitiesResult == VK_ERROR_DEVICE_LOST)
+                lost::note(capabilitiesResult, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR");
+            // the surface is gone or the window changed under us again: the next frame asks again
+            if (capabilitiesResult == VK_ERROR_SURFACE_LOST_KHR || capabilitiesResult == VK_ERROR_OUT_OF_DATE_KHR)
+                return false;
+            throw VulkanError(capabilitiesResult, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR");
+        }
         VkExtent2D current = capabilities.currentExtent;
+        // A window surface reports 0xFFFFFFFF in currentExtent while the platform lets the application choose; every
+        // other value is the size the compositor wants and has to be used as it is (clamp() would fight the window).
+        const bool sizeIsOurs = current.width == 0xFFFFFFFFu || current.height == 0xFFFFFFFFu;
         u32 extentWidth = current.width == 0xFFFFFFFFu
                               ? clamp(requestedWidth, capabilities.minImageExtent.width,
                                       capabilities.maxImageExtent.width)
@@ -36,7 +56,23 @@ namespace at {
                                ? clamp(requestedHeight, capabilities.minImageExtent.height,
                                        capabilities.maxImageExtent.height)
                                : current.height;
-        if (extentWidth == 0 || extentHeight == 0) return false;
+        if (extentWidth == 0 || extentHeight == 0) {
+            log::error("[swapchain] the window would have no pixels: asked for %ux%u, currentExtent %ux%u (0xFFFFFFFF ="
+                       " the application chooses), minImageExtent %ux%u, maxImageExtent %ux%u, surface %p",
+                       requestedWidth, requestedHeight, current.width, current.height,
+                       capabilities.minImageExtent.width, capabilities.minImageExtent.height,
+                       capabilities.maxImageExtent.width, capabilities.maxImageExtent.height,
+                       reinterpret_cast<void *>(surface));
+            return false;
+        }
+        if (extentWidth != requestedWidth || extentHeight != requestedHeight) {
+            log::warn("[swapchain] %ux%u was asked for, %ux%u is what the surface takes (currentExtent %ux%u%s, "
+                      "minImageExtent %ux%u, maxImageExtent %ux%u)",
+                      requestedWidth, requestedHeight, extentWidth, extentHeight, current.width, current.height,
+                      sizeIsOurs ? ", the application chooses" : ", fixed by the window",
+                      capabilities.minImageExtent.width, capabilities.minImageExtent.height,
+                      capabilities.maxImageExtent.width, capabilities.maxImageExtent.height);
+        }
 
         u32 imageCount = capabilities.minImageCount + 1;
         if (capabilities.maxImageCount > 0 && imageCount > capabilities.maxImageCount)
@@ -74,8 +110,26 @@ namespace at {
         if (device.fullScreenExclusiveOff) info.pNext = &exclusiveInfo;
         info.clipped = VK_TRUE;
         info.oldSwapchain = old;
-        VkSwapchainKHR created;
-        check(vkCreateSwapchainKHR(device.handle, &info, nullptr, &created), "vkCreateSwapchainKHR");
+        VkSwapchainKHR created = VK_NULL_HANDLE;
+        const VkResult createdResult = vkCreateSwapchainKHR(device.handle, &info, nullptr, &created);
+        if (createdResult != VK_SUCCESS) {
+            log::error("[swapchain] vkCreateSwapchainKHR failed: %d (asked for %ux%u, extent %ux%u, currentExtent %ux%u,"
+                       " minImageExtent %ux%u, maxImageExtent %ux%u, images %u of %u..%u, format %d, colorSpace %d, "
+                       "presentMode %d, compositeAlpha 0x%x, transform 0x%x, usage 0x%x of 0x%x, oldSwapchain %p)",
+                       static_cast<int>(createdResult), requestedWidth, requestedHeight, info.imageExtent.width,
+                       info.imageExtent.height, current.width, current.height, capabilities.minImageExtent.width,
+                       capabilities.minImageExtent.height, capabilities.maxImageExtent.width,
+                       capabilities.maxImageExtent.height, imageCount, capabilities.minImageCount,
+                       capabilities.maxImageCount, static_cast<int>(info.imageFormat),
+                       static_cast<int>(info.imageColorSpace), static_cast<int>(info.presentMode),
+                       static_cast<unsigned>(info.compositeAlpha), static_cast<unsigned>(info.preTransform),
+                       static_cast<unsigned>(info.imageUsage), static_cast<unsigned>(capabilities.supportedUsageFlags),
+                       reinterpret_cast<void *>(old));
+            if (createdResult == VK_ERROR_DEVICE_LOST) lost::note(createdResult, "vkCreateSwapchainKHR");
+            // the window changed again while this one was being made, or its surface went away: try again next frame
+            if (createdResult == VK_ERROR_OUT_OF_DATE_KHR || createdResult == VK_ERROR_SURFACE_LOST_KHR) return false;
+            throw VulkanError(createdResult, "vkCreateSwapchainKHR");
+        }
         destroyViews();
         if (old) vkDestroySwapchainKHR(device.handle, old, nullptr);
         handle = created;
@@ -98,7 +152,14 @@ namespace at {
             viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
             viewInfo.format = format;
             viewInfo.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
-            check(vkCreateImageView(device.handle, &viewInfo, nullptr, &views[i]), "vkCreateImageView");
+            const VkResult viewResult = vkCreateImageView(device.handle, &viewInfo, nullptr, &views[i]);
+            if (viewResult != VK_SUCCESS) {
+                log::error("[swapchain] vkCreateImageView %u/%u failed: %d (image %p, %ux%u, format %d)", i, count,
+                           static_cast<int>(viewResult), reinterpret_cast<void *>(images[i]), width, height,
+                           static_cast<int>(format));
+                if (viewResult == VK_ERROR_DEVICE_LOST) lost::note(viewResult, "vkCreateImageView (swapchain)");
+                throw VulkanError(viewResult, "vkCreateImageView");
+            }
         }
         return true;
     }
@@ -121,6 +182,7 @@ namespace at {
         }
         if (result == VK_SUCCESS || result == VK_SUBOPTIMAL_KHR) return static_cast<int>(index);
         if (result == VK_ERROR_OUT_OF_DATE_KHR) return -1;
+        if (result == VK_ERROR_DEVICE_LOST) lost::note(result, "vkAcquireNextImageKHR");
         throw VulkanError(result, "vkAcquireNextImageKHR");
     }
 
@@ -149,7 +211,10 @@ namespace at {
                 return -1;
             }
             if (result == VK_ERROR_OUT_OF_DATE_KHR) return -1;
-            if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) throw VulkanError(result, "vkAcquireNextImageKHR");
+            if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
+                if (result == VK_ERROR_DEVICE_LOST) lost::note(result, "vkAcquireNextImageKHR (deferred)");
+                throw VulkanError(result, "vkAcquireNextImageKHR");
+            }
             held = static_cast<int>(index);
         }
         VkResult status = vkGetFenceStatus(device.handle, acquireFence);
@@ -199,6 +264,7 @@ namespace at {
         VkResult result = vkQueuePresentKHR(device.queue, &info);
         if (result == VK_SUCCESS) return true;
         if (result == VK_SUBOPTIMAL_KHR || result == VK_ERROR_OUT_OF_DATE_KHR) return false;
+        if (result == VK_ERROR_DEVICE_LOST) lost::note(result, "vkQueuePresentKHR");
         throw VulkanError(result, "vkQueuePresentKHR");
     }
 

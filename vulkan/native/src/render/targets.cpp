@@ -133,13 +133,57 @@ namespace at {
         int width = 0, height = 0;
         windowSize(window, &width, &height);
         if (width <= 0 || height <= 0) return false;
-        device.waitIdle();
+        // A lost device cannot be brought back by rebuilding what it owns: everything below would fail as well, and the
+        // first failure would hide the real one. Stop before touching anything and keep saying so, once in a while.
+        if (deviceLost) {
+            valid = false;
+            // The window stays frozen from here on (nothing can be drawn into a lost device). Say so now and then, so a
+            // player who reports "the picture stopped" finds the reason instead of a log that just ends.
+            if (++resizeFailures % 600 == 1)
+                log::error("[resize] the device is still lost (%s); the window stays frozen until the game is "
+                           "restarted -- see the [device-lost] line above",
+                           lost::where() && lost::where()[0] ? lost::where() : "no call reported it");
+            return false;
+        }
+        const VkResult idle = device.waitIdle();
+        if (idle != VK_SUCCESS) {
+            deviceLost = true;
+            valid = false;
+            log::error("[resize] the device was already lost before the window was rebuilt: vkDeviceWaitIdle = %d "
+                       "(requested %dx%d, the window was %ux%u at the time); nothing was destroyed, look for the "
+                       "[device-lost] line above for the call that saw it first",
+                       static_cast<int>(idle), width, height, presenter.width, presenter.height);
+            return false;
+        }
+        // One line per step of a rebuild that changes the window size: the frame after a resize is where a lost device
+        // first shows up, and "which of these calls lost it" cannot be answered from a single line.
+        const bool resized = static_cast<u32>(width) != presenter.width ||
+                             static_cast<u32>(height) != presenter.height;
+        if (resized)
+            log::info("[resize] rebuilding the window: %dx%d (was %ux%u, %zu images), device idle", width, height,
+                      presenter.width, presenter.height, presenter.views.size());
         destroyResources();
-        if (!presenter.create(static_cast<u32>(width), static_cast<u32>(height), vsync)) return false;
+        if (!presenter.create(static_cast<u32>(width), static_cast<u32>(height), vsync)) {
+            // Swapchain::create logs the exact step and the surface limits it ran into; this only says the frame is
+            // skipped so the log does not end in the middle of the story.
+            if (++resizeFailures <= 3 || resizeFailures % 300 == 0)
+                log::error("[resize] no window to draw into (%dx%d requested, #%u failure); the frame is skipped and "
+                           "the rebuild is tried again on the next one", width, height, resizeFailures);
+            valid = false;
+            return false;
+        }
+        if (resizeFailures != 0) {
+            log::info("[resize] the window is back after %u failed rebuild(s)", resizeFailures);
+            resizeFailures = 0;
+        }
         log::info("Surface resized to %dx%d", width, height);
+        if (resized)
+            log::info("[resize] swapchain rebuilt: %ux%u, %zu images", presenter.width, presenter.height,
+                      presenter.views.size());
         depth = std::make_unique<GpuImage>(device, allocator, presenter.width, presenter.height, 1, pass.depthFormat,
                                            device.depthAspect,
                                            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
+        if (resized) log::info("[resize] depth %ux%u ready", presenter.width, presenter.height);
         framebuffers.resize(presenter.views.size());
         for (std::size_t i = 0; i < presenter.views.size(); i++) {
             VkImageView attachments[2] = {presenter.views[i], depth->view};
@@ -150,8 +194,22 @@ namespace at {
             info.width = presenter.width;
             info.height = presenter.height;
             info.layers = 1;
-            check(vkCreateFramebuffer(device.handle, &info, nullptr, &framebuffers[i]), "vkCreateFramebuffer");
+            const VkResult created = vkCreateFramebuffer(device.handle, &info, nullptr, &framebuffers[i]);
+            if (created != VK_SUCCESS) {
+                // The requested size and what the swapchain actually handed out are the two numbers a failed
+                // framebuffer creation is always about, so both go in the log with the index of the image.
+                log::error("[resize] vkCreateFramebuffer %zu/%zu failed: %d (window %dx%d, swapchain %ux%u, depth %p, "
+                           "view %p, pass %p)", i, presenter.views.size(), static_cast<int>(created), width, height,
+                           presenter.width, presenter.height, reinterpret_cast<void *>(depth->view),
+                           reinterpret_cast<void *>(presenter.views[i]), reinterpret_cast<void *>(pass.compatible()));
+                if (created == VK_ERROR_DEVICE_LOST) lost::note(created, "vkCreateFramebuffer (window framebuffer)");
+                destroyResources();
+                return false;
+            }
         }
+        if (resized)
+            log::info("[resize] %zu framebuffers ready; the next frame acquires an image from the new window",
+                      framebuffers.size());
         valid = true;
         return true;
     }

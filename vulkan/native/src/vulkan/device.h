@@ -26,7 +26,10 @@ namespace at {
         bool memoryAllows(u32 type, u32 typeBits, VkMemoryPropertyFlags required) const {
             return type < memory.memoryTypeCount && (typeBits & (1u << type)) && (memoryFlags(type) & required) == required;
         }
-        void waitIdle() const { vkDeviceWaitIdle(handle); }
+        // luka: vkDeviceWaitIdle hides two very different outcomes behind one call: everything finished, or the device
+        // is gone. Callers that destroy or rebuild anything afterwards need to tell them apart (a resize on a lost
+        // device only produces a second, misleading error), so the result is handed back instead of dropped.
+        VkResult waitIdle() const;
 
         VkPhysicalDevice physical = VK_NULL_HANDLE;
         VkDevice handle = VK_NULL_HANDLE;

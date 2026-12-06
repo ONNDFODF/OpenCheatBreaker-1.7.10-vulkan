@@ -30,7 +30,13 @@ namespace at {
     bool GdiPresenter::create(u32 requestedWidth, u32 requestedHeight, bool vsync) {
         if (requestedWidth == 0 || requestedHeight == 0) return false;
         this->vsync = vsync;
-        device.waitIdle();
+        const VkResult idle = device.waitIdle();
+        if (idle != VK_SUCCESS) {
+            log::error("[resize] the device was already lost before the GDI presenter was rebuilt: vkDeviceWaitIdle = %d "
+                       "(requested %ux%u); nothing was destroyed", static_cast<int>(idle), requestedWidth,
+                       requestedHeight);
+            return false;
+        }
         // 命令缓冲随 command pool 一起销毁，不需要单独 vkFreeCommandBuffers
         commands = VK_NULL_HANDLE;
         if (pool) {
@@ -90,7 +96,14 @@ namespace at {
         if (images.empty() || index >= images.size()) return false;
         // 等这一帧真的画完再读回。presenter 拿不到 Renderer 的 per-frame fence，
         // 这里用设备级等待：多花一次 GPU 完成时间，换来画面一定正确。
-        device.waitIdle();
+        const VkResult idle = device.waitIdle();
+        if (idle != VK_SUCCESS) {
+            static u32 lostLogged = 0;
+            if (lostLogged++ < 3)
+                log::error("[device-lost] the GDI presenter cannot read the frame back: vkDeviceWaitIdle = %d "
+                           "(image %u, %ux%u)", static_cast<int>(idle), index, width, height);
+            return false;
+        }
         blit(index);
         static std::atomic<u32> blits{0};
         u32 count = blits.fetch_add(1);

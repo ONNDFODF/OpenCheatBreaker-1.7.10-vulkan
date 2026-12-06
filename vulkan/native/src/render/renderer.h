@@ -554,6 +554,10 @@ namespace at {
         static constexpr u32 FOG_OFF_FLAG = 1u << 30;
         i32 currentEnvironment = 0;
         u32 textureFlags = 0;
+        // Which attributes the vertices of the draw being recorded carry (VertexLayout::COLOR and friends). A draw whose
+        // vertices carry no colour has nothing but the record colour to be coloured with, so the record keeps the live
+        // glColor for it instead of white (see writeRecord).
+        u32 drawShaderMask = 0;
         // luka: units 2 to 5 are read only by a mod's own GLSL program (custom_programs.h)
         u64 textureHandles[6] = {~0ull, ~0ull, ~0ull, ~0ull, ~0ull, ~0ull};
         u64 boundSets[2] = {};
