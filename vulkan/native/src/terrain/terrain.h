@@ -345,6 +345,7 @@ namespace at {
 
             u32 drawnLastFrame = 0;
             u64 uploadedBytes = 0;
+            u32 bucketSkipped = 0; // luka debug: quads hidden by the face-direction bucket test (see Terrain::draw)
             Culler culler;
             // luka (2026-12-02): raster occlusion test on the frustum-visible list (raster.h); ASTATINE_RASTER_CULL=off
             OcclusionRaster raster;

@@ -78,6 +78,13 @@ public class LyricsHudMod extends AbstractMod {
 
     private static final Object NOT_FOUND = new Object();
 
+    // [debug] 探针计数（歌词排查用，结案删）
+    private int lyricProbeTick, lyricProbeHud, lyricProbeWorld, lyricProbeDraw, lyricProbeGlyph, lyricProbeTest,
+        lyricProbeLines;
+
+    /** [debug] 能力测试开关：ASTATINE_LYRIC_TEST=1 时在屏幕中央用 CjkFont 画固定文本。 */
+    private static final boolean LYRIC_TEST = System.getenv("ASTATINE_LYRIC_TEST") != null;
+
     /* ---------------------------------------------------------------- */
     /*  设置（照搬 DangoMusic 的模块项）                                  */
     /* ---------------------------------------------------------------- */
@@ -398,6 +405,15 @@ public class LyricsHudMod extends AbstractMod {
         DangoLyrics.splitEnabled = this.splitLines.getBooleanValue();
         NeteaseApi.Song song = NeteasePlayer.current();
 
+        // [debug] 第 0 步：数据侧到底有没有歌 / 有没有歌词
+        if ((++lyricProbeTick % 40) == 0) {
+            System.out.println("[lyrics] tick song=" + (song == null ? "null" : song.getId() + " playing=" + NeteasePlayer.isPlaying()
+                    + " pos=" + NeteasePlayer.positionMs() + " ready=" + NeteasePlayer.isReady() + " status=" + NeteasePlayer.status())
+                + " enabled=" + this.enabled + " mode=" + this.mode.getStringValue() + " lyricsLines=" + this.lyrics.size()
+                + " source=" + this.lyrics.source() + " loaded=" + this.loadedSongId + " loading=" + this.loadingSongId
+                + " cache=" + this.cache.size() + " pending=" + this.pending.size());
+        }
+
         if (song == null) {
             if (this.currentKey != -1L) {
                 this.lyrics = DangoLyrics.EMPTY;
@@ -456,10 +472,15 @@ public class LyricsHudMod extends AbstractMod {
                 result = DangoLyricsProvider.neteaseLyricById(songId);
             } catch (Throwable throwable) {
                 Logging.warnTagged("Lyrics", "lyric fetch failed: %s", throwable);
+                System.out.println("[lyrics] fetch FAILED songId=" + songId + " : " + throwable);
                 result = null;
             } finally {
                 this.pending.remove(songId);
             }
+
+            // [debug] 第 0 步：这次请求拿到了什么
+            System.out.println("[lyrics] fetch songId=" + songId + " -> "
+                + (result == null ? "null" : (result.size() + " lines, raw=" + result.rawLines().size() + ", src=" + result.source())));
 
             if (result == null) {
                 this.notFoundAt.put(songId, System.nanoTime());
@@ -565,6 +586,72 @@ public class LyricsHudMod extends AbstractMod {
 
     /** POV 模式的屏幕 HUD（原 LyricsHud 的渲染路径） */
     private void onRenderHud(ScaledResolutionEvent3 event) {
+        // [debug] 能力测试：用同一个 CjkFont / 同一张图集，在屏幕中央画固定文本。
+        // 这行清楚 → 图集和字体没问题，问题在世界坐标那条路；这行也淡 → 图集/纹理本身的 alpha 有问题。
+        if (LYRIC_TEST) {
+            try {
+                int sw = event.getScaledResolution().getScaledWidth();
+                int sh = event.getScaledResolution().getScaledHeight();
+                GLCompat.glDisable(0x0B71); // GL_DEPTH_TEST
+                GLCompat.glDisable(0x3000); // GL_ALPHA_TEST
+                GLCompat.glEnable(0x0BE2);  // GL_BLEND
+                GLCompat.glBlendFunc(770, 771);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                com.cheatbreaker.client.render.CjkFont.draw("TEST 歌词测试 ABC 123", sw / 2.0F - 90.0F, sh / 2.0F, 16.0F,
+                                                            com.cheatbreaker.client.render.CjkFont.LYRIC);
+                // 对照组：同一位置用 vanilla 字体画一行，验证矩阵/位置本身没问题
+                this.mc.fontRendererObj.drawStringWithShadow("VANILLA TEST", (int)(sw / 2.0F - 90.0F), (int)(sh / 2.0F) + 12, 0xFFFF00);
+                // 图集内容检查：把 CjkFont 的第 0 页左上角 1/4 直接铺到屏幕上（有字形 = 图集有内容）
+                int page = com.cheatbreaker.client.render.CjkFont.pageId(0);
+                if (page >= 0) {
+                    com.cheatbreaker.client.render.CjkFont.bindPageDebug(0);
+                    GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GLCompat.glBegin(7);
+                    GLCompat.glTexCoord2f(0.0F, 0.0F);
+                    GLCompat.glVertex2f(20.0F, 20.0F);
+                    GLCompat.glTexCoord2f(0.0F, 0.25F);
+                    GLCompat.glVertex2f(20.0F, 140.0F);
+                    GLCompat.glTexCoord2f(0.25F, 0.25F);
+                    GLCompat.glVertex2f(140.0F, 140.0F);
+                    GLCompat.glTexCoord2f(0.25F, 0.0F);
+                    GLCompat.glVertex2f(140.0F, 20.0F);
+                    GLCompat.glEnd();
+                }
+                // 单字大号 + 字段 dump：区分"整串不画"还是"单字也不画"
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                com.cheatbreaker.client.render.CjkFont.drawChar('T', 60.0F, 120.0F, 64.0F,
+                                                               com.cheatbreaker.client.render.CjkFont.LYRIC);
+                // 批处理路径（歌词真正走的那条）：beginBatch + drawCharTransformed + endBatch
+                com.cheatbreaker.client.render.CjkFont.beginBatch();
+                com.cheatbreaker.client.render.CjkFont.drawCharTransformed('A', 300.0F, 120.0F, 64.0F,
+                    com.cheatbreaker.client.render.CjkFont.LYRIC, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F);
+                com.cheatbreaker.client.render.CjkFont.drawCharTransformed('B', 360.0F, 120.0F, 64.0F,
+                    com.cheatbreaker.client.render.CjkFont.LYRIC, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F);
+                com.cheatbreaker.client.render.CjkFont.endBatch();
+                if ((++lyricProbeTest % 40) == 0) {
+                    System.out.println("[lyrics] gl state: " + GLCompat.debugState());
+                }
+                if ((++lyricProbeTest % 40) == 0) {
+                    System.out.println("[lyrics] glyph T: " + com.cheatbreaker.client.render.CjkFont.glyphDebug('T',
+                        com.cheatbreaker.client.render.CjkFont.LYRIC));
+                }
+                if ((++lyricProbeTest % 40) == 0) {
+                    System.out.println("[lyrics] hud test text drawn at " + (sw / 2.0F - 90.0F) + "," + (sh / 2.0F) + " sw=" + sw
+                        + " sh=" + sh + " pages=" + com.cheatbreaker.client.render.CjkFont.pageCount() + " matrixMode="
+                        + Integer.toHexString(yt.ren.astatine.render.GL.matrixModeValue()) + " atlas="
+                        + com.cheatbreaker.client.render.CjkFont.debugState());
+                }
+            } catch (Throwable throwable) {
+                System.out.println("[lyrics] hud test text failed: " + throwable);
+            }
+        }
+        // [debug] 第 0/1 步：HUD 入口的每个门
+        boolean hudProbe = (++lyricProbeHud % 40) == 0;
+        if (hudProbe) {
+            System.out.println("[lyrics] hud gate pov=" + this.isPov() + " enabled=" + this.enabled + " empty="
+                + this.lyrics.isEmpty() + " lines=" + this.lyrics.size() + " player="
+                + (NeteasePlayer.current() == null ? "null" : NeteasePlayer.positionMs()));
+        }
         if (!this.isPov() || !this.enabled) {
             return;
         }
@@ -593,6 +680,16 @@ public class LyricsHudMod extends AbstractMod {
 
     /** Dango 3D 的世界歌词（DangoMusic 的 WorldRenderEndEvent 路径） */
     private void onWorldRender(RenderGlobalFloatEvent event) {
+        // [debug] 第 0/1 步：世界渲染入口的每个门
+        if ((++lyricProbeWorld % 40) == 0) {
+            NeteaseApi.Song probeSong = NeteasePlayer.current();
+            System.out.println("[lyrics] world gate is3d=" + this.is3d() + " enabled=" + this.enabled + " world="
+                + (this.mc.theWorld != null) + " player=" + (this.mc.thePlayer != null) + " hideGUI="
+                + this.mc.gameSettings.hideGUI + " song=" + (probeSong == null ? "null" : probeSong.getId())
+                + " empty=" + this.lyrics.isEmpty() + " lines=" + this.lyrics.size() + " idx="
+                + (this.lyrics.isEmpty() ? -1 : this.lyrics.indexAt((long)this.songPos)) + " pos=" + (long)this.songPos
+                + " active=" + (this.active == null ? "null" : "yes"));
+        }
         if (!this.is3d() || !this.enabled) {
             return;
         }
@@ -1013,6 +1110,23 @@ public class LyricsHudMod extends AbstractMod {
         }
 
         float s = 0.03F * this.scale.getFloatValue() * (this.distance.getFloatValue() / 6.5F);
+        // [debug] 第 0 步：把"实际要画的字符串"原样 dump 出来（长度 + 每个 char 的码点）
+        if ((++lyricProbeLines % 120) == 0) {
+            StringBuilder dump = new StringBuilder("[lyrics] dump lines=" + f.lines.size() + " trans=" + f.translation.size()
+                + " elapsed=" + (pos - f.startMs) + " reveal=" + f.revealMs);
+            for (String line : f.lines) {
+                dump.append(" | LEN=").append(line.length()).append(" '").append(line).append("' cp=");
+                for (char c : line.toCharArray()) dump.append(Integer.toHexString(c)).append(',');
+            }
+            for (String line : f.translation) dump.append(" | TR '").append(line).append("'");
+            System.out.println(dump);
+        }
+        // [debug] 第 1 步：绘制侧到底画了什么、多淡、在哪
+        if ((++lyricProbeDraw % 60) == 0) {
+            System.out.println("[lyrics] drawOne alphaMul=" + alphaMul + " dist=" + (int)len + " lines=" + f.lines.size()
+                + " scale=" + s + " rgb=" + Integer.toHexString(this.textRgb()) + " cam=" + (int)camX + "," + (int)camY + ","
+                + (int)camZ + " at=" + (int)f.x + "," + (int)f.y + "," + (int)f.z + " lifted=" + lift);
+        }
         GLCompat.glPushMatrix();
         GLCompat.glTranslated(rx, ry + lift, rz);
         GLCompat.glRotatef(-yaw, 0.0F, 1.0F, 0.0F);
@@ -1123,6 +1237,14 @@ public class LyricsHudMod extends AbstractMod {
         float g = ((rgb >> 8) & 0xFF) / 255.0F;
         float b = (rgb & 0xFF) / 255.0F;
         float baseline = y + 7.6F;
+
+        // [debug] 第 1 步：字实际用的 alpha / 颜色 / 当时的 GL 状态
+        if ((++lyricProbeGlyph % 600) == 0) {
+            System.out.println("[lyrics] glyph drawn=" + lyricProbeGlyph + " a=" + a + " rgb=" + Integer.toHexString(rgb)
+                + " blend=" + yt.ren.astatine.render.GL.blendValue(0) + "/" + yt.ren.astatine.render.GL.blendValue(1)
+                + " alphaTest=" + GLCompat.glIsEnabled(0x3000) + " depthTest=" + GLCompat.glIsEnabled(0x0B71)
+                + " tex2d=" + GLCompat.glIsEnabled(0x0DE1));
+        }
 
         if (shadow) {
             GLCompat.glColor4f(0.0F, 0.0F, 0.0F, 0.45F * a);

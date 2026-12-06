@@ -1160,9 +1160,25 @@ public final class GLCompat {
 		immediate.clear();
 	}
 
+	/** [debug] 立即模式/display list 的当前状态（歌词排查用，结案删）。 */
+	public static String debugState() {
+		return "inBegin=" + inBegin + " vertices=" + vertices + " beginMode=" + beginMode + " compiling=" + (compiling != null)
+			+ " finishedDraws=" + finishedDraws + " emptyBegins=" + emptyBegins;
+	}
+
+	/** [debug] glEnd 时顶点数为 0 的次数（= 有 glBegin 但没写进任何顶点，被吞了）。 */
+	public static int emptyBegins;
+
+	/** [debug] 成功提交的立即模式 draw 次数。 */
+	public static int finishedDraws;
+
 	public static void glEnd() {
 		inBegin = false;
-		if (vertices == 0) return;
+		if (vertices == 0) {
+			emptyBegins++;
+			return;
+		}
+		finishedDraws++;
 		long source = Memory.address(immediate);
 		if (!captureDraw(layout(), beginMode, source, vertices)) {
 			// luka: inside a shader pack's world pass the draw binds the pack's program

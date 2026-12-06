@@ -1265,10 +1265,12 @@ namespace at::terrain {
         // [debug] 地形 draw 那一刻 native 侧的雾状态（terrain_fast.vert: if ((flags & FOG) != 0) 才上雾）
         {
             static u32 probe = 0;
-            if ((++probe & 255) == 0)
-                log::info("terrain draw layer %u: fog=%d start=%.1f end=%.1f", layerIndex,
+            if ((++probe & 255) == 0) {
+                log::info("terrain draw layer %u: fog=%d start=%.1f end=%.1f bucketSkipped=%u", layerIndex,
                           renderer.state.fogEnabled ? 1 : 0, static_cast<double>(renderer.state.fogStartValue),
-                          static_cast<double>(renderer.state.fogEndValue));
+                          static_cast<double>(renderer.state.fogEndValue), bucketSkipped);
+                bucketSkipped = 0;
+            }
         }
         const double viewX = shadowView ? shadowX : cameraX;
         const double viewY = shadowView ? shadowY : cameraY;
@@ -1313,7 +1315,9 @@ namespace at::terrain {
             if (layerIndex == 0 && !shadowView && arenaUnits != EXTENDED_UNITS && greedyMeshing.load(std::memory_order_relaxed))
                 drawRecord->textures[2] |= 1 << 29;
         }
-        bool facing = !translucent && !shadowView && renderer.state.cullsBack();
+        // [debug] ASTATINE_NO_BUCKET_CULL=1 关掉面方向桶剔除，用来判定漏面是不是这里造成的
+        static const bool bucketCull = std::getenv("ASTATINE_NO_BUCKET_CULL") == nullptr;
+        bool facing = bucketCull && !translucent && !shadowView && renderer.state.cullsBack();
 
         lap.part(prof::PART + prof::DRAW_ALLOC);
         FrameStream &data = renderer.dataStream();
@@ -1361,6 +1365,12 @@ namespace at::terrain {
             show[4] = !facing || eyeX < minX + 18.0;
             show[5] = !facing || eyeX > minX - 2.0;
             show[6] = true;
+            // [debug] 面方向桶剔除：统计被 show[] 剔掉的四边形数（漏面的直接测量）
+            if (facing) {
+                for (u32 bucket = 0; bucket < 6; bucket++) {
+                    if (!show[bucket] && quads[bucket] > 0) bucketSkipped += quads[bucket];
+                }
+            }
             u32 vertex = firstVertex;
             u32 start = 0, end = 0, gap = 0;
             bool open = false;

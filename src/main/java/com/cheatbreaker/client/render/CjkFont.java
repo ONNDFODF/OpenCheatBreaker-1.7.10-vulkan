@@ -107,6 +107,35 @@ public final class CjkFont {
     private static final List<Font>[] FONT_LISTS = new List[4];
     private static final Map<Integer, Glyph> GLYPHS = new HashMap<Integer, Glyph>();
     private static final List<Integer> PAGES = new ArrayList<Integer>();
+
+    /** [debug] 图集页数（歌词排查用，结案删）。 */
+    public static int pageCount() {
+        return PAGES.size();
+    }
+
+    /** [debug] 第 index 页的纹理 id / 图集游标 / 已缓存字形数。 */
+    public static String debugState() {
+        return "page=" + PAGE + " px=" + px + " py=" + py + " rowH=" + rowH + " pages=" + PAGES.size() + " glyphs="
+            + GLYPHS.size() + " ids=" + PAGES;
+    }
+
+    /** [debug] 绑定某个图集页（同 bindPage，但对外）。 */
+    public static void bindPageDebug(int index) {
+        if (index >= 0 && index < PAGES.size()) bindPage(index);
+    }
+
+    /** [debug] 单个字形的字段（歌词排查用，结案删）。 */
+    public static String glyphDebug(char c, int style) {
+        Glyph g = glyph(c, style);
+        if (g == null) return "null";
+        return "page=" + g.page + " u=" + g.u0 + ".." + g.u1 + " v=" + g.v0 + ".." + g.v1 + " w=" + g.w + " h=" + g.h
+            + " left=" + g.left + " top=" + g.top + " adv=" + g.adv + " base=" + g.base;
+    }
+
+    /** [debug] 第 index 页的纹理 id（-1 = 没有这一页）。 */
+    public static int pageId(int index) {
+        return index >= 0 && index < PAGES.size() ? PAGES.get(index) : -1;
+    }
     private static final List<Boolean> DIRTY = new ArrayList<Boolean>();
 
     private static int px = PAD;

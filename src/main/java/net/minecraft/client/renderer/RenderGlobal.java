@@ -745,6 +745,13 @@ public class RenderGlobal implements IWorldAccess {
             DynamicLights.update(this);
         }
 
+        // vanilla 的这一句原来在这里：视距一变就重建所有区块。地形换成 native 之后 loadRenderers() 仍然是
+        // 唯一会调 TerrainRenderer.reload → Native.terrainConfigure(viewDistance) 的地方，少了它改视距就没反应
+        // （native 的 size / 区块数永远是启动时那个）。
+        if (this.mc.gameSettings.renderDistanceChunks != this.renderDistanceChunks && !Config.isLoadChunksFar()) {
+            this.loadRenderers();
+        }
+
         // Vulkan 后端：地形几何由 native 的多线程 mesher 建、由 native 画。
         // Java 侧只做两件事：把相机交给 native（setup），然后按 native 排好的清单抓区块几何
         // （TerrainRenderer.schedule → SectionCapture）。vanilla 那套 RenderChunk + display list
@@ -1855,18 +1862,23 @@ public class RenderGlobal implements IWorldAccess {
 
     @Override
     public void markBlockForUpdate(int n, int n2, int n3) {
+        // Vulkan 后端：这一格变了，native 必须重建它所在的 section —— 而且要把 range 往外扩 1 格，
+        // 因为被这一格挡住的面可能属于相邻 section（方块正好在 section 边界上时）。
+        // vanilla 的 markBlocksForUpdate 也是这么扩的，这里必须同样对待 native，否则边界处的洞永远补不上。
+        yt.ren.astatine.terrain.TerrainRenderer.markDirty(n - 1, n2 - 1, n3 - 1, n + 1, n2 + 1, n3 + 1, false);
         this.markBlocksForUpdate(n - 1, n2 - 1, n3 - 1, n + 1, n2 + 1, n3 + 1);
     }
 
     @Override
     public void markBlockForRenderUpdate(int n, int n2, int n3) {
+        yt.ren.astatine.terrain.TerrainRenderer.markDirty(n - 1, n2 - 1, n3 - 1, n + 1, n2 + 1, n3 + 1, false);
         this.markBlocksForUpdate(n - 1, n2 - 1, n3 - 1, n + 1, n2 + 1, n3 + 1);
     }
 
     @Override
     public void markBlockRangeForRenderUpdate(int n, int n2, int n3, int n4, int n5, int n6) {
-        // Vulkan 后端：告诉 native 这些区块段需要重建网格
-        yt.ren.astatine.terrain.TerrainRenderer.markDirty(n, n2, n3, n4, n5, n6, false);
+        // Vulkan 后端：告诉 native 这些区块段需要重建网格（同样往外扩 1 格，把相邻 section 一起带上）
+        yt.ren.astatine.terrain.TerrainRenderer.markDirty(n - 1, n2 - 1, n3 - 1, n4 + 1, n5 + 1, n6 + 1, false);
         this.markBlocksForUpdate(n - 1, n2 - 1, n3 - 1, n4 + 1, n5 + 1, n6 + 1);
     }
 
