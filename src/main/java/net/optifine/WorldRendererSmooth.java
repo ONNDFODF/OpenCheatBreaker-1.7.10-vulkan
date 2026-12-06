@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.HashSet;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -73,11 +75,11 @@ public class WorldRendererSmooth extends WorldRenderer {
         this.needsUpdate = false;
         if (!this.isUpdating) {
             if (this.needsBoxUpdate) {
-                GL11.glNewList(this.glRenderList + 2, 4864);
+                GLCompat.glNewList(this.glRenderList + 2, 4864);
                 RenderItem.renderAABB(
                     AxisAlignedBB.getBoundingBox(this.posXClip, this.posYClip, this.posZClip, this.posXClip + 16, this.posYClip + 16, this.posZClip + 16)
                 );
-                GL11.glEndList();
+                GLCompat.glEndList();
                 this.needsBoxUpdate = false;
             }
 
@@ -265,19 +267,19 @@ public class WorldRendererSmooth extends WorldRenderer {
     }
 
     public void preRenderBlocksSmooth(int n) {
-        GL11.glNewList(this.glWorkLists[this.activeSet][n][this.activeListIndex[n]], 4864);
+        GLCompat.glNewList(this.glWorkLists[this.activeSet][n][this.activeListIndex[n]], 4864);
         this.tessellator.setRenderingChunk(true);
         if (Config.isFastRender()) {
             Reflector.callVoid(Reflector.ForgeHooksClient_onPreRenderWorld, this, n);
             this.tessellator.startDrawingQuads();
             this.tessellator.setTranslation(-globalChunkOffsetX, 0.0, -globalChunkOffsetZ);
         } else {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.setupGLTranslation();
             float f = 1.000001F;
-            GL11.glTranslatef(-8.0F, -8.0F, -8.0F);
-            GL11.glScalef(f, f, f);
-            GL11.glTranslatef(8.0F, 8.0F, 8.0F);
+            GLCompat.glTranslatef(-8.0F, -8.0F, -8.0F);
+            GLCompat.glScalef(f, f, f);
+            GLCompat.glTranslatef(8.0F, 8.0F, 8.0F);
             Reflector.callVoid(Reflector.ForgeHooksClient_onPreRenderWorld, this, n);
             this.tessellator.startDrawingQuads();
             this.tessellator.setTranslation(-this.posX, -this.posY, -this.posZ);
@@ -298,24 +300,24 @@ public class WorldRendererSmooth extends WorldRenderer {
         Reflector.callVoid(Reflector.ForgeHooksClient_onPostRenderWorld, this, n);
         this.tessellator.setRenderingChunk(false);
         if (!Config.isFastRender()) {
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
-        GL11.glEndList();
+        GLCompat.glEndList();
         this.tessellator.setTranslation(0.0, 0.0, 0.0);
     }
 
     public void finishUpdate() {
         for (int i = 0; i < 2; i++) {
             if (!this.skipRenderPass[i]) {
-                GL11.glNewList(this.glRenderList + i, 4864);
+                GLCompat.glNewList(this.glRenderList + i, 4864);
 
                 for (int j = 0; j <= this.activeListIndex[i]; j++) {
                     int n = this.glWorkLists[this.activeSet][i][j];
-                    GL11.glCallList(n);
+                    GLCompat.glCallList(n);
                 }
 
-                GL11.glEndList();
+                GLCompat.glEndList();
             }
         }
 
@@ -329,8 +331,8 @@ public class WorldRendererSmooth extends WorldRenderer {
             if (!this.skipRenderPass[i]) {
                 for (int j = 0; j <= this.activeListIndex[i]; j++) {
                     int n = this.glWorkLists[this.activeSet][i][j];
-                    GL11.glNewList(n, 4864);
-                    GL11.glEndList();
+                    GLCompat.glNewList(n, 4864);
+                    GLCompat.glEndList();
                 }
             }
         }

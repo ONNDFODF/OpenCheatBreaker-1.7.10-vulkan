@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -241,9 +243,9 @@ public class CustomSkyLayer {
         float f4 = positionBrightness * weatherBrightness * fadeBrightness;
         f4 = Config.limit(f4, 0.0F, 1.0F);
         if (f4 >= 1.0E-4F) {
-            GL11.glBindTexture(3553, this.textureId);
+            GLCompat.glBindTexture(3553, this.textureId);
             Blender.setupBlend(this.blend, f4);
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             if (this.rotate) {
                 float f5 = 0.0F;
                 if (this.speed != Math.round(this.speed)) {
@@ -253,28 +255,28 @@ public class CustomSkyLayer {
                     f5 = (float)(d2 % 1.0);
                 }
 
-                GL11.glRotatef(360.0F * (f5 + f * this.speed), this.axis[0], this.axis[1], this.axis[2]);
+                GLCompat.glRotatef(360.0F * (f5 + f * this.speed), this.axis[0], this.axis[1], this.axis[2]);
             }
 
             Tessellator instance = Tessellator.instance;
-            GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
             this.renderSide(instance, 4);
-            GL11.glPushMatrix();
-            GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glPushMatrix();
+            GLCompat.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
             this.renderSide(instance, 1);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+            GLCompat.glPopMatrix();
+            GLCompat.glPushMatrix();
+            GLCompat.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
             this.renderSide(instance, 0);
-            GL11.glPopMatrix();
-            GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glPopMatrix();
+            GLCompat.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
             this.renderSide(instance, 5);
-            GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
             this.renderSide(instance, 2);
-            GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
             this.renderSide(instance, 3);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 

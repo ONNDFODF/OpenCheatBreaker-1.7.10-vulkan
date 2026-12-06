@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.util.HashSet;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -182,19 +184,19 @@ public class WorldRendererThreaded extends WorldRenderer {
     }
 
     public void preRenderBlocksThreaded(int n) {
-        GL11.glNewList(this.glRenderListWork + n, 4864);
+        GLCompat.glNewList(this.glRenderListWork + n, 4864);
         this.tessellator.setRenderingChunk(true);
         if (Config.isFastRender()) {
             Reflector.callVoid(Reflector.ForgeHooksClient_onPreRenderWorld, this, n);
             this.tessellator.startDrawingQuads();
             this.tessellator.setTranslation(-globalChunkOffsetX, 0.0, -globalChunkOffsetZ);
         } else {
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             this.setupGLTranslation();
             float f = 1.000001F;
-            GL11.glTranslatef(-8.0F, -8.0F, -8.0F);
-            GL11.glScalef(f, f, f);
-            GL11.glTranslatef(8.0F, 8.0F, 8.0F);
+            GLCompat.glTranslatef(-8.0F, -8.0F, -8.0F);
+            GLCompat.glScalef(f, f, f);
+            GLCompat.glTranslatef(8.0F, 8.0F, 8.0F);
             Reflector.callVoid(Reflector.ForgeHooksClient_onPreRenderWorld, this, n);
             this.tessellator.startDrawingQuads();
             this.tessellator.setTranslation(-this.posX, -this.posY, -this.posZ);
@@ -210,10 +212,10 @@ public class WorldRendererThreaded extends WorldRenderer {
         Reflector.callVoid(Reflector.ForgeHooksClient_onPostRenderWorld, this, n);
         this.tessellator.setRenderingChunk(false);
         if (!Config.isFastRender()) {
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
 
-        GL11.glEndList();
+        GLCompat.glEndList();
         this.tessellator.setTranslation(0.0, 0.0, 0.0);
     }
 
@@ -224,8 +226,8 @@ public class WorldRendererThreaded extends WorldRenderer {
 
         for (int i = 0; i < 2; i++) {
             if (!this.skipRenderPass[i]) {
-                GL11.glNewList(this.glRenderListWork + i, 4864);
-                GL11.glEndList();
+                GLCompat.glNewList(this.glRenderListWork + i, 4864);
+                GLCompat.glEndList();
             }
         }
 
@@ -235,11 +237,11 @@ public class WorldRendererThreaded extends WorldRenderer {
 
         this.skipAllRenderPasses = this.skipRenderPass[0] && this.skipRenderPass[1];
         if (this.needsBoxUpdate && !this.skipAllRenderPasses()) {
-            GL11.glNewList(this.glRenderListBoundingBox, 4864);
+            GLCompat.glNewList(this.glRenderListBoundingBox, 4864);
             RenderItem.renderAABB(
                 AxisAlignedBB.getBoundingBox(this.posXClip, this.posYClip, this.posZClip, this.posXClip + 16, this.posYClip + 16, this.posZClip + 16)
             );
-            GL11.glEndList();
+            GLCompat.glEndList();
             this.needsBoxUpdate = false;
         }
 
@@ -257,6 +259,6 @@ public class WorldRendererThreaded extends WorldRenderer {
 
     @Override
     public void callOcclusionQueryList() {
-        GL11.glCallList(this.glRenderListBoundingBox);
+        GLCompat.glCallList(this.glRenderListBoundingBox);
     }
 }

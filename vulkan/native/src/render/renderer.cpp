@@ -18,6 +18,7 @@
 #include "vulkan/memory.h"
 #include "vulkan/render_pass.h"
 #include "vulkan/dxgi_presenter.h"
+#include "vulkan/gdi_presenter.h"
 #include "vulkan/offscreen_presenter.h"
 #include "vulkan/swapchain.h"
 
@@ -60,8 +61,16 @@ namespace at {
 #else
         bool selfSurface = false;
 #endif
+        // OpenCheatBreaker: ASTATINE_PRESENTER=gdi —— LWJGL2 的窗口被 SetPixelFormat 过，
+        // swapchain 一定建不起来（VK_ERROR_NATIVE_WINDOW_IN_USE_KHR），所以干脆不建 surface：
+        // 走离屏渲染 + GDI 贴图（vulkan/gdi_presenter.cpp）。
+        bool gdiPresenter = false;
+        if (const char *choice = std::getenv("ASTATINE_PRESENTER"); choice && std::strcmp(choice, "gdi") == 0) {
+            gdiPresenter = true;
+            selfSurface = false;
+        }
         // luka: headless (no surface functions given): no window to draw into, frames go to offscreen images
-        bool headless = !system.createSurface && !selfSurface;
+        bool headless = (!system.createSurface && !selfSurface) || gdiPresenter;
         PFN_vkGetInstanceProcAddr getInstanceProcAddr =
                 (headless || selfSurface) ? loadVulkanLoader() : system.getInstanceProcAddr();
         if (!getInstanceProcAddr) {
@@ -83,13 +92,47 @@ namespace at {
             log::info("Headless: no window surface");
         } else if (selfSurface) {
 #ifdef _WIN32
+            // LWJGL2 建窗口时给窗口类加了 CS_OWNDC（WGL 要私有 DC），
+            // 而 DXGI / Vulkan 的 flip model swapchain 明确不接受这种窗口：
+            // CreateSwapChainForHwnd 返回 E_ACCESSDENIED，vkCreateSwapchainKHR 映射成 VK_ERROR_NATIVE_WINDOW_IN_USE_KHR。
+            // 这个后端里 GL 上下文已经不再使用，去掉该样式让 Vulkan 能拿到窗口。
+            HWND hwnd = static_cast<HWND>(system.nativeWindow);
+            // 验证：LWJGL2 的窗口被 SetPixelFormat 处理过（WGL 建上下文时），
+            // DXGI / Vulkan 的 flip model swapchain 会拒绝这种 HWND。ASTATINE_OWN_WINDOW=1 时
+            // 自己建一个从未设过 pixel format 的窗口，把 surface 挂上去看 swapchain 是否成功。
+            if (const char *own = std::getenv("ASTATINE_OWN_WINDOW"); own && own[0] == '1') {
+                static HWND ownWindow = nullptr;
+                if (!ownWindow) {
+                    WNDCLASSEXW windowClass{};
+                    windowClass.cbSize = sizeof(windowClass);
+                    windowClass.style = CS_HREDRAW | CS_VREDRAW; // 刻意不加 CS_OWNDC
+                    windowClass.lpfnWndProc = DefWindowProcW;
+                    windowClass.hInstance = GetModuleHandleW(nullptr);
+                    windowClass.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512)); // IDC_ARROW
+                    windowClass.lpszClassName = L"AstatineOwnWindow";
+                    RegisterClassExW(&windowClass);
+                    ownWindow = CreateWindowExW(0, windowClass.lpszClassName, L"OpenCheatBreaker (Vulkan)",
+                                                WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1280, 720,
+                                                nullptr, nullptr, windowClass.hInstance, nullptr);
+                    if (ownWindow) {
+                        ShowWindow(ownWindow, SW_SHOW);
+                        log::info("ASTATINE_OWN_WINDOW: created a clean window for the Vulkan surface");
+                    }
+                }
+                if (ownWindow) hwnd = ownWindow;
+            }
+            LONG_PTR classStyle = GetClassLongPtrW(hwnd, GCL_STYLE);
+            if (classStyle & CS_OWNDC) {
+                SetClassLongPtrW(hwnd, GCL_STYLE, classStyle & ~static_cast<LONG_PTR>(CS_OWNDC));
+                log::info("Cleared CS_OWNDC on the window class so the Vulkan swapchain can use the window");
+            }
             auto createWin32Surface = reinterpret_cast<PFN_vkCreateWin32SurfaceKHR>(
                     getInstanceProcAddr(vulkanInstance->handle, "vkCreateWin32SurfaceKHR"));
             if (!createWin32Surface) fail("No vkCreateWin32SurfaceKHR");
             VkWin32SurfaceCreateInfoKHR create{};
             create.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
             create.hinstance = GetModuleHandle(nullptr);
-            create.hwnd = static_cast<HWND>(system.nativeWindow);
+            create.hwnd = hwnd;
             if (createWin32Surface(vulkanInstance->handle, &create, nullptr, &windowSurface) != VK_SUCCESS) {
                 fail("Unable to create a Win32 Vulkan surface");
             }
@@ -121,6 +164,12 @@ namespace at {
 
     static std::unique_ptr<Presenter> createPresenter(const Device &device, VkSurfaceKHR surface,
                                                       const WindowSystem &system, MemoryAllocator &allocator) {
+        // OpenCheatBreaker: 窗口还是 LWJGL2 的那一个（SetPixelFormat 过，swapchain 不可用），
+        // 所以用离屏 image + GDI 贴图呈现。
+        if (const char *choice = std::getenv("ASTATINE_PRESENTER"); choice && std::strcmp(choice, "gdi") == 0) {
+            log::info("Presenting through GDI (offscreen render + StretchDIBits)");
+            return std::make_unique<GdiPresenter>(device, allocator, system.window);
+        }
         if (surface == VK_NULL_HANDLE) return std::make_unique<OffscreenPresenter>(device, allocator); // luka: headless
 #ifdef _WIN32
         // The plain Vulkan swapchain is the default. ASTATINE_PRESENTER=dxgi presents through a DXGI flip swapchain

@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.util.MathHelper;
@@ -39,7 +41,7 @@ public class ModelSprite {
     }
 
     public void render(Tessellator tessellator, float f) {
-        GL11.glTranslatef(this.posX * f, this.posY * f, this.posZ * f);
+        GLCompat.glTranslatef(this.posX * f, this.posY * f, this.posZ * f);
         float minU = this.minU;
         float maxU = this.maxU;
         float minV = this.minV;
@@ -55,7 +57,7 @@ public class ModelSprite {
         }
 
         renderItemIn2D(tessellator, minU, minV, maxU, maxV, this.sizeX, this.sizeY, f * this.sizeZ, this.modelRenderer.textureWidth, this.modelRenderer.textureHeight);
-        GL11.glTranslatef(-this.posX * f, -this.posY * f, -this.posZ * f);
+        GLCompat.glTranslatef(-this.posX * f, -this.posY * f, -this.posZ * f);
     }
 
     public static void renderItemIn2D(Tessellator tessellator, float f, float f2, float f3, float f4, int n, int n2, float f5, float f6, float f7) {

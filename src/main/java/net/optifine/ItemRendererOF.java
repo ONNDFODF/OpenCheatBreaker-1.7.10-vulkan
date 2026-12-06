@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import com.cheatbreaker.client.mod.impl.EnchantmentGlintMod;
 import java.lang.reflect.Field;
@@ -42,13 +44,13 @@ public class ItemRendererOF extends ItemRenderer {
 
     @Override
     public void renderItem(EntityLivingBase entityLivingBase, ItemStack itemStack, int n) {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
         TextureManager textureManager = this.mc2.getTextureManager();
         Item item = itemStack.getItem();
         Block blockFromItem = Block.getBlockFromItem(item);
         if (itemStack != null && blockFromItem != null && blockFromItem.getRenderBlockPass() != 0) {
-            GL11.glEnable(3042);
-            GL11.glEnable(2884);
+            GLCompat.glEnable(3042);
+            GLCompat.glEnable(2884);
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         }
 
@@ -66,18 +68,18 @@ public class ItemRendererOF extends ItemRenderer {
             textureManager.bindTexture(textureManager.getResourceLocation(0));
             if (itemStack != null && blockFromItem != null && blockFromItem.getRenderBlockPass() != 0) {
                 if (!Config.isShaders() || !Shaders.renderItemKeepDepthMask) {
-                    GL11.glDepthMask(false);
+                    GLCompat.glDepthMask(false);
                 }
 
                 this.renderBlocksIr.renderBlockAsItem(blockFromItem, itemStack.getMetadata(), 1.0F);
-                GL11.glDepthMask(true);
+                GLCompat.glDepthMask(true);
             } else {
                 this.renderBlocksIr.renderBlockAsItem(blockFromItem, itemStack.getMetadata(), 1.0F);
             }
         } else {
             IIcon itemIcon = entityLivingBase.getItemIcon(itemStack, n);
             if (itemIcon == null) {
-                GL11.glPopMatrix();
+                GLCompat.glPopMatrix();
                 return;
             }
 
@@ -90,13 +92,13 @@ public class ItemRendererOF extends ItemRenderer {
             float maxV = itemIcon.getMaxV();
             float f = 0.0F;
             float f2 = 0.3F;
-            GL11.glEnable(32826);
-            GL11.glTranslatef(-f, -f2, 0.0F);
+            GLCompat.glEnable(32826);
+            GLCompat.glTranslatef(-f, -f2, 0.0F);
             float f3 = 1.5F;
-            GL11.glScalef(f3, f3, f3);
-            GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
+            GLCompat.glScalef(f3, f3, f3);
+            GLCompat.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
+            GLCompat.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
+            GLCompat.glTranslatef(-0.9375F, -0.0625F, 0.0F);
             renderItemIn2D(instance, maxU, minV, minU, maxV, itemIcon.getIconWidth(), itemIcon.getIconHeight(), 0.0625F);
             boolean flag = false;
             if (Reflector.ForgeItemStack_hasEffect.exists()) {
@@ -107,10 +109,10 @@ public class ItemRendererOF extends ItemRenderer {
 
             EnchantmentGlintMod enchantmentGlintMod = CheatBreaker.getInstance().getModManager().enchantmentGlintMod;
             if (flag && enchantmentGlintMod.isEnabled() && (Boolean)enchantmentGlintMod.held.glint.getValue()) {
-                GL11.glDepthFunc(514);
-                GL11.glDisable(2896);
+                GLCompat.glDepthFunc(514);
+                GLCompat.glDisable(2896);
                 textureManager.bindTexture(RES_ITEM_GLINT);
-                GL11.glEnable(3042);
+                GLCompat.glEnable(3042);
                 OpenGlHelper.glBlendFunc(768, 1, 1, 0);
                 int colorValue = enchantmentGlintMod.held.glintColor.getColorValue();
                 float f4 = (colorValue >> 24 & 0xFF) / 255.0F;
@@ -118,39 +120,39 @@ public class ItemRendererOF extends ItemRenderer {
                 float f6 = (colorValue >> 8 & 0xFF) / 255.0F;
                 float f7 = (colorValue & 0xFF) / 255.0F;
                 float f8 = f4 * 0.76F;
-                GL11.glColor4f(f5 * f8, f6 * f8, f7 * f8, 1.0F);
-                GL11.glMatrixMode(5890);
-                GL11.glPushMatrix();
+                GLCompat.glColor4f(f5 * f8, f6 * f8, f7 * f8, 1.0F);
+                GLCompat.glMatrixMode(5890);
+                GLCompat.glPushMatrix();
                 float f9 = 0.125F;
-                GL11.glScalef(f9, f9, f9);
+                GLCompat.glScalef(f9, f9, f9);
                 float f10 = (float)(Minecraft.getSystemTime() % 3000L) / 3000.0F * 8.0F;
-                GL11.glTranslatef(f10, 0.0F, 0.0F);
-                GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(f10, 0.0F, 0.0F);
+                GLCompat.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
                 renderItemIn2D(instance, 0.0F, 0.0F, 1.0F, 1.0F, 16, 16, 0.0625F);
-                GL11.glPopMatrix();
-                GL11.glPushMatrix();
-                GL11.glScalef(f9, f9, f9);
+                GLCompat.glPopMatrix();
+                GLCompat.glPushMatrix();
+                GLCompat.glScalef(f9, f9, f9);
                 f10 = (float)(Minecraft.getSystemTime() % 4873L) / 4873.0F * 8.0F;
-                GL11.glTranslatef(-f10, 0.0F, 0.0F);
-                GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
+                GLCompat.glTranslatef(-f10, 0.0F, 0.0F);
+                GLCompat.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
                 renderItemIn2D(instance, 0.0F, 0.0F, 1.0F, 1.0F, 16, 16, 0.0625F);
-                GL11.glPopMatrix();
-                GL11.glMatrixMode(5888);
-                GL11.glDisable(3042);
-                GL11.glEnable(2896);
-                GL11.glDepthFunc(515);
+                GLCompat.glPopMatrix();
+                GLCompat.glMatrixMode(5888);
+                GLCompat.glDisable(3042);
+                GLCompat.glEnable(2896);
+                GLCompat.glDepthFunc(515);
             }
 
-            GL11.glDisable(32826);
+            GLCompat.glDisable(32826);
             textureManager.bindTexture(textureManager.getResourceLocation(itemStack.getItemSpriteNumber()));
             TextureUtil.restoreTextureScaling();
         }
 
         if (itemStack != null && blockFromItem != null && blockFromItem.getRenderBlockPass() != 0) {
-            GL11.glDisable(3042);
+            GLCompat.glDisable(3042);
         }
 
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     @Override

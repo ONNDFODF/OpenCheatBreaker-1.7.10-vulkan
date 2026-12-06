@@ -1,5 +1,9 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
+import yt.ren.astatine.render.GLCapabilities;
+
 import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
@@ -58,7 +62,6 @@ import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.DisplayMode;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GLContext;
 import org.lwjgl.opengl.PixelFormat;
 import org.lwjgl.util.glu.GLU;
 import shadersmod.client.Shaders;
@@ -157,21 +160,21 @@ public class Config {
         log("Java: " + System.getProperty("java.version") + ", " + System.getProperty("java.vendor"));
         log("VM: " + System.getProperty("java.vm.name") + " (" + System.getProperty("java.vm.info") + "), " + System.getProperty("java.vm.vendor"));
         log("LWJGL: " + Sys.getVersion());
-        openGlVersion = GL11.glGetString(7938);
-        openGlRenderer = GL11.glGetString(7937);
-        openGlVendor = GL11.glGetString(7936);
+        openGlVersion = GLCompat.glGetString(7938);
+        openGlRenderer = GLCompat.glGetString(7937);
+        openGlVendor = GLCompat.glGetString(7936);
         log("OpenGL: " + openGlRenderer + ", version " + openGlVersion + ", " + openGlVendor);
         log("OpenGL Version: " + getOpenGlVersionString());
-        if (!GLContext.getCapabilities().OpenGL12) {
+        if (!GLCapabilities.getCapabilities().OpenGL12) {
             log("OpenGL Mipmap levels: Not available (GL12.GL_TEXTURE_MAX_LEVEL)");
         }
 
-        fancyFogAvailable = GLContext.getCapabilities().GL_NV_fog_distance;
+        fancyFogAvailable = GLCapabilities.getCapabilities().GL_NV_fog_distance;
         if (!fancyFogAvailable) {
             log("OpenGL Fancy fog: Not available (GL_NV_fog_distance)");
         }
 
-        occlusionAvailable = GLContext.getCapabilities().GL_ARB_occlusion_query;
+        occlusionAvailable = GLCapabilities.getCapabilities().GL_ARB_occlusion_query;
         if (!occlusionAvailable) {
             log("OpenGL Occlussion culling: Not available (GL_ARB_occlusion_query)");
         }
@@ -226,52 +229,52 @@ public class Config {
     }
 
     public static GlVersion getGlVersionLwjgl() {
-        return GLContext.getCapabilities().OpenGL44
+        return GLCapabilities.getCapabilities().OpenGL44
             ? new GlVersion(4, 4)
             : (
-                GLContext.getCapabilities().OpenGL43
+                GLCapabilities.getCapabilities().OpenGL43
                     ? new GlVersion(4, 3)
                     : (
-                        GLContext.getCapabilities().OpenGL42
+                        GLCapabilities.getCapabilities().OpenGL42
                             ? new GlVersion(4, 2)
                             : (
-                                GLContext.getCapabilities().OpenGL41
+                                GLCapabilities.getCapabilities().OpenGL41
                                     ? new GlVersion(4, 1)
                                     : (
-                                        GLContext.getCapabilities().OpenGL40
+                                        GLCapabilities.getCapabilities().OpenGL40
                                             ? new GlVersion(4, 0)
                                             : (
-                                                GLContext.getCapabilities().OpenGL33
+                                                GLCapabilities.getCapabilities().OpenGL33
                                                     ? new GlVersion(3, 3)
                                                     : (
-                                                        GLContext.getCapabilities().OpenGL32
+                                                        GLCapabilities.getCapabilities().OpenGL32
                                                             ? new GlVersion(3, 2)
                                                             : (
-                                                                GLContext.getCapabilities().OpenGL31
+                                                                GLCapabilities.getCapabilities().OpenGL31
                                                                     ? new GlVersion(3, 1)
                                                                     : (
-                                                                        GLContext.getCapabilities().OpenGL30
+                                                                        GLCapabilities.getCapabilities().OpenGL30
                                                                             ? new GlVersion(3, 0)
                                                                             : (
-                                                                                GLContext.getCapabilities().OpenGL21
+                                                                                GLCapabilities.getCapabilities().OpenGL21
                                                                                     ? new GlVersion(2, 1)
                                                                                     : (
-                                                                                        GLContext.getCapabilities().OpenGL20
+                                                                                        GLCapabilities.getCapabilities().OpenGL20
                                                                                             ? new GlVersion(2, 0)
                                                                                             : (
-                                                                                                GLContext.getCapabilities().OpenGL15
+                                                                                                GLCapabilities.getCapabilities().OpenGL15
                                                                                                     ? new GlVersion(1, 5)
                                                                                                     : (
-                                                                                                        GLContext.getCapabilities().OpenGL14
+                                                                                                        GLCapabilities.getCapabilities().OpenGL14
                                                                                                             ? new GlVersion(1, 4)
                                                                                                             : (
-                                                                                                                GLContext.getCapabilities().OpenGL13
+                                                                                                                GLCapabilities.getCapabilities().OpenGL13
                                                                                                                     ? new GlVersion(1, 3)
                                                                                                                     : (
-                                                                                                                        GLContext.getCapabilities().OpenGL12
+                                                                                                                        GLCapabilities.getCapabilities().OpenGL12
                                                                                                                             ? new GlVersion(1, 2)
                                                                                                                             : (
-                                                                                                                                GLContext.getCapabilities().OpenGL11
+                                                                                                                                GLCapabilities.getCapabilities().OpenGL11
                                                                                                                                     ? new GlVersion(1, 1)
                                                                                                                                     : new GlVersion(1, 0)
                                                                                                                             )
@@ -293,7 +296,7 @@ public class Config {
 
     public static GlVersion getGlVersion() {
         if (glVersion == null) {
-            String glGetString = GL11.glGetString(7938);
+            String glGetString = GLCompat.glGetString(7938);
             glVersion = parseGlVersion(glGetString, (GlVersion)null);
             if (glVersion == null) {
                 glVersion = getGlVersionLwjgl();
@@ -309,7 +312,7 @@ public class Config {
 
     public static GlVersion getGlslVersion() {
         if (glslVersion == null) {
-            String glGetString = GL11.glGetString(35724);
+            String glGetString = GLCompat.glGetString(35724);
             glslVersion = parseGlVersion(glGetString, (GlVersion)null);
             if (glslVersion == null) {
                 glslVersion = new GlVersion(1, 10);
@@ -354,12 +357,12 @@ public class Config {
         try {
             GlVersion glVersion = getGlVersion();
             if (glVersion.getMajor() >= 3) {
-                int glGetInteger = GL11.glGetInteger(33309);
+                int glGetInteger = GLCompat.glGetInteger(33309);
                 if (glGetInteger > 0) {
                     String[] strs = new String[glGetInteger];
 
                     for (int i = 0; i < glGetInteger; i++) {
-                        strs[i] = GL30.glGetStringi(7939, i);
+                        strs[i] = GLCompat.glGetStringi(7939, i);
                     }
 
                     return strs;
@@ -370,7 +373,7 @@ public class Config {
         }
 
         try {
-            String glGetString = GL11.glGetString(7939);
+            String glGetString = GLCompat.glGetString(7939);
             return glGetString.split(" ");
         } catch (Exception e) {
             e.printStackTrace();
@@ -1201,7 +1204,7 @@ public class Config {
     }
 
     public static void checkGlError(String str) {
-        int glGetError = GL11.glGetError();
+        int glGetError = GLCompat.glGetError();
         if (glGetError != 0) {
             String gluErrorString = GLU.gluErrorString(glGetError);
             error("OpenGlError: " + glGetError + " (" + gluErrorString + "), at: " + str);
@@ -1567,7 +1570,7 @@ public class Config {
                 updateFramebufferSize();
                 Display.setFullscreen(true);
                 minecraft.gameSettings.updateVSync();
-                GL11.glEnable(3553);
+                GLCompat.glEnable(3553);
             } else {
                 if (desktopModeChecked) {
                     return;
@@ -1576,8 +1579,8 @@ public class Config {
                 desktopModeChecked = true;
                 fullscreenModeChecked = false;
                 minecraft.gameSettings.updateVSync();
-                Display.update();
-                GL11.glEnable(3553);
+                yt.ren.astatine.window.VulkanBoot.pumpMessages();
+                GLCompat.glEnable(3553);
                 if (Util.getOSType() == EnumOS.WINDOWS) {
                     Display.setResizable(false);
                     Display.setResizable(true);

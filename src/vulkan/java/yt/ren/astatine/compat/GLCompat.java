@@ -1725,4 +1725,24 @@ public final class GLCompat {
 		}
 		return remaining;
 	}
+
+	// ---- FBO 的 draw/read buffer 与 GL 3.0 的扩展枚举 ----
+	// 本渲染器的 fixed_function 只写一个颜色附件、读回目标也只有一个，所以这些是记录性的；
+	// glGetStringi 供 OptiFine 查扩展列表，只有第 0 项有值（就是 GLCapabilities 报的那串）。
+
+	public static void glDrawBuffer(int mode) {
+	}
+
+	public static void glReadBuffer(int mode) {
+	}
+
+	public static void glDrawBuffers(int buffer) {
+	}
+
+	public static void glDrawBuffers(IntBuffer buffers) {
+	}
+
+	public static String glGetStringi(int name, int index) {
+		return index == 0 ? GLCapabilities.string(name) : "";
+	}
 }

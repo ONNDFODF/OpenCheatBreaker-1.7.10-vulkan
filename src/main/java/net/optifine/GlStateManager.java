@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.Buffer;
 import java.nio.IntBuffer;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -17,12 +19,12 @@ public class GlStateManager {
     }
 
     public static void bindTexture(int n) {
-        GL11.glBindTexture(3553, n);
+        GLCompat.glBindTexture(3553, n);
     }
 
     public static void deleteTexture(int n) {
         if (n != 0) {
-            GL11.glDeleteTextures(n);
+            GLCompat.glDeleteTextures(n);
         }
     }
 
@@ -42,67 +44,67 @@ public class GlStateManager {
     }
 
     public static void colorMask(boolean flag, boolean flag2, boolean flag3, boolean flag4) {
-        GL11.glColorMask(flag, flag2, flag3, flag4);
+        GLCompat.glColorMask(flag, flag2, flag3, flag4);
     }
 
     public static void enableCull() {
-        GL11.glEnable(2884);
+        GLCompat.glEnable(2884);
     }
 
     public static void disableCull() {
-        GL11.glDisable(2884);
+        GLCompat.glDisable(2884);
     }
 
     public static void enableDepth() {
-        GL11.glEnable(2929);
+        GLCompat.glEnable(2929);
     }
 
     public static void disableDepth() {
-        GL11.glDisable(2929);
+        GLCompat.glDisable(2929);
     }
 
     public static void enableTexture2D() {
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
     }
 
     public static void disableTexture2D() {
-        GL11.glDisable(3553);
+        GLCompat.glDisable(3553);
     }
 
     public static void enableAlpha() {
-        GL11.glEnable(3008);
+        GLCompat.glEnable(3008);
     }
 
     public static void disableAlpha() {
-        GL11.glDisable(3008);
+        GLCompat.glDisable(3008);
     }
 
     public static void enableBlend() {
-        GL11.glEnable(3042);
+        GLCompat.glEnable(3042);
     }
 
     public static void disableBlend() {
-        GL11.glDisable(3042);
+        GLCompat.glDisable(3042);
     }
 
     public static void depthFunc(int n) {
-        GL11.glDepthFunc(n);
+        GLCompat.glDepthFunc(n);
     }
 
     public static void depthMask(boolean flag) {
-        GL11.glDepthMask(flag);
+        GLCompat.glDepthMask(flag);
     }
 
     public static void enableLighting() {
-        GL11.glEnable(2896);
+        GLCompat.glEnable(2896);
     }
 
     public static void disableLighting() {
-        GL11.glDisable(2896);
+        GLCompat.glDisable(2896);
     }
 
     public static void color(float f, float f2, float f3, float f4) {
-        GL11.glColor4f(f, f2, f3, f4);
+        GLCompat.glColor4f(f, f2, f3, f4);
     }
 
     public static void color(float f, float f2, float f3) {
@@ -110,55 +112,55 @@ public class GlStateManager {
     }
 
     public static void clearColor(float f, float f2, float f3, float f4) {
-        GL11.glClearColor(f, f2, f3, f4);
+        GLCompat.glClearColor(f, f2, f3, f4);
     }
 
     public static void alphaFunc(int n, float f) {
-        GL11.glAlphaFunc(n, f);
+        GLCompat.glAlphaFunc(n, f);
     }
 
     public static void blendFunc(int n, int n2) {
-        GL11.glBlendFunc(n, n2);
+        GLCompat.glBlendFunc(n, n2);
     }
 
     public static void setFog(int n) {
-        GL11.glFogi(2917, n);
+        GLCompat.glFogi(2917, n);
     }
 
     public static void setFogDensity(float f) {
-        GL11.glFogf(2914, f);
+        GLCompat.glFogf(2914, f);
     }
 
     public static void setFogStart(float f) {
-        GL11.glFogf(2915, f);
+        GLCompat.glFogf(2915, f);
     }
 
     public static void setFogEnd(float f) {
-        GL11.glFogf(2916, f);
+        GLCompat.glFogf(2916, f);
     }
 
     public static void shadeModel(int n) {
-        GL11.glShadeModel(n);
+        GLCompat.glShadeModel(n);
     }
 
     public static void clear(int n) {
-        GL11.glClear(n);
+        GLCompat.glClear(n);
     }
 
     public static void matrixMode(int n) {
-        GL11.glMatrixMode(n);
+        GLCompat.glMatrixMode(n);
     }
 
     public static void loadIdentity() {
-        GL11.glLoadIdentity();
+        GLCompat.glLoadIdentity();
     }
 
     public static void pushMatrix() {
-        GL11.glPushMatrix();
+        GLCompat.glPushMatrix();
     }
 
     public static void popMatrix() {
-        GL11.glPopMatrix();
+        GLCompat.glPopMatrix();
     }
 
     public static void tryBlendFuncSeparate(int n, int n2, int n3, int n4) {
@@ -166,6 +168,6 @@ public class GlStateManager {
     }
 
     public static void rotate(float f, float f2, float f3, float f4) {
-        GL11.glRotatef(f, f2, f3, f4);
+        GLCompat.glRotatef(f, f2, f3, f4);
     }
 }

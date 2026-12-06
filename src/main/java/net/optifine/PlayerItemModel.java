@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import net.minecraft.client.Minecraft;
@@ -50,13 +52,13 @@ public class PlayerItemModel {
 
         for (int i = 0; i < this.modelRenderers.length; i++) {
             PlayerItemRenderer playerItemRenderer = this.modelRenderers[i];
-            GL11.glPushMatrix();
+            GLCompat.glPushMatrix();
             if (abstractClientPlayer.isSneaking()) {
-                GL11.glTranslatef(0.0F, 0.2F, 0.0F);
+                GLCompat.glTranslatef(0.0F, 0.2F, 0.0F);
             }
 
             playerItemRenderer.render(modelBiped, f);
-            GL11.glPopMatrix();
+            GLCompat.glPopMatrix();
         }
     }
 

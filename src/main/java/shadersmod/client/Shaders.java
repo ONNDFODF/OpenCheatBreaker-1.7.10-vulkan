@@ -1425,6 +1425,13 @@ public class Shaders {
     }
 
     public static void startup(Minecraft mc2) {
+        // Vulkan 后端（Astatine）不支持 OptiFine 的 GLSL shader pack：
+        // Iris 的 GLSL 翻译层与 glslang 都不在本分支里（见 native/src/shaderpack/compiler_stub.cpp）。
+        // 这里直接不加载，Shaders.shaderPackLoaded 保持 false → Config.isShaders() 恒 false，
+        // 所有绘制都走 GLCompat 的固定管线。要用 shader pack 需要把上游那套 Iris 接回来。
+        if (!Boolean.getBoolean("astatine.shaders")) {
+            return;
+        }
         checkShadersModInstalled();
         mc = mc2;
         mc = Minecraft.getMinecraft();

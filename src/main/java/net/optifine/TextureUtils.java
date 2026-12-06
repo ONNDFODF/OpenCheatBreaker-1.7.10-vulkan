@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -344,9 +346,9 @@ public class TextureUtils {
 
     public static int getGLMaximumTextureSize() {
         for (int i = 65536; i > 0; i >>= 1) {
-            GL11.glTexImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, (IntBuffer)null);
-            int glGetError = GL11.glGetError();
-            int glGetTexLevelParameteri = GL11.glGetTexLevelParameteri(32868, 0, 4096);
+            GLCompat.glTexImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, (IntBuffer)null);
+            int glGetError = GLCompat.glGetError();
+            int glGetTexLevelParameteri = GLCompat.glGetTexLevelParameteri(32868, 0, 4096);
             if (glGetTexLevelParameteri != 0) {
                 return i;
             }

@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.awt.Dimension;
 import java.nio.Buffer;
 import java.nio.IntBuffer;
@@ -171,7 +173,7 @@ public class Mipmaps {
             int width = dimension.width;
             int height = dimension.height;
             int n3 = i + 1;
-            GL11.glTexImage2D(3553, n3, 6408, width, height, 0, 32993, 33639, (IntBuffer)null);
+            GLCompat.glTexImage2D(3553, n3, 6408, width, height, 0, 32993, 33639, (IntBuffer)null);
         }
     }
 }

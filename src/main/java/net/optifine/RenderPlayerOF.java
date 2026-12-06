@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import com.cheatbreaker.client.CheatBreaker;
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -21,8 +23,8 @@ public class RenderPlayerOF extends RenderPlayer {
     public void renderEquippedItems(EntityLivingBase entityLivingBase, float f, float f2) {
         if (Config.isShowCapes() && (Boolean)CheatBreaker.getInstance().getKeybindSettings().showOptifineHats.getValue() && entityLivingBase instanceof AbstractClientPlayer) {
             AbstractClientPlayer abstractClientPlayer = (AbstractClientPlayer)entityLivingBase;
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glDisable(32826);
+            GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GLCompat.glDisable(32826);
             GlStateManager.enableCull();
             ModelBiped mainModel = (ModelBiped)this.mainModel;
             PlayerConfigurations.renderPlayerItems(mainModel, abstractClientPlayer, f, f2);

@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.util.Properties;
@@ -127,7 +129,7 @@ public class TextureAnimation {
 
         ((Buffer)this.imageData).position(n2);
         GlStateManager.bindTexture(this.dstTextId);
-        GL11.glTexSubImage2D(3553, 0, this.dstX, this.dstY, this.frameWidth, this.frameHeight, 6408, 5121, this.imageData);
+        GLCompat.glTexSubImage2D(3553, 0, this.dstX, this.dstY, this.frameWidth, this.frameHeight, 6408, 5121, this.imageData);
         return true;
     }
 

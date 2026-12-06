@@ -982,7 +982,7 @@ public class GameSettings {
 
         if (options == GameSettings.Options.ENABLE_VSYNC) {
             this.enableVsync = !this.enableVsync;
-            Display.setVSyncEnabled(this.enableVsync);
+            yt.ren.astatine.window.VulkanBoot.setVSync(this.enableVsync);
         }
 
         this.saveOptions();
@@ -2603,7 +2603,7 @@ public class GameSettings {
     }
 
     public void updateVSync() {
-        Display.setVSyncEnabled(this.enableVsync);
+        yt.ren.astatine.window.VulkanBoot.setVSync(this.enableVsync);
     }
 
     public void updateWaterOpacity() {

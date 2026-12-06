@@ -500,6 +500,10 @@ public class Minecraft implements IPlayerUsage {
             Display.create();
         }
 
+        // Vulkan 后端接管：从这一行起，游戏里的 GL 调用全部进 GLCompat 的命令流，
+        // 由 native 的 Vulkan 渲染器画到同一个窗口（surface 用这个窗口的 HWND 自建）。
+        yt.ren.astatine.window.VulkanBoot.initialize();
+
         OpenGlHelper.initializeTextures();
         this.framebufferMc = new Framebuffer(this.displayWidth, this.displayHeight, true);
         this.framebufferMc.setFramebufferColor(0.0F, 0.0F, 0.0F, 0.0F);
@@ -604,7 +608,7 @@ public class Minecraft implements IPlayerUsage {
         }
 
         try {
-            Display.setVSyncEnabled(this.gameSettings.enableVsync);
+            yt.ren.astatine.window.VulkanBoot.setVSync(this.gameSettings.enableVsync);
         } catch (OpenGLException e) {
             this.gameSettings.enableVsync = false;
             this.gameSettings.saveOptions();
@@ -838,6 +842,7 @@ public class Minecraft implements IPlayerUsage {
 
             this.mcSoundHandler.unloadSounds();
         } finally {
+            yt.ren.astatine.window.VulkanBoot.shutdown();
             Display.destroy();
             if (!this.hasCrashed) {
                 System.exit(0);
@@ -1019,7 +1024,10 @@ public class Minecraft implements IPlayerUsage {
     }
 
     public void resetSize() throws IOException {
-        Display.update();
+        yt.ren.astatine.window.VulkanBoot.pumpMessages();
+        // LWJGL2 的 update() 处理窗口消息并 SwapBuffers 一次（GL 那边没画东西），
+        // 真正的画面由 Vulkan 在它之后呈现，所以 Vulkan 的写入是最后一步、不会被覆盖。
+        yt.ren.astatine.window.VulkanBoot.present();
         if (!this.fullscreen && Display.wasResized()) {
             int displayWidth = this.displayWidth;
             int displayHeight = this.displayHeight;
@@ -1419,7 +1427,7 @@ public class Minecraft implements IPlayerUsage {
             }
 
             Display.setFullscreen(this.fullscreen);
-            Display.setVSyncEnabled(this.gameSettings.enableVsync);
+            yt.ren.astatine.window.VulkanBoot.setVSync(this.gameSettings.enableVsync);
             this.resetSize();
         } catch (Exception e) {
             logger.error("Couldn't toggle fullscreen", e);

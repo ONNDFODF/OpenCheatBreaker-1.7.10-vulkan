@@ -52,9 +52,9 @@ function Invoke-Cmake([string]$name, [string]$cmakeArgs) {
         "cmake $cmakeArgs || exit /b 2"
     )
     Set-Content -Path $bat -Value $lines -Encoding ASCII
-    # Start-Process 直接重定向到文件：cmd 的进度输出走 stderr，用管道会被 PowerShell 当成异常截断
-    $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', $bat -NoNewWindow -Wait -PassThru `
-        -RedirectStandardOutput $out -RedirectStandardError $err
+    # 用 PowerShell 原生的文件重定向（1> 2>）：不走管道，cmd 的 stderr 进度输出不会被当成异常截断。
+    & cmd.exe /c $bat 1> $out 2> $err
+    $code = $LASTEXITCODE
     Write-Host '--- stdout tail ---'
     if (Test-Path $out) { Get-Content $out -Tail 25 | Write-Host }
     Write-Host '--- stderr tail ---'

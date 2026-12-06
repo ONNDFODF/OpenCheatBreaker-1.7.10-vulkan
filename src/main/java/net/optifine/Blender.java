@@ -1,5 +1,7 @@
 package net.optifine;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import org.lwjgl.opengl.GL11;
 
 public class Blender {
@@ -63,66 +65,66 @@ public class Blender {
     public static void setupBlend(int n, float f) {
         switch (n) {
             case 0:
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, f);
+                GLCompat.glDisable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(770, 771);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, f);
                 break;
             case 1:
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 1);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, f);
+                GLCompat.glDisable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(770, 1);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, f);
                 break;
             case 2:
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(775, 0);
-                GL11.glColor4f(f, f, f, 1.0F);
+                GLCompat.glDisable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(775, 0);
+                GLCompat.glColor4f(f, f, f, 1.0F);
                 break;
             case 3:
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(774, 771);
-                GL11.glColor4f(f, f, f, f);
+                GLCompat.glDisable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(774, 771);
+                GLCompat.glColor4f(f, f, f, f);
                 break;
             case 4:
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(1, 1);
-                GL11.glColor4f(f, f, f, 1.0F);
+                GLCompat.glDisable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(1, 1);
+                GLCompat.glColor4f(f, f, f, 1.0F);
                 break;
             case 5:
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(0, 769);
-                GL11.glColor4f(f, f, f, 1.0F);
+                GLCompat.glDisable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(0, 769);
+                GLCompat.glColor4f(f, f, f, 1.0F);
                 break;
             case 6:
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(1, 769);
-                GL11.glColor4f(f, f, f, 1.0F);
+                GLCompat.glDisable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(1, 769);
+                GLCompat.glColor4f(f, f, f, 1.0F);
                 break;
             case 7:
-                GL11.glDisable(3008);
-                GL11.glEnable(3042);
-                GL11.glBlendFunc(774, 768);
-                GL11.glColor4f(f, f, f, 1.0F);
+                GLCompat.glDisable(3008);
+                GLCompat.glEnable(3042);
+                GLCompat.glBlendFunc(774, 768);
+                GLCompat.glColor4f(f, f, f, 1.0F);
                 break;
             case 8:
-                GL11.glEnable(3008);
-                GL11.glDisable(3042);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, f);
+                GLCompat.glEnable(3008);
+                GLCompat.glDisable(3042);
+                GLCompat.glColor4f(1.0F, 1.0F, 1.0F, f);
         }
 
-        GL11.glEnable(3553);
+        GLCompat.glEnable(3553);
     }
 
     public static void clearBlend(float f) {
-        GL11.glDisable(3008);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 1);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, f);
+        GLCompat.glDisable(3008);
+        GLCompat.glEnable(3042);
+        GLCompat.glBlendFunc(770, 1);
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, f);
     }
 }
