@@ -94,6 +94,16 @@ public class MotionBlurMod extends AbstractMod {
 
     public void onClientTickEvent(ClientTickEvent clientTickEvent) {
         if (!this.effectiveBlurType().equals("Accumulation")) {
+            // amount 归零时把 shader group 彻底卸掉：只要它还在，EntityRenderer 就会把整个世界先渲染进
+            // FBO 再跑一遍后处理，即使混合系数是 0 也照跑 —— 那是纯粹的帧开销。
+            if (this.amount.getFloatValue() <= 0.0F) {
+                if (this.mc.entityRenderer.isShaderActive()) {
+                    this.mc.entityRenderer.deactivateShader();
+                }
+
+                return;
+            }
+
             if (this.mc.currentScreen == null && !this.mc.entityRenderer.isShaderActive()) {
                 this.updateShaderUniforms();
             }
