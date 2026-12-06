@@ -160,15 +160,42 @@ namespace at {
         const bool resized = static_cast<u32>(width) != presenter.width ||
                              static_cast<u32>(height) != presenter.height;
         if (resized)
-            log::info("[resize] rebuilding the window: %dx%d (was %ux%u, %zu images), device idle", width, height,
-                      presenter.width, presenter.height, presenter.views.size());
+            log::info("[resize] rebuilding the window: %dx%d (was %ux%u, %zu images), device idle, imageIndex=%d "
+                      "waited=%d deferred=%d frame=%u", width, height, presenter.width, presenter.height,
+                      presenter.views.size(), imageIndex, waited ? 1 : 0, deferred ? 1 : 0, frameCounter);
+        /*
+         * luka: a rebuild that "succeeds" and then dies in the next vkQueueSubmit names no culprit at all -- the driver
+         * reports a lost device at whatever call syncs next. So every step that destroys or creates GPU objects is
+         * followed by its own wait: the step in whose bracket the wait fails is the step that lost the device.
+         */
+        const auto checkpoint = [&](const char *step) {
+            const VkResult result = device.waitIdle();
+            if (result != VK_SUCCESS) {
+                log::error("[resize] the device was lost during '%s' (vkDeviceWaitIdle = %d, window %dx%d)", step,
+                           static_cast<int>(result), width, height);
+                if (result == VK_ERROR_DEVICE_LOST) lost::note(result, step);
+                return false;
+            }
+            if (resized) log::info("[resize] checkpoint ok: %s", step);
+            return true;
+        };
         destroyResources();
+        if (!checkpoint("destroyResources") ) {
+            deviceLost = true;
+            valid = false;
+            return false;
+        }
         if (!presenter.create(static_cast<u32>(width), static_cast<u32>(height), vsync)) {
             // Swapchain::create logs the exact step and the surface limits it ran into; this only says the frame is
             // skipped so the log does not end in the middle of the story.
             if (++resizeFailures <= 3 || resizeFailures % 300 == 0)
                 log::error("[resize] no window to draw into (%dx%d requested, #%u failure); the frame is skipped and "
                            "the rebuild is tried again on the next one", width, height, resizeFailures);
+            valid = false;
+            return false;
+        }
+        if (!checkpoint("presenter.create (swapchain)")) {
+            deviceLost = true;
             valid = false;
             return false;
         }
@@ -184,6 +211,12 @@ namespace at {
                                            device.depthAspect,
                                            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
         if (resized) log::info("[resize] depth %ux%u ready", presenter.width, presenter.height);
+        if (!checkpoint("the new depth image")) {
+            deviceLost = true;
+            valid = false;
+            destroyResources();
+            return false;
+        }
         framebuffers.resize(presenter.views.size());
         for (std::size_t i = 0; i < presenter.views.size(); i++) {
             VkImageView attachments[2] = {presenter.views[i], depth->view};
@@ -210,6 +243,12 @@ namespace at {
         if (resized)
             log::info("[resize] %zu framebuffers ready; the next frame acquires an image from the new window",
                       framebuffers.size());
+        if (!checkpoint("the new framebuffers")) {
+            deviceLost = true;
+            valid = false;
+            destroyResources();
+            return false;
+        }
         valid = true;
         return true;
     }

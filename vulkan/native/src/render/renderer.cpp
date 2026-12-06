@@ -846,6 +846,24 @@ namespace at {
         }
     }
 
+    /*
+     * luka (2026-12-06, the resize crash on maximizing the window: `vkGetFenceStatus` / `vkQueueSubmit` reporting
+     * VK_ERROR_DEVICE_LOST one frame after a rebuild that had logged every step as fine). The frame in which the window
+     * changes size copies pictures around with the *new* window size while the target is still the *old* one: a mod's
+     * own picture (the glow mask and its pyramid), the game's picture it has not recreated yet. OpenGL silently drops
+     * whatever falls outside an image; Vulkan has no such clipping, and a copy rectangle past the destination image is
+     * invalid usage -- the driver then reports a lost device at the next call that syncs. So clip every copy to both
+     * images, exactly as the GL pipeline would have, and skip it when nothing is left.
+     */
+    static bool clipCopy(i32 &x, i32 &y, u32 &width, u32 &height, u32 imageWidth, u32 imageHeight) {
+        if (width == 0 || height == 0 || imageWidth == 0 || imageHeight == 0) return false;
+        if (x < 0 || y < 0) return false; // never asked for by the game; refuse rather than shift the picture
+        if (static_cast<u32>(x) >= imageWidth || static_cast<u32>(y) >= imageHeight) return false;
+        width = std::min<u32>(width, imageWidth - static_cast<u32>(x));
+        height = std::min<u32>(height, imageHeight - static_cast<u32>(y));
+        return width > 0 && height > 0;
+    }
+
     void Renderer::copyFromTarget(Texture *texture, u32 level, i32 destinationX, i32 destinationY, i32 x, i32 y,
                                   u32 width, u32 height) {
         GpuImage *image = texture->image;
@@ -858,6 +876,26 @@ namespace at {
             return;
         }
         auto *source = static_cast<Framebuffer *>(target);
+        // luka: the destination is a picture a mod made for the window size it saw last frame, so it can be smaller than
+        // the region asked for now. Clip against both images instead of asking the driver for pixels that do not exist.
+        const u32 levelWidth = std::max<u32>(image->width >> level, 1u);
+        const u32 levelHeight = std::max<u32>(image->height >> level, 1u);
+        if (destinationX < 0 || destinationY < 0 || x < 0 || y < 0) return;
+        if (static_cast<u32>(destinationX) >= levelWidth || static_cast<u32>(destinationY) >= levelHeight) return;
+        if (static_cast<u32>(x) >= source->color->width || static_cast<u32>(y) >= source->color->height) return;
+        const u32 askedWidth = width, askedHeight = height;
+        width = std::min<u32>(width, std::min<u32>(levelWidth - static_cast<u32>(destinationX),
+                                                   source->color->width - static_cast<u32>(x)));
+        height = std::min<u32>(height, std::min<u32>(levelHeight - static_cast<u32>(destinationY),
+                                                     source->color->height - static_cast<u32>(y)));
+        if (width != askedWidth || height != askedHeight) {
+            static u32 clipped = 0;
+            if (clipped++ < 8)
+                log::info("[copy] clipped a copy into a %ux%u picture: %ux%u asked, %ux%u kept (source %ux%u at %d,%d, "
+                          "destination at %d,%d level %u)", levelWidth, levelHeight, askedWidth, askedHeight, width,
+                          height, source->color->width, source->color->height, x, y, destinationX, destinationY, level);
+        }
+        if (width == 0 || height == 0) return;
         imageBarrier(main, source->color->handle, VK_IMAGE_ASPECT_COLOR_BIT, 1,
                      VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
                      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
@@ -898,6 +936,27 @@ namespace at {
     void Renderer::copyFromSurface(const GpuImage *image, u32 level, i32 destinationX, i32 destinationY, i32 x, i32 y,
                                    u32 width, u32 height) const {
         if (surface->imageIndex < 0) return;
+        // luka: same clipping as copyFromTarget, with the window as the source: the picture the copy lands in was sized
+        // for the window of the previous frame, the window has just been rebuilt bigger or smaller.
+        const u32 levelWidth = std::max<u32>(image->width >> level, 1u);
+        const u32 levelHeight = std::max<u32>(image->height >> level, 1u);
+        if (destinationX < 0 || destinationY < 0 || x < 0 || y < 0) return;
+        if (static_cast<u32>(destinationX) >= levelWidth || static_cast<u32>(destinationY) >= levelHeight) return;
+        if (static_cast<u32>(x) >= surface->width() || static_cast<u32>(y) >= surface->height()) return;
+        const u32 askedWidth = width, askedHeight = height;
+        width = std::min<u32>(width, std::min<u32>(levelWidth - static_cast<u32>(destinationX),
+                                                   surface->width() - static_cast<u32>(x)));
+        height = std::min<u32>(height, std::min<u32>(levelHeight - static_cast<u32>(destinationY),
+                                                     surface->height() - static_cast<u32>(y)));
+        if (width != askedWidth || height != askedHeight) {
+            static u32 clipped = 0;
+            if (clipped++ < 8)
+                log::info("[copy] clipped a copy of the window into a %ux%u picture: %ux%u asked, %ux%u kept (window "
+                          "%ux%u at %d,%d, destination at %d,%d level %u)", levelWidth, levelHeight, askedWidth,
+                          askedHeight, width, height, surface->width(), surface->height(), x, y, destinationX,
+                          destinationY, level);
+        }
+        if (width == 0 || height == 0) return;
         VkImage source = surface->image();
         i32 top = static_cast<i32>(surface->height()) - y;
         imageBarrier(main, source, VK_IMAGE_ASPECT_COLOR_BIT, 1, surface->layout(),
@@ -1081,20 +1140,46 @@ namespace at {
             VkImage image;
             VkImageLayout layout;
             bool window;
+            i32 width;
             i32 height;
         };
         auto side = [&](DrawTarget *drawTarget, bool write) -> std::optional<Side> {
             if (drawTarget == surface.get()) {
                 if (write ? !surface->acquireImage() : surface->imageIndex < 0) return std::nullopt;
-                return Side{surface->image(), surface->layout(), true, static_cast<i32>(surface->height())};
+                return Side{surface->image(), surface->layout(), true, static_cast<i32>(surface->width()),
+                            static_cast<i32>(surface->height())};
             }
             auto *framebuffer = static_cast<Framebuffer *>(drawTarget);
             if (!framebuffer->color) return std::nullopt;
             return Side{framebuffer->color->handle, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, false,
-                        static_cast<i32>(framebuffer->height())};
+                        static_cast<i32>(framebuffer->width()), static_cast<i32>(framebuffer->height())};
         };
         std::optional<Side> read = side(from, false), write = side(to, true);
         if (!read || !write) return;
+        i32 srcRect[4] = {sourceRect[0], sourceRect[1], sourceRect[2], sourceRect[3]};
+        i32 dstRect[4] = {destinationRect[0], destinationRect[1], destinationRect[2], destinationRect[3]};
+        // luka: OpenGL clips a copy at the edge of each picture it touches, Vulkan does not -- a rectangle past the image
+        // is invalid usage, and the driver answers it with a lost device at the next submit (this was the resize crash:
+        // the glow mask was still the old window size while the copy used the new one). Clip both sides, keep the part
+        // both images hold, and skip the copy when nothing is left.
+        auto clipRect = [](i32 (&rect)[4], i32 width, i32 height) {
+            for (int i = 0; i < 4; i++) rect[i] = clamp(rect[i], 0, (i % 2 == 0) ? width : height);
+            return rect[0] != rect[2] && rect[1] != rect[3];
+        };
+        const bool sourceFits = clipRect(srcRect, read->width, read->height);
+        const bool destinationFits = clipRect(dstRect, write->width, write->height);
+        const bool clipped = srcRect[0] != sourceRect[0] || srcRect[1] != sourceRect[1] ||
+                             srcRect[2] != sourceRect[2] || srcRect[3] != sourceRect[3] ||
+                             dstRect[0] != destinationRect[0] || dstRect[1] != destinationRect[1] ||
+                             dstRect[2] != destinationRect[2] || dstRect[3] != destinationRect[3];
+        if (clipped) {
+            static u32 reported = 0;
+            if (reported++ < 8)
+                log::info("[copy] clipped a framebuffer copy: source %dx%d holds %d,%d..%d,%d asked, %d,%d..%d,%d kept; "
+                          "destination %dx%d", read->width, read->height, sourceRect[0], sourceRect[1], sourceRect[2],
+                          sourceRect[3], srcRect[0], srcRect[1], srcRect[2], srcRect[3], write->width, write->height);
+        }
+        if (!sourceFits || !destinationFits) return;
         // OpenGL counts rows from the bottom; the window's image is stored top down, framebuffers bottom up
         auto offsets = [](const Side &at, const i32 (&rect)[4], VkOffset3D (&out)[2]) {
             out[0] = {.x = rect[0], .y = at.window ? at.height - rect[1] : rect[1], .z = 0};
@@ -1103,8 +1188,8 @@ namespace at {
         VkImageBlit region{};
         region.srcSubresource = {.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .mipLevel = 0, .baseArrayLayer = 0, .layerCount = 1};
         region.dstSubresource = region.srcSubresource;
-        offsets(*read, sourceRect, region.srcOffsets);
-        offsets(*write, destinationRect, region.dstOffsets);
+        offsets(*read, srcRect, region.srcOffsets);
+        offsets(*write, dstRect, region.dstOffsets);
         imageBarrier(main, read->image, VK_IMAGE_ASPECT_COLOR_BIT, 1, read->layout, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
         imageBarrier(main, write->image, VK_IMAGE_ASPECT_COLOR_BIT, 1, write->layout, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
         vkCmdBlitImage(main, read->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, write->image,
@@ -2172,13 +2257,15 @@ namespace at {
         if (state.lighting || externalPass) {
             mat4::normalMatrix(modelView, state.rescaleNormal, &drawRecord->normalMatrix[0][0]);
         }
-        // luka: which colour a draw is tinted with. A mesh's colours are baked when its display list is compiled (white),
-        // so the live glColor has to ride along in the record and be multiplied in the shader -- that is the only way the
-        // half-second hurt flash reaches vertices that were already on the GPU. Immediate draws carry the colour in their
-        // vertices already, so their record stays white; a layout with no colour attribute at all has nothing but the
-        // record to be coloured with, so that one keeps the live colour.
+        // luka: which colour a draw is tinted with. A mesh's colours are baked when its display list is compiled, so the
+        // live glColor can only mean one thing there: "draw this silhouette in this colour". That is exactly the hurt
+        // flash -- HitColorMod disables GL_TEXTURE_2D and calls GlStateManager.color() before replaying the model -- so
+        // the tint is applied to an *untextured* mesh only. Text is a display list too (CachedStringPart), and it must
+        // keep the colours it was baked with: tinting it with whatever glColor is left over is what turned the chat and
+        // HUD text black. `tex0` is the discriminator, and both sides of it are visible in the log ([tint] lines).
         const bool vertexColour = (drawShaderMask & VertexLayout::COLOR) != 0;
-        const bool tint = meshTint || !vertexColour;
+        const bool textured = state.textureEnabled(0);
+        const bool tint = meshTint && !textured;
         std::memcpy(drawRecord->color, tint ? state.colorValue : kWhite, 16);
         if (tint && (state.colorValue[0] != 1.0f || state.colorValue[1] != 1.0f || state.colorValue[2] != 1.0f ||
                      state.colorValue[3] != 1.0f)) {
@@ -2186,10 +2273,19 @@ namespace at {
             // record of what the model was actually drawn with. First few only, or a hurt mob would fill the log.
             static u32 tintProbes = 0;
             if (tintProbes++ < 24) {
-                log::info("[tint] %s draw tinted (%.3f, %.3f, %.3f, %.3f): vertexColour=%d tex0=%d lighting=%d blend=%d",
-                          meshTint ? "mesh" : "immediate", state.colorValue[0], state.colorValue[1],
-                          state.colorValue[2], state.colorValue[3], vertexColour ? 1 : 0,
-                          (flags & ff::TEXTURE0) != 0 ? 1 : 0, state.lighting ? 1 : 0, state.blending() ? 1 : 0);
+                log::info("[tint] mesh draw tinted (%.3f, %.3f, %.3f, %.3f): vertexColour=%d tex0=%d lighting=%d blend=%d",
+                          state.colorValue[0], state.colorValue[1], state.colorValue[2], state.colorValue[3],
+                          vertexColour ? 1 : 0, textured ? 1 : 0, state.lighting ? 1 : 0, state.blending() ? 1 : 0);
+            }
+        } else if (meshTint && textured && (state.colorValue[0] != 1.0f || state.colorValue[1] != 1.0f ||
+                                            state.colorValue[2] != 1.0f)) {
+            // A textured mesh drawn with a non-white glColor: this is the chat/HUD text case, and it is deliberately NOT
+            // tinted (see above). Logged so a later regression can be read off the log instead of guessed at.
+            static u32 keptProbes = 0;
+            if (keptProbes++ < 16) {
+                log::info("[tint] textured mesh kept its own colours: glColor=(%.3f, %.3f, %.3f, %.3f) vertexColour=%d "
+                          "lighting=%d blend=%d", state.colorValue[0], state.colorValue[1], state.colorValue[2],
+                          state.colorValue[3], vertexColour ? 1 : 0, state.lighting ? 1 : 0, state.blending() ? 1 : 0);
             }
         }
         drawRecord->normal[0] = state.normalValue[0];
