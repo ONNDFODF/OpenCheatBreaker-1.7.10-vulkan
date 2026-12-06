@@ -1208,8 +1208,24 @@ namespace at {
         renderScaleEnd(); // luka: a world pass that never finished (it threw)
         ensureRecording();
         if (externalPass && std::getenv("ASTATINE_PASS_DEBUG")) log::warn("present while a shader pack pass is open");
-        // The window's depth does not live past the frame, so clearing it now would be a pass for nothing
-        if (target == surface.get() && !passActive && !externalPass) pendingClear &= ~CLEAR_DEPTH;
+        /*
+         * A glClear(GL_DEPTH_BUFFER_BIT) the game asked for that no pass ever consumed used to be thrown away here,
+         * because the window's depth does not live past the frame. That holds for the *colour* buffer (the game's own
+         * picture is copied over the window) but not for depth: the depth of the picture a later pass draws into is
+         * whatever the pass before it left there, so a HUD pass coming after it depth-tests against the world's depth
+         * (the lyrics HUD dropping out from behind terrain was this). So run it instead of dropping it: leave the bit
+         * in pendingClear and endPass() starts the pass for it, exactly the path a pending colour clear already takes.
+         * Only when nothing can start a pass (a pass is open, a shader pack pass is open, no acquired image) is it
+         * dropped, and counted. Counters show up in Terrain::debug as "PC: run/dropped".
+         */
+        if (target == surface.get() && (pendingClear & CLEAR_DEPTH) != 0) {
+            if (passActive || externalPass || !target->framebuffer()) {
+                pendingClear &= ~CLEAR_DEPTH;
+                depthClearDrops++;
+            } else {
+                depthClearRuns++;
+            }
+        }
         heldClear = 0;
         endPass();
         bool acquired = surface->imageIndex >= 0;

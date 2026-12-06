@@ -163,6 +163,13 @@ namespace at {
 
         void present();
 
+        // luka: a glClear(GL_DEPTH_BUFFER_BIT) the game asked for that no pass consumed. It is run as its own short
+        // pass at the end of the frame instead of being dropped, so a HUD pass after it never depth-tests against the
+        // depth a previous pass left behind. Counters, for Terrain::debug ("PC: run/dropped").
+        [[nodiscard]] u32 depthClearsRun() const { return depthClearRuns; }
+
+        [[nodiscard]] u32 depthClearsDropped() const { return depthClearDrops; }
+
         bool blitToSurface(Framebuffer *source, u32 width, u32 height);
 
         // luka: glBlitFramebuffer; null is the window, rectangles are x0, y0, x1, y1 from the bottom left
@@ -503,6 +510,9 @@ namespace at {
         u32 heldClear = 0;
         float heldClearColor[4] = {};
         float heldClearDepth = 1.0f;
+        // depth clears run / dropped at the end of a frame (see present, depthClearsRun)
+        u32 depthClearRuns = 0;
+        u32 depthClearDrops = 0;
         // Drawing the game's own full-window picture straight into the window (see updateDirect)
         Framebuffer *direct = nullptr;
         Framebuffer *directNext = nullptr;
