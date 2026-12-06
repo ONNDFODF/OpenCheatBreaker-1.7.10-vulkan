@@ -513,6 +513,9 @@ namespace at {
         // depth clears run / dropped at the end of a frame (see present, depthClearsRun)
         u32 depthClearRuns = 0;
         u32 depthClearDrops = 0;
+        // A mesh draw carries the colour it was recorded with; the live glColor still has to tint it (the hurt flash
+        // redraws a model into red). True only while a mesh draw records, so immediate draws keep a white record colour.
+        bool meshTint = false;
         // Drawing the game's own full-window picture straight into the window (see updateDirect)
         Framebuffer *direct = nullptr;
         Framebuffer *directNext = nullptr;
@@ -547,6 +550,7 @@ namespace at {
         i32 irisRenderStage = 0;
         bool recordFogOff = false;
         i32 recordStage = 0;
+        bool recordMeshTint = false;
         static constexpr u32 FOG_OFF_FLAG = 1u << 30;
         i32 currentEnvironment = 0;
         u32 textureFlags = 0;

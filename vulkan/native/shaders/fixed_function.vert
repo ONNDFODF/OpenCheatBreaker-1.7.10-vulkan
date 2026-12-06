@@ -67,7 +67,9 @@ void main() {
 
     int flags = environment.flags.x;
 #ifdef HAS_COLOR
-    vec4 color = inColor;
+    // draw.color is white for immediate draws (their vertices already carry glColor) and the live glColor for mesh
+    // draws, whose colours were baked when the display list was recorded (the hurt flash relies on this tint).
+    vec4 color = inColor * draw.color;
 #else
     vec4 color = draw.color;
 #endif

@@ -720,7 +720,10 @@ namespace at {
             if (!prepare(indexBytes)) return;
             u64 indices = writeIndices(indexBytes);
             if (!bindState(*mesh->layout, plan.topology)) return;
+            // luka: a mesh bakes the colour it was recorded with, so the live glColor tints it through the record
+            meshTint = true;
             u32 drawRecord = record();
+            meshTint = false;
             bindMesh(mesh->pool);
             issue(drawRecord, mesh->firstVertex, stream->handle(), indices);
             return;
@@ -741,7 +744,9 @@ namespace at {
             return;
         }
         if (!bindState(*mesh->layout, plan.topology)) return;
+        meshTint = true;
         u32 drawRecord = record();
+        meshTint = false;
         if (batchSource != mesh->pool || batchFlat != flat) {
             flushBatch();
             batchSource = mesh->pool;
@@ -1687,10 +1692,11 @@ namespace at {
         bool fogOff = irisFogOff && externalPass;
         i32 stage = externalPass ? irisRenderStage : 0;
         bool blendChanged = std::memcmp(blend, recordBlend, sizeof(blend)) != 0 || fogOff != recordFogOff || stage != recordStage;
-        if (recordIndex >= 0 && !blendChanged && !(state.dirty & RenderState::TRANSFORM)) return static_cast<u32>(recordIndex);
+        if (recordIndex >= 0 && !blendChanged && !(state.dirty & RenderState::TRANSFORM) && meshTint == recordMeshTint) return static_cast<u32>(recordIndex);
         std::memcpy(recordBlend, blend, sizeof(blend));
         recordFogOff = fogOff;
         recordStage = stage;
+        recordMeshTint = meshTint;
         u64 offset = records->allocate(sizeof(DrawRecord), sizeof(DrawRecord));
         bool bindless = contextValue->textures->bindless();
         writeRecord(reinterpret_cast<DrawRecord *>(records->address(offset)), textureFlags | (fogOff ? FOG_OFF_FLAG : 0u),
@@ -2144,12 +2150,13 @@ namespace at {
     }
 
     void Renderer::writeRecord(DrawRecord *drawRecord, u32 flags, i32 texture0, i32 texture1) {
+        static constexpr float kWhite[4] = {1.0f, 1.0f, 1.0f, 1.0f};
         const float *modelView = state.modelView.top();
         std::memcpy(drawRecord->modelView, modelView, 64);
         if (state.lighting || externalPass) {
             mat4::normalMatrix(modelView, state.rescaleNormal, &drawRecord->normalMatrix[0][0]);
         }
-        std::memcpy(drawRecord->color, state.colorValue, 16);
+        std::memcpy(drawRecord->color, meshTint ? state.colorValue : kWhite, 16);
         drawRecord->normal[0] = state.normalValue[0];
         drawRecord->normal[1] = state.normalValue[1];
         drawRecord->normal[2] = state.normalValue[2];
