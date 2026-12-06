@@ -341,6 +341,13 @@ public class RenderGlobal implements IWorldAccess {
 
     public void loadRenderers() {
         if (this.theWorld != null) {
+            // [debug] 谁在反复重建地形
+            if (++yt.ren.astatine.terrain.TerrainRenderer.reloadCount > 2) {
+                StackTraceElement[] st = Thread.currentThread().getStackTrace();
+                StringBuilder sb = new StringBuilder("[terrain] reload #" + yt.ren.astatine.terrain.TerrainRenderer.reloadCount + " from:");
+                for (int i = 1; i < Math.min(st.length, 8); i++) sb.append("\n    ").append(st[i]);
+                System.out.println(sb);
+            }
             // Vulkan 后端：世界与视野距离交给 native 地形（重建配置、清空待建队列）
             yt.ren.astatine.terrain.TerrainRenderer.reload(this.theWorld, this.mc.gameSettings.renderDistanceChunks);
             Blocks.leaves.setGraphicsLevel(Config.isTreesFancy());

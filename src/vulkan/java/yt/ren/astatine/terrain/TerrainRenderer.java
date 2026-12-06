@@ -40,6 +40,7 @@ public final class TerrainRenderer {
 	private static final long scheduled = Memory.allocate(SCHEDULE_ENTRIES * 5 * 4L);
 
 	private static boolean tablesReady;
+	public static int reloadCount;
 	private static World world;
 	private static long lastFrameNanos;
 	private static double frameNanos = 4_000_000.0;
@@ -121,6 +122,11 @@ public final class TerrainRenderer {
 		double eyeHeight = camera.getEyeHeight();
 		Native.terrainSetup(x, y, z, eyeHeight, frame++, lookFace(camera, tickDelta), true, false, false, true);
 		schedule();
+		// 每帧必须跑一次：native 的 Terrain::upload → apply() 是唯一把 MeshResult 落到 GPU 的地方，
+		// 也是唯一清 section.building、置 section.compiled、写回 graphNodes 可见性的地方。
+		// 少了它：compiled 永远是 0 → culling BFS 里 `if (smartCull && !compiled) continue` 卡在起点，
+		// visibleSlots 只剩相机自己那一个；派发出去的区块 building 永远是 1 → pending 归零 → schedule 派发 0 个。
+		upload();
 	}
 
 	private static void schedule() {

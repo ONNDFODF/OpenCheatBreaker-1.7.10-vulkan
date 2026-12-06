@@ -1531,13 +1531,16 @@ namespace at::terrain {
     }
 
     std::string Terrain::debug() const {
-        u32 total = 0, compiled = 0, dirty = 0, building = 0;
+        u32 total = 0, compiled = 0, dirty = 0, building = 0, geometry = 0;
         for (const Section &section: sections) {
             if (!section.valid) continue;
             total++;
             if (section.compiled) compiled++;
             if (section.dirty) dirty++;
             if (section.building) building++;
+            bool any = false;
+            for (const SectionLayer &layer: section.layers) any |= layer.vertices > 0;
+            if (any) geometry++;
         }
         u32 rendered = 0;
         for (u32 slot: visibleSlots) {
@@ -1546,7 +1549,17 @@ namespace at::terrain {
             for (const SectionLayer &layer: section->layers) any |= layer.vertices > 0;
             if (any) rendered++;
         }
-        return log::format("C: %u/%u,%u D: %d, B: %u, Q: %u, M: %lluMB", rendered, total, compiled, viewDistance, building, dirty,
-                           arena->usedVertices() * arenaUnits * sizeof(Vertex) >> 20);
+        // luka debug: G = sections with geometry anywhere, L = per-layer draw lists, N = active cull list size
+        // and whether it is the exact (regular) one, R = sections drawn last frame (0/1 layers).
+        u32 regular = cullResult ? static_cast<u32>(cullResult->regular.size()) : 0;
+        u32 wide = cullResult ? static_cast<u32>(cullResult->wide.size()) : 0;
+        return log::format("C: %u/%u,%u D: %d, B: %u, Q: %u, M: %lluMB G: %u L: %u/%u/%u N: %u%s R: %u/%u W: %u/%u",
+                           rendered, total, compiled, viewDistance, building, dirty,
+                           arena->usedVertices() * arenaUnits * sizeof(Vertex) >> 20,
+                           geometry, static_cast<u32>(layerVisible[0].size()), static_cast<u32>(layerVisible[1].size()),
+                           static_cast<u32>(layerVisible[3].size()),
+                           activeList ? static_cast<u32>(activeList->size()) : 0u,
+                           cullResult && activeList == &cullResult->regular ? "r" : "w",
+                           drawn(0), drawn(1), wide, regular);
     }
 } // namespace at::terrain
