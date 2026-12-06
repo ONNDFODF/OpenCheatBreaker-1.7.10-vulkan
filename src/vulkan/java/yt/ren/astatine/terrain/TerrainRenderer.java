@@ -40,7 +40,6 @@ public final class TerrainRenderer {
 	private static final long scheduled = Memory.allocate(SCHEDULE_ENTRIES * 5 * 4L);
 
 	private static boolean tablesReady;
-	public static int reloadCount;
 	private static World world;
 	private static long lastFrameNanos;
 	private static double frameNanos = 4_000_000.0;

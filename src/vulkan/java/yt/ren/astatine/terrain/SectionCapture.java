@@ -44,6 +44,9 @@ public final class SectionCapture {
 	/** 捕获中：Tessellator.draw() 看到这个标志就把顶点交给 {@link #append}。 */
 	public static boolean active;
 
+	/** 诊断：capture 入口发现 active 已经是 true 的次数（= 上一次捕获没复位）。 */
+	public static int leaked;
+
 	private static int currentLayer = TerrainRenderer.LAYER_SOLID;
 
 	static {
@@ -84,6 +87,14 @@ public final class SectionCapture {
 
 	/** 建一个区块：跑方块渲染器，把各层顶点交给 native，返回需要单独绘制的方块实体。 */
 	public static List<TileEntity> capture(World world, int x, int y, int z, int version, boolean urgent) {
+		// 上一次捕获若在中途抛异常，active 可能留在 true；这时世界里任何 Tessellator 输出
+		// （云、粒子、HUD 文字、font renderer 的 display list）都会被 append() 吞进区块 sink，
+		// 表现就是"云闪 / 歌词时有时无"。这里兜一次并记账。
+		if (active) {
+			leaked++;
+			if (leaked <= 3) System.out.println("[terrain] SectionCapture.active leaked, resetting before " + x + "," + y + "," + z);
+			active = false;
+		}
 		List<TileEntity> entities = new ArrayList<TileEntity>();
 		int opaqueCount = run(world, x, y, z, entities);
 		long sequence = urgent ? Native.terrainDirtySequence() : 0L;
@@ -158,9 +169,16 @@ public final class SectionCapture {
 				}
 			}
 		} finally {
-			tessellator.draw();
-			tessellator.setTranslation(0.0, 0.0, 0.0);
-			active = false;
+			// 最后一批顶点也要进 sink（所以 active 这时还得是 true）；但无论 draw() 抛不抛异常，
+			// active 都必须复位 —— 否则云/HUD 的 Tessellator 输出会一直往区块 sink 里灌。
+			try {
+				tessellator.draw();
+			} catch (Throwable error) {
+				leaked++;
+			} finally {
+				active = false;
+				tessellator.setTranslation(0.0, 0.0, 0.0);
+			}
 		}
 		return opaqueCount;
 	}

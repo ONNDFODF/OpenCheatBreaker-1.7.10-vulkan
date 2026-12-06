@@ -574,6 +574,15 @@ namespace at {
         }
         if ((mask & gl::DEPTH_BUFFER_BIT) && state.depthMaskValue && target->hasDepth())
             attachments |= CLEAR_DEPTH;
+        // [debug] HUD 的 glClear(GL_DEPTH_BUFFER_BIT) 有没有被吞掉
+        if (mask & gl::DEPTH_BUFFER_BIT) {
+            static u32 dropped = 0, deferred = 0;
+            if (!state.depthMaskValue && ++dropped <= 6)
+                log::warn("depth clear DROPPED: depthMask=false (hasDepth=%d)", target->hasDepth() ? 1 : 0);
+            else if (attachments & CLEAR_DEPTH) {
+                if (!passActive && ++deferred <= 6) log::warn("depth clear DEFERRED to next pass start");
+            }
+        }
         if (attachments != 0) {
             std::memcpy(clearColorValue, state.clearColorValue, sizeof(clearColorValue));
             clearDepthValue = state.clearDepthValue;

@@ -341,13 +341,6 @@ public class RenderGlobal implements IWorldAccess {
 
     public void loadRenderers() {
         if (this.theWorld != null) {
-            // [debug] 谁在反复重建地形
-            if (++yt.ren.astatine.terrain.TerrainRenderer.reloadCount > 2) {
-                StackTraceElement[] st = Thread.currentThread().getStackTrace();
-                StringBuilder sb = new StringBuilder("[terrain] reload #" + yt.ren.astatine.terrain.TerrainRenderer.reloadCount + " from:");
-                for (int i = 1; i < Math.min(st.length, 8); i++) sb.append("\n    ").append(st[i]);
-                System.out.println(sb);
-            }
             // Vulkan 后端：世界与视野距离交给 native 地形（重建配置、清空待建队列）
             yt.ren.astatine.terrain.TerrainRenderer.reload(this.theWorld, this.mc.gameSettings.renderDistanceChunks);
             Blocks.leaves.setGraphicsLevel(Config.isTreesFancy());
@@ -758,11 +751,25 @@ public class RenderGlobal implements IWorldAccess {
         // 全部不再参与地形绘制。
         yt.ren.astatine.terrain.TerrainRenderer.setup(entity, (float) tickDelta);
 
-        if (layer == 0) {
-            return yt.ren.astatine.terrain.TerrainRenderer.drawOpaqueLayers();
+        // OptiFine 的"关雾"补丁原本长在 renderSortedRenderersFast / renderSortedRenderers 里
+        // （`if (Config.isFogOff() && entityRenderer.fogStandard) glDisable(GL_FOG)`）。地形现在不走那两条路了，
+        // EntityRenderer.renderWorld 又把 GL_FOG 打开了，于是 native 地形永远带雾 —— 在这里补同样的 guard。
+        boolean fogOff = Config.isFogOff() && this.mc.entityRenderer != null && this.mc.entityRenderer.fogStandard;
+        if (fogOff) {
+            yt.ren.astatine.compat.GLCompat.glDisable(2912);
         }
-        yt.ren.astatine.terrain.TerrainRenderer.sortTranslucent();
-        return yt.ren.astatine.terrain.TerrainRenderer.drawTranslucent();
+        try {
+            if (layer == 0) {
+                return yt.ren.astatine.terrain.TerrainRenderer.drawOpaqueLayers();
+            }
+            yt.ren.astatine.terrain.TerrainRenderer.sortTranslucent();
+            return yt.ren.astatine.terrain.TerrainRenderer.drawTranslucent();
+        } finally {
+            // 画完恢复，别把后面实体/云/手部的雾一起关掉
+            if (fogOff) {
+                yt.ren.astatine.compat.GLCompat.glEnable(2912);
+            }
+        }
     }
     public void checkOcclusionQueryResult(int n, int n2, double d, double d2, double d3) {
         for (int i = n; i < n2; i++) {

@@ -1262,6 +1262,14 @@ namespace at::terrain {
 
     u32 Terrain::draw(u32 layerIndex) {
         const std::vector<Section *> &list = shadowView ? shadowLayers[layerIndex] : layerVisible[layerIndex];
+        // [debug] 地形 draw 那一刻 native 侧的雾状态（terrain_fast.vert: if ((flags & FOG) != 0) 才上雾）
+        {
+            static u32 probe = 0;
+            if ((++probe & 255) == 0)
+                log::info("terrain draw layer %u: fog=%d start=%.1f end=%.1f", layerIndex,
+                          renderer.state.fogEnabled ? 1 : 0, static_cast<double>(renderer.state.fogStartValue),
+                          static_cast<double>(renderer.state.fogEndValue));
+        }
         const double viewX = shadowView ? shadowX : cameraX;
         const double viewY = shadowView ? shadowY : cameraY;
         const double viewZ = shadowView ? shadowZ : cameraZ;

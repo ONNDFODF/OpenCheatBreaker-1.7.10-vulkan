@@ -1242,10 +1242,14 @@ public final class GLCompat {
 
 	public static void glEndList() {
 		if (compiling == null) return;
+		if (compiling.isEmpty()) emptyLists++; // 诊断：录下来但一条几何都没有（云/font 列表被吞的标志）
 		LISTS.put(compilingId, compiling);
 		compiling = null;
 		if (compileAndExecute) glCallList(compilingId);
 	}
+
+	/** 诊断：空 display list 的个数。 */
+	public static int emptyLists;
 
 	public static void glCallList(int list) {
 		List<long[]> draws = LISTS.get(list);
