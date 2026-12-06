@@ -132,7 +132,7 @@ public final class TerrainRenderer {
 		int affordable = (int) Math.max(1L, (long) (budgetNanos() / buildNanos));
 		int wanted = Math.min(affordable, SCHEDULE_ENTRIES);
 		int count = Native.terrainSchedule(scheduled, wanted);
-		if (debugTick++ % 120 == 0) {
+		if (debugTick++ % 600 == 0) {
 			System.out.println("[terrain] wanted=" + wanted + " scheduled=" + count + " visible=" + Native.terrainVisibleCount() + " debug=" + Native.terrainDebug());
 		}
 		boolean urgent = false;

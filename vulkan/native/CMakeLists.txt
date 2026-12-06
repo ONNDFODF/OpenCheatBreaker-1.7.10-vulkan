@@ -169,9 +169,10 @@ add_custom_target(embed_shaders DEPENDS "${SHADER_STAMP}")
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
 
-# 上游的 shaderpack/compiler.cpp 用 glslang 编 shader pack；本分支用 compiler_stub.cpp 顶掉它。
-# 上游文件保持原样，只在这一层排除，方便以后把 shader pack 接回来。
-list(REMOVE_ITEM SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/shaderpack/compiler.cpp")
+# shader 编译：用 Vulkan SDK 自带的预编译 shaderc（内含 glslang + SPIRV-Tools），
+# 不走 FetchContent 拉 glslang 源码（本机访问不了 github）。
+# 代价：shaderc_combined.lib 是 /MD 编的，astatine.dll 也跟着用 /MD（见下面 MSVC_RUNTIME_LIBRARY）。
+list(REMOVE_ITEM SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/shaderpack/compiler_stub.cpp")
 
 add_library(astatine SHARED ${SOURCES} ${HEADERS})
 add_dependencies(astatine embed_shaders)
@@ -188,8 +189,17 @@ if (MSVC)
     target_compile_options(astatine PRIVATE /W4 /permissive- /Zc:__cplusplus /utf-8 /EHsc /GR- /wd4100 /wd4201)
     target_compile_options(astatine PRIVATE $<$<CONFIG:Release>:/O2 /Ob2 /Oi /GS- /Gy /Gw>)
     target_link_options(astatine PRIVATE $<$<CONFIG:Release>:/OPT:REF /OPT:ICF /DEBUG:NONE /INCREMENTAL:NO>)
-    set_property(TARGET astatine PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    # shaderc_combined.lib 是 /MD 编的（/DEFAULTLIB:MSVCRT），这里必须跟着用动态 CRT，
+    # 否则链接会缺 spvtools::Optimizer::*/__imp_acosh 等一批符号。
+    # JVM 本身就是 MSVC /MD 编的，进程里已经有 vcruntime140/msvcp140，运行时不会多出依赖。
+    set_property(TARGET astatine PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreadedDLL$<$<CONFIG:Debug>:DebugDLL>")
     target_link_libraries(astatine PRIVATE d3d12 dxgi)
+    # Vulkan SDK 的 shaderc（GLSL -> SPIR-V，内含 glslang）
+    get_filename_component(ASTATINE_VULKAN_SDK "${Vulkan_INCLUDE_DIR}" DIRECTORY)
+    message(STATUS "shaderc from ${ASTATINE_VULKAN_SDK}")
+    target_include_directories(astatine PRIVATE "${ASTATINE_VULKAN_SDK}/Include")
+    target_link_directories(astatine PRIVATE "${ASTATINE_VULKAN_SDK}/Lib")
+    target_link_libraries(astatine PRIVATE shaderc_combined)
 else ()
     target_compile_options(astatine PRIVATE -Wall -Wextra -Wno-unused-parameter -fno-rtti)
     target_compile_options(astatine PRIVATE $<$<CONFIG:Release>:-O2 -fno-plt>)

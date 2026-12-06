@@ -49,6 +49,15 @@ public class MotionBlurMod extends AbstractMod {
         this.addEventHandler(SimpleEvent49.class, this::onSimpleEvent49);
     }
 
+    /**
+     * 鐪熸浼氱敤鐨勬ā绯婄被鍨嬨€?     *
+     * <p>{@code Accumulation} 璧扮殑鏄?{@code glAccum}锛圙L 鐨勭疮绉紦鍐诧級銆俈ulkan 鍚庣娌℃湁杩欐潯璺緞
+     * 锛圙LCompat.glAccum 鏄┖瀹炵幇锛夛紝閫夊畠绛変簬浠€涔堥兘涓嶄細鍙戠敓銆傝繖閲屾妸瀹冩槧灏勬垚 {@code Phosphor}锛?     * 鍚屾牱鏄?涓婁竴甯у彔鍒拌繖涓€甯?鐨勬嫋褰憋紝璧扮殑鏄?shader 鐗堟湰锛岃€?shader 鐜板湪鑳界紪璇戜簡銆?     */
+    public String effectiveBlurType() {
+        String value = String.valueOf(this.blurType.getValue());
+        return "Accumulation".equals(value) ? "Phosphor" : value;
+    }
+
     public float getFloatValue() {
         if (Minecraft.getMinecraft().theWorld == null) {
             return 0.0F;
@@ -73,7 +82,7 @@ public class MotionBlurMod extends AbstractMod {
     }
 
     public void onSimpleEvent49(SimpleEvent49 simpleEvent49) {
-        if (this.blurType.getValue().equals("Accumulation")) {
+        if (this.effectiveBlurType().equals("Accumulation")) {
             if (this.applyInMenus.getBooleanValue() || this.mc.currentScreen == null) {
                 float floatValue = this.getFloatValue();
                 GLCompat.glAccum(259, floatValue);
@@ -84,7 +93,7 @@ public class MotionBlurMod extends AbstractMod {
     }
 
     public void onClientTickEvent(ClientTickEvent clientTickEvent) {
-        if (!this.blurType.getValue().equals("Accumulation")) {
+        if (!this.effectiveBlurType().equals("Accumulation")) {
             if (this.mc.currentScreen == null && !this.mc.entityRenderer.isShaderActive()) {
                 this.updateShaderUniforms();
             }
@@ -105,11 +114,11 @@ public class MotionBlurMod extends AbstractMod {
                     ShaderUniform shaderUniform = shader.getShaderManager().getShaderUniform("Phosphor");
                     if (shaderUniform != null) {
                         float f = 1.0F - this.amount.getFloatValue() / 100.0F * 0.9F;
-                        if (this.blurType.getValue().equals("Phosphor")) {
+                        if (this.effectiveBlurType().equals("Phosphor")) {
                             f = 0.7F + this.amount.getFloatValue() * 0.95F / 1000.0F * 3.0F - 0.01F;
                         }
 
-                        int n = this.blurType.getValue().equals("Phosphor") ? this.color.getColorValue() : -1;
+                        int n = this.effectiveBlurType().equals("Phosphor") ? this.color.getColorValue() : -1;
                         float f2 = (n >> 16 & 0xFF) / 255.0F;
                         float f3 = (n >> 8 & 0xFF) / 255.0F;
                         float f4 = (n & 0xFF) / 255.0F;

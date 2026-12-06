@@ -1843,15 +1843,6 @@ public class EntityRenderer implements IResourceManagerReloadListener {
     public void setupOverlayRendering() {
         ScaledResolution scaledResolution = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
         GLCompat.glClear(256);
-        // [debug] HUD pass 开头的 GL 状态：歌词/HUD 被世界遮挡时看这里
-        if (hudProbe++ % 300 == 0) {
-            System.out.println("[hud] depthTest=" + GLCompat.glIsEnabled(2929)
-                + " depthMask=" + yt.ren.astatine.render.GL.depthMaskValue()
-                + " blend=" + GLCompat.glIsEnabled(3042)
-                + " captureActive=" + yt.ren.astatine.terrain.SectionCapture.active
-                + " captureLeaked=" + yt.ren.astatine.terrain.SectionCapture.leaked
-                + " emptyLists=" + yt.ren.astatine.compat.GLCompat.emptyLists);
-        }
         GLCompat.glMatrixMode(5889);
         GLCompat.glLoadIdentity();
         GLCompat.glOrtho(0.0, scaledResolution.getScaledWidth_double(), scaledResolution.getScaledHeight_double(), 0.0, 1000.0, 3000.0);
@@ -1859,8 +1850,6 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         GLCompat.glLoadIdentity();
         GLCompat.glTranslatef(0.0F, 0.0F, -2000.0F);
     }
-
-    private static int hudProbe;
 
     public void updateFogColor(float f) {
         WorldClient theWorld = this.mc.theWorld;
@@ -2443,11 +2432,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
     public void reloadMotionBlurShader() {
         if (OpenGlHelper.isFramebufferEnabled() && OpenGlHelper.shadersSupported) {
+            // Accumulation（glAccum 累积缓冲）在 Vulkan 后端没有实现，MotionBlurMod.effectiveBlurType()
+            // 已经把它映射成 Phosphor，所以这里只需要按 Phosphor 的 shader 走。
             if (this.theShaderGroup != null) {
                 this.theShaderGroup.deleteShaderGroup();
             }
 
-            ResourceLocation resourceLocation = CheatBreaker.getInstance().getModManager().motionBlurMod.blurType.getValue().equals("Phosphor")
+            ResourceLocation resourceLocation = CheatBreaker.getInstance().getModManager().motionBlurMod.effectiveBlurType().equals("Phosphor")
                 ? motionblurJson
                 : lunarMotionblurJson;
 

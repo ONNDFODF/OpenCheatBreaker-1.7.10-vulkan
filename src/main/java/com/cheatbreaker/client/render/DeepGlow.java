@@ -126,9 +126,6 @@ public final class DeepGlow {
      */
     private boolean fixedFunction;
 
-    /** 固定管线路径的探针，避免每帧刷日志。 */
-    private int fixedProbe;
-
     private int width;
     private int height;
     private int maskTex;
@@ -537,12 +534,6 @@ public final class DeepGlow {
         }
 
         GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-
-        if ((++this.fixedProbe % 120) == 0) {
-            System.out.println("[glow] fixed pyramid mask=" + this.width + "x" + this.height + " level0="
-                + this.levelW[0] + "x" + this.levelH[0] + " exposure=" + exposure + " passes=" + passes + " intensity="
-                + intensity + " tint=" + r + "," + g + "," + b);
-        }
     }
 
     /** 中途出错时保证切回原来的帧缓冲 */

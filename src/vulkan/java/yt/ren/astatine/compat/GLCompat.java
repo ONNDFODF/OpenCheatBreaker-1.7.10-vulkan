@@ -1160,25 +1160,11 @@ public final class GLCompat {
 		immediate.clear();
 	}
 
-	/** [debug] 立即模式/display list 的当前状态（歌词排查用，结案删）。 */
-	public static String debugState() {
-		return "inBegin=" + inBegin + " vertices=" + vertices + " beginMode=" + beginMode + " compiling=" + (compiling != null)
-			+ " finishedDraws=" + finishedDraws + " emptyBegins=" + emptyBegins;
-	}
-
-	/** [debug] glEnd 时顶点数为 0 的次数（= 有 glBegin 但没写进任何顶点，被吞了）。 */
-	public static int emptyBegins;
-
-	/** [debug] 成功提交的立即模式 draw 次数。 */
-	public static int finishedDraws;
-
 	public static void glEnd() {
 		inBegin = false;
 		if (vertices == 0) {
-			emptyBegins++;
 			return;
 		}
-		finishedDraws++;
 		long source = Memory.address(immediate);
 		if (!captureDraw(layout(), beginMode, source, vertices)) {
 			// luka: inside a shader pack's world pass the draw binds the pack's program
@@ -1258,14 +1244,10 @@ public final class GLCompat {
 
 	public static void glEndList() {
 		if (compiling == null) return;
-		if (compiling.isEmpty()) emptyLists++; // 诊断：录下来但一条几何都没有（云/font 列表被吞的标志）
 		LISTS.put(compilingId, compiling);
 		compiling = null;
 		if (compileAndExecute) glCallList(compilingId);
 	}
-
-	/** 诊断：空 display list 的个数。 */
-	public static int emptyLists;
 
 	public static void glCallList(int list) {
 		List<long[]> draws = LISTS.get(list);
@@ -1595,33 +1577,9 @@ public final class GLCompat {
 		normalArrayStride = stride > 0 ? stride : 12;
 	}
 
-	private static int probed;
-
-	/** 诊断用：可疑的顶点数组绘制连调用栈一起打出来，定位越界读来源。 */
-	private static void probeDraw(String name, int mode, int first, int count) {
-		if (probed >= 400) return;   // 记录前 400 次，崩溃前最后几条就是元凶
-		probed++;
-		int unit = clientActiveTexture;
-		System.out.println("[probe] " + name + " mode=" + mode + " first=" + first + " count=" + count
-			+ " stride=" + vertexArrayStride + " bytes=" + vertexArrayBytes + " size=" + vertexArraySize
-			+ " vertAddr=0x" + Long.toHexString(vertexArrayAddress)
-			+ " texAddr=0x" + Long.toHexString(texCoordArrayAddress[unit])
-			+ " texStride=" + texCoordArrayStride[unit] + " texBytes=" + texCoordArrayBytes[unit]
-			+ " unit=" + unit);
-		new Throwable("caller of " + name).printStackTrace(System.out);
-	}
-
-	private static int drawArrayCalls;
-
 	public static void glDrawArrays(int mode, int first, int count) {
 
-		probeDraw("glDrawArrays", mode, first, count);
 		if (vertexArrayAddress < 0x10000L || count <= 0) return;
-		if (drawArrayCalls++ < 24) {
-			System.out.println("[glDrawArrays] mode=" + mode + " first=" + first + " count=" + count
-				+ " addr=0x" + Long.toHexString(vertexArrayAddress) + " stride=" + vertexArrayStride
-				+ " size=" + vertexArraySize);
-		}
 		// first/count 鐨勪袱绉嶆潵婧愶細
 		//   Tessellator.draw()          鈫?椤剁偣绱㈠紩锛坒irst=0, count=vertexCount锛?
 		//   OptiFine 鐨?draw(int,int)   鈫?**瀛楄妭鍋忕Щ**锛坣*4 / n3*4锛?
@@ -1674,7 +1632,6 @@ public final class GLCompat {
 	}
 
 	public static void glDrawElements(int mode, int count, int type, long indices) {
-		probeDraw("glDrawElements", mode, 0, count);
 		// 涓?glVertexPointer(int,int,int,long) 鍚岀悊锛歩ndices 鏄?VBO 鍋忕Щ锛堝父瑙?0锛夛紝涓嶆槸鍐呭瓨鍦板潃
 		if (vertexArrayAddress < 0x10000L || count <= 0 || indices < 0x10000L) return;
 		// 涓?glDrawArrays 鍚岀悊锛氶《鐐规暟缁勭殑璇诲彇鑼冨洿涓嶈兘瓒呭嚭 buffer锛屽惁鍒欒鍫嗗鍐呭瓨鐩存帴宕?JVM

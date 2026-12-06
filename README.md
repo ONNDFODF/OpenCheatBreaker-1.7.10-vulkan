@@ -16,7 +16,18 @@ Requires JDK 25 and network access to Maven Central (test dependencies). The gam
 ./gradlew runGame      # copies the natives and assets into run/ and starts the game with an offline test account (game data in run/mc/)
 ```
 
-IntelliJ IDEA: `File > Open` and select this directory. The project settings (`.idea/`) and the **OpenCheatBreaker** run configuration (`.run/OpenCheatBreaker.run.xml`) are included in the repository; set the Gradle JVM to JDK 25. The working directory is `run/` and game data lives in `run/mc/`.
+## IntelliJ IDEA
+
+The checkout is ready to open as-is — no manual module, source root or run configuration setup:
+
+1. `File > Open` and select **this directory** (not `build.gradle.kts`); IDEA imports it as a Gradle project.
+2. Make sure the Gradle JVM is **JDK 25** (`Settings > Build, Execution, Deployment > Build Tools > Gradle`). The Java toolchain in `build.gradle.kts` uses the same JDK, so no language level fiddling is needed.
+3. Wait for the first sync (only JUnit comes from Maven Central — everything else is in `libs/`).
+4. Pick the **OpenCheatBreaker (Gradle)** run configuration from `.run/` (it is the same as `./gradlew runGame`) and press Run. A plain `OpenCheatBreaker` Application configuration is also there if you want the debugger without Gradle.
+
+`runGame` needs the natives and assets of an installed CheatBreaker launcher (`%APPDATA%/CheatBreaker/downloads`, 1.7.10 downloaded once). If your launcher data lives elsewhere, add `-Pcb.launcherDir=<launcher data dir>` to the run configuration's arguments.
+
+Working directory is `run/`; game data lives in `run/mc/`. `run/` and `vulkan/natives` are excluded from the IDEA module so the index stays on source.
 
 The client never talks to the CheatBreaker servers: `CheatBreaker.isOfflineMode()` always returns true, the player-assets websocket is replaced by an offline stub (`OfflineWebsocketNetHandler`), the tamper reporter and heartbeat are gone, and the "not connected to the player assets server" login gate no longer applies. Singleplayer and multiplayer work right away, and servers can be joined directly (online-mode servers still need a real session token).
 

@@ -40,16 +40,6 @@ namespace at {
                 environment(alphaTest);
                 return;
             case gl::LIGHTING:
-                // [probe] native 侧到底有没有收到 LIGHTING 的 enable/disable（每 200 次打一条，不刷屏）
-                if (lighting != enabled) {
-                    static int lightingEnables = 0, lightingDisables = 0;
-                    if (enabled) {
-                        if (++lightingEnables % 200 == 1)
-                            log::info("[probe] LIGHTING enable total=%d", lightingEnables);
-                    } else if (++lightingDisables % 200 == 1) {
-                        log::info("[probe] LIGHTING disable total=%d", lightingDisables);
-                    }
-                }
                 environment(lighting, TRANSFORM);
                 return;
             case gl::COLOR_MATERIAL: environment(colorMaterialEnabled);

@@ -1,7 +1,5 @@
 package com.cheatbreaker.client.render;
 
-import yt.ren.astatine.render.GLCapabilities;
-
 import yt.ren.astatine.compat.GLCompat;
 
 import com.cheatbreaker.client.util.Logging;
@@ -26,10 +24,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL30;
 
 /**
  * 移植自 DangoMusic {@code legacy/src/main/kotlin/me/sorihiko/dango/font/CjkFont.kt}。
@@ -107,36 +103,6 @@ public final class CjkFont {
     private static final List<Font>[] FONT_LISTS = new List[4];
     private static final Map<Integer, Glyph> GLYPHS = new HashMap<Integer, Glyph>();
     private static final List<Integer> PAGES = new ArrayList<Integer>();
-
-    /** [debug] 图集页数（歌词排查用，结案删）。 */
-    public static int pageCount() {
-        return PAGES.size();
-    }
-
-    /** [debug] 第 index 页的纹理 id / 图集游标 / 已缓存字形数。 */
-    public static String debugState() {
-        return "page=" + PAGE + " px=" + px + " py=" + py + " rowH=" + rowH + " pages=" + PAGES.size() + " glyphs="
-            + GLYPHS.size() + " ids=" + PAGES;
-    }
-
-    /** [debug] 绑定某个图集页（同 bindPage，但对外）。 */
-    public static void bindPageDebug(int index) {
-        if (index >= 0 && index < PAGES.size()) bindPage(index);
-    }
-
-    /** [debug] 单个字形的字段（歌词排查用，结案删）。 */
-    public static String glyphDebug(char c, int style) {
-        Glyph g = glyph(c, style);
-        if (g == null) return "null";
-        return "page=" + g.page + " u=" + g.u0 + ".." + g.u1 + " v=" + g.v0 + ".." + g.v1 + " w=" + g.w + " h=" + g.h
-            + " left=" + g.left + " top=" + g.top + " adv=" + g.adv + " base=" + g.base;
-    }
-
-    /** [debug] 第 index 页的纹理 id（-1 = 没有这一页）。 */
-    public static int pageId(int index) {
-        return index >= 0 && index < PAGES.size() ? PAGES.get(index) : -1;
-    }
-    private static final List<Boolean> DIRTY = new ArrayList<Boolean>();
 
     private static int px = PAD;
     private static int py = PAD;
@@ -424,7 +390,6 @@ public final class CjkFont {
 
         int page = PAGES.size() - 1;
         upload(PAGES.get(page), px, py, w, h, ((DataBufferByte)image.getRaster().getDataBuffer()).getData());
-        DIRTY.set(page, Boolean.TRUE);
 
         Glyph glyph = new Glyph(
             page,
@@ -443,52 +408,30 @@ public final class CjkFont {
     /*  贴图                                                               */
     /* ------------------------------------------------------------------ */
 
-    private static Boolean canMipmap;
-
-    private static boolean canMipmap() {
-        if (canMipmap == null) {
-            try {
-                org.lwjgl.opengl.ContextCapabilities caps = GLCapabilities.getCapabilities();
-                canMipmap = caps.OpenGL30 || caps.GL_EXT_framebuffer_object;
-            } catch (Throwable throwable) {
-                canMipmap = Boolean.FALSE;
-            }
-        }
-
-        return canMipmap.booleanValue();
-    }
-
-    private static void genMipmap() {
-        if (GLCapabilities.getCapabilities().OpenGL30) {
-            GLCompat.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-        } else {
-            EXTFramebufferObject.glGenerateMipmapEXT(GL11.GL_TEXTURE_2D);
-        }
-    }
-
+    /*
+     * 字形图集不开 mipmap。这套渲染后端里它根本不存在：GLCompat.glGenerateMipmap() 是空方法，
+     * native 的 Renderer::uploadTexture() 也只往 level 0 写一块，level 1 以后从来没被填过。
+     * 开着 LINEAR_MIPMAP_LINEAR 去采样时，字一旦比原图小（离远、字号小）LOD 就离开 0，
+     * 采样落到没写过的层上，拿回来的是近乎全 0 的 alpha —— 越远越淡、放大反而正常。
+     * 字形在屏幕上基本是 1:1 或放大显示，mipmap 本来也没多少收益，直接关掉。
+     */
     private static void newPage() {
         int prev = GLCompat.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
         int id = GLCompat.glGenTextures();
         GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, id);
+        // 参数必须放在 glTexImage2D 前面：native 在分配 image 时按 MAX_LEVEL 算 mip 级数，
+        // 用 GL 的默认值（1000）会去申请 17 级，1024x1024 撑不下，vkCreateImage 直接失败。
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 0);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
         // 白色 RGB + 字形透明度：不管当前的纹理环境是什么模式，颜色都由顶点颜色决定，不会变黑
         ByteBuffer zero = BufferUtils.createByteBuffer(PAGE * PAGE * 4);
         GLCompat.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, PAGE, PAGE, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, zero);
-        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-        GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
-
-        if (canMipmap()) {
-            // 缩小显示时用多级纹理，字不会发虚闪烁；只到第 2 级，避免相邻字形串色
-            GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 2);
-            GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
-            genMipmap();
-        } else {
-            GLCompat.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-        }
 
         GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, prev);
         PAGES.add(id);
-        DIRTY.add(Boolean.FALSE);
         px = PAD;
         py = PAD;
         rowH = 0;
@@ -517,14 +460,6 @@ public final class CjkFont {
     private static void bindPage(int index) {
         // 直接用 GL 绑定：MC 的状态缓存可能和实际状态对不上
         GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, PAGES.get(index));
-
-        if (DIRTY.get(index).booleanValue()) {
-            if (canMipmap()) {
-                genMipmap();
-            }
-
-            DIRTY.set(index, Boolean.FALSE);
-        }
     }
 
     /* ------------------------------------------------------------------ */

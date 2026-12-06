@@ -10,7 +10,9 @@ plugins {
 
 idea {
     module {
+        // 运行时目录和 native 二进制（.dll）不需要被 IDE 索引
         excludeDirs.add(file("run"))
+        excludeDirs.add(file("vulkan/natives"))
     }
 }
 
@@ -55,7 +57,10 @@ tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
     // 刻意不设 options.release：它会覆盖 java{} 里的 source/target 25，
     // 而且 --release 的 API 白名单里没有 sun.misc.Unsafe（jdk.unsupported）。
-    options.compilerArgs.addAll(listOf("-proc:none", "-Xlint:-options", "-Xmaxerrs", "1000"))
+    // -Xlint:-classfile：第三方 jar 里引用了不在 classpath 上的 J2ObjC 注解（Level.FULL），纯噪音。
+    // -Xlint:-removal：astatine 的 Memory/GLCapabilities 必须用 sun.misc.Unsafe 读写 native 内存，
+    //   这批方法在 JDK 23+ 被标 forRemoval —— 等真要迁 java.lang.foreign 时再谈，现在压掉警告。
+    options.compilerArgs.addAll(listOf("-proc:none", "-Xlint:-options", "-Xlint:-classfile", "-Xlint:-removal", "-Xmaxerrs", "1000"))
 }
 
 tasks.processResources {

@@ -6,4 +6,11 @@ run/
 logs/
 crash-reports/
 hs_err_pid*.log
-src/test/
+
+# IntelliJ IDEA（用 Gradle 导入即可，本机配置不入库）
+.idea/
+*.ipr
+*.iws
+
+# NativeLoader ����ʱ��ѹĿ¼
+astatine/

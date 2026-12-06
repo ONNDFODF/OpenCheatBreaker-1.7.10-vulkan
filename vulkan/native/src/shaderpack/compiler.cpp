@@ -1,11 +1,21 @@
+// shader pack / 自定义 GLSL 编译器（shaderc 版）
+//
+// 上游 Astatine 用 glslang 源码（CMake FetchContent 从 github 拉）编 SPIR-V。
+// 本机访问不了 github，而 Vulkan SDK 自带一套预编译的 shaderc（内含 glslang + SPIRV-Tools），
+// 所以这里改用它的 C API：同样的 GLSL→SPIR-V，只是不需要在构建期联网。
+//
+// 代价：shaderc_combined.lib 是用 /MD（动态 CRT）编的，astatine.dll 也得跟着用 /MD。
+// JVM 本身是 MSVC /MD 编译的，进程里本来就有 vcruntime140/msvcp140，所以运行时没有额外依赖。
+//
+// 想要回 glslang 源码版：把 D:\vk-build\compiler.cpp.glslang.bak 拷回来，CMakeLists 用
+// D:\vk-build\CMakeLists.txt.mt.bak（那份是 FetchContent + /MT）。
+
 #include "shaderpack/compiler.h"
 
 #include "core/threads.h"
 #include "core/vk.h"
 
-#include <glslang/Public/ResourceLimits.h>
-#include <glslang/Public/ShaderLang.h>
-#include <SPIRV/GlslangToSpv.h>
+#include <shaderc/shaderc.h>
 
 #include <algorithm>
 #include <atomic>
@@ -14,30 +24,25 @@
 
 namespace at::shaderpack {
     namespace {
-        EShLanguage language(ShaderStage stage) {
+        shaderc_shader_kind kind(ShaderStage stage) {
             switch (stage) {
-                case ShaderStage::VERTEX: return EShLangVertex;
-                case ShaderStage::GEOMETRY: return EShLangGeometry;
-                case ShaderStage::TESS_CONTROL: return EShLangTessControl;
-                case ShaderStage::TESS_EVAL: return EShLangTessEvaluation;
-                case ShaderStage::FRAGMENT: return EShLangFragment;
-                case ShaderStage::COMPUTE: return EShLangCompute;
+                case ShaderStage::VERTEX: return shaderc_vertex_shader;
+                case ShaderStage::GEOMETRY: return shaderc_geometry_shader;
+                case ShaderStage::TESS_CONTROL: return shaderc_tess_control_shader;
+                case ShaderStage::TESS_EVAL: return shaderc_tess_evaluation_shader;
+                case ShaderStage::FRAGMENT: return shaderc_fragment_shader;
+                case ShaderStage::COMPUTE: return shaderc_compute_shader;
             }
-            return EShLangVertex;
+            return shaderc_vertex_shader;
         }
 
-        struct Targets {
-            glslang::EShTargetClientVersion client;
-            glslang::EShTargetLanguageVersion spirv;
-        };
-
-        Targets targets(u32 vulkanVersion) {
+        shaderc_env_version env(u32 vulkanVersion) {
             u32 minor = VK_API_VERSION_MAJOR(vulkanVersion) > 1 ? 3 : VK_API_VERSION_MINOR(vulkanVersion);
             switch (minor) {
-                case 0: return {glslang::EShTargetVulkan_1_0, glslang::EShTargetSpv_1_0};
-                case 1: return {glslang::EShTargetVulkan_1_1, glslang::EShTargetSpv_1_3};
-                case 2: return {glslang::EShTargetVulkan_1_2, glslang::EShTargetSpv_1_5};
-                default: return {glslang::EShTargetVulkan_1_3, glslang::EShTargetSpv_1_6};
+                case 0: return shaderc_env_version_vulkan_1_0;
+                case 1: return shaderc_env_version_vulkan_1_1;
+                case 2: return shaderc_env_version_vulkan_1_2;
+                default: return shaderc_env_version_vulkan_1_3;
             }
         }
 
@@ -49,51 +54,40 @@ namespace at::shaderpack {
     } // namespace
 
     ShaderCompiler::ShaderCompiler(u32 vulkanVersion) : vulkanVersion(vulkanVersion) {
-        glslang::InitializeProcess();
     }
 
-    ShaderCompiler::~ShaderCompiler() {
-        glslang::FinalizeProcess();
-    }
+    ShaderCompiler::~ShaderCompiler() = default;
 
     CompiledShader ShaderCompiler::compile(ShaderStage stage, const std::string &name,
                                            const std::string &source) const {
         CompiledShader result;
-        EShLanguage lang = language(stage);
-        Targets target = targets(vulkanVersion);
 
-        glslang::TShader shader(lang);
-        const char *text = source.c_str();
-        int length = static_cast<int>(source.size());
-        const char *label = name.c_str();
-        shader.setStringsWithLengthsAndNames(&text, &length, &label, 1);
-        shader.setEnvInput(glslang::EShSourceGlsl, lang, glslang::EShClientVulkan, 100);
-        shader.setEnvClient(glslang::EShClientVulkan, target.client);
-        shader.setEnvTarget(glslang::EShTargetSpv, target.spirv);
-        shader.setEntryPoint("main");
-
-        auto messages = static_cast<EShMessages>(EShMsgSpvRules | EShMsgVulkanRules);
-        if (!shader.parse(GetDefaultResources(), 460, ENoProfile, false, false, messages)) {
-            appendLog(result.log, shader.getInfoLog());
-            appendLog(result.log, shader.getInfoDebugLog());
-            return result;
-        }
-        appendLog(result.log, shader.getInfoLog());
-
-        glslang::TProgram program;
-        program.addShader(&shader);
-        if (!program.link(messages)) {
-            appendLog(result.log, program.getInfoLog());
-            appendLog(result.log, program.getInfoDebugLog());
+        shaderc_compiler_t compiler = shaderc_compiler_initialize();
+        if (!compiler) {
+            result.log = "shaderc: cannot create a compiler";
             return result;
         }
 
-        glslang::SpvOptions options;
-        options.disableOptimizer = true;
-        options.validate = false;
-        spv::SpvBuildLogger logger;
-        glslang::GlslangToSpv(*program.getIntermediate(lang), result.code, &logger, &options);
-        appendLog(result.log, logger.getAllMessages().c_str());
+        shaderc_compile_options_t options = shaderc_compile_options_initialize();
+        shaderc_compile_options_set_target_env(options, shaderc_target_env_vulkan, env(vulkanVersion));
+        shaderc_compile_options_set_optimization_level(options, shaderc_optimization_level_zero);
+
+        shaderc_compilation_result_t compiled = shaderc_compile_into_spv(
+            compiler, source.data(), source.size(), kind(stage), name.c_str(), "main", options);
+
+        if (compiled && shaderc_result_get_compilation_status(compiled) == shaderc_compilation_status_success) {
+            const auto *words = reinterpret_cast<const u32 *>(shaderc_result_get_bytes(compiled));
+            std::size_t count = shaderc_result_get_length(compiled) / sizeof(u32);
+            if (words && count > 0) result.code.assign(words, words + count);
+        } else if (compiled) {
+            appendLog(result.log, shaderc_result_get_error_message(compiled));
+        } else {
+            result.log = "shaderc: out of memory while compiling " + name;
+        }
+
+        if (compiled) shaderc_result_release(compiled);
+        shaderc_compile_options_release(options);
+        shaderc_compiler_release(compiler);
         return result;
     }
 

@@ -1202,7 +1202,12 @@ public class ConfigFileManager {
                                                             JsonObject asJsonObject5 = jsonElement.getAsJsonObject();
                                                             boolean asBoolean4 = asJsonObject5.get("chroma").getAsBoolean();
                                                             int asInt = asJsonObject5.get("color").getAsInt();
-                                                            if (asInt <= (Integer)setting.getMaximumValue() && asInt >= (Integer)setting.getMinimumValue()) {
+                                                            // 不是每个颜色设置都带范围（没有 setRange 的那些 getMaximumValue() 是 null），
+                                                            // 直接强转拆箱会 NPE —— 每次启动刷两条，看着像崩了其实只是没恢复这个颜色。
+                                                            Object maxValue = setting.getMaximumValue();
+                                                            Object minValue = setting.getMinimumValue();
+                                                            if (maxValue == null || minValue == null
+                                                                || asInt <= (Integer)maxValue && asInt >= (Integer)minValue) {
                                                                 setting.chroma = asBoolean4;
                                                                 setting.changeValue(asInt);
                                                             }

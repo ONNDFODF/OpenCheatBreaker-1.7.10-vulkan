@@ -14,6 +14,14 @@ public class ShaderLinkHelper {
     }
 
     public static ShaderLinkHelper getStaticShaderLinkHelper() {
+        // 原版要等 EntityRenderer.updateRenderer() 走到才 new，而 ShaderGroup 的构造
+        // （比如 Motion Blur 在 tick 里 reloadMotionBlurShader）可能比那一步更早，
+        // 于是拿到 null 直接 NPE，报成 "Invalid shaders/program/xxx.json"。
+        // 这里改成懒创建：谁先要用谁建，updateRenderer 那边的判空也就不再是必要条件。
+        if (staticShaderLinkHelper == null) {
+            staticShaderLinkHelper = new ShaderLinkHelper();
+        }
+
         return staticShaderLinkHelper;
     }
 

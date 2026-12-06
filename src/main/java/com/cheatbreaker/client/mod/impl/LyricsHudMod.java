@@ -16,6 +16,7 @@ import com.cheatbreaker.client.music.NeteasePlayer;
 import com.cheatbreaker.client.render.CjkFont;
 import com.cheatbreaker.client.render.DeepGlow;
 import com.cheatbreaker.client.render.GlCaps;
+import com.cheatbreaker.client.render.LyricReveal;
 import com.cheatbreaker.client.util.Logging;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -77,13 +78,6 @@ public class LyricsHudMod extends AbstractMod {
     private static final int WRAP_WIDTH = 200;
 
     private static final Object NOT_FOUND = new Object();
-
-    // [debug] 探针计数（歌词排查用，结案删）
-    private int lyricProbeTick, lyricProbeHud, lyricProbeWorld, lyricProbeDraw, lyricProbeGlyph, lyricProbeLines;
-    /** [debug] 逐字 alpha 分布采样计数 */
-    private int lyricProbeAlpha;
-    /** [debug] 淡出层采样计数 */
-    private int lyricProbeFade;
 
     /* ---------------------------------------------------------------- */
     /*  设置（照搬 DangoMusic 的模块项）                                  */
@@ -157,14 +151,6 @@ public class LyricsHudMod extends AbstractMod {
     private long lastSeenNanos;
     private int lastIndex = -1;
     private boolean wasPaused;
-    /** [lyrics probe] 淡出触发次数（4 处 startFade 全部计数） */
-    private int fadeTriggers;
-    /** [lyrics probe] "拖进度条"启发式（|p - songPos| > 300）触发次数 */
-    private int seekResets;
-    /** [lyrics probe] idx 变化次数（真正换行的次数） */
-    private int indexChanges;
-    /** [lyrics probe] 逐条明细的打印上限 */
-    private int indexProbe;
     /** 上一次看到的 seek 计数（靠它发现"真的拖了进度条"） */
     private long lastSeekCount;
     /** POV 模式里当前这一句换了多久（淡入用） */
@@ -429,15 +415,6 @@ public class LyricsHudMod extends AbstractMod {
         DangoLyrics.splitEnabled = this.splitLines.getBooleanValue();
         NeteaseApi.Song song = NeteasePlayer.current();
 
-        // [debug] 第 0 步：数据侧到底有没有歌 / 有没有歌词
-        if ((++lyricProbeTick % 40) == 0) {
-            System.out.println("[lyrics] tick song=" + (song == null ? "null" : song.getId() + " playing=" + NeteasePlayer.isPlaying()
-                    + " pos=" + NeteasePlayer.positionMs() + " ready=" + NeteasePlayer.isReady() + " status=" + NeteasePlayer.status())
-                + " enabled=" + this.enabled + " mode=" + this.mode.getStringValue() + " lyricsLines=" + this.lyrics.size()
-                + " source=" + this.lyrics.source() + " loaded=" + this.loadedSongId + " loading=" + this.loadingSongId
-                + " cache=" + this.cache.size() + " pending=" + this.pending.size());
-        }
-
         if (song == null) {
             if (this.currentKey != -1L) {
                 this.lyrics = DangoLyrics.EMPTY;
@@ -496,15 +473,10 @@ public class LyricsHudMod extends AbstractMod {
                 result = DangoLyricsProvider.neteaseLyricById(songId);
             } catch (Throwable throwable) {
                 Logging.warnTagged("Lyrics", "lyric fetch failed: %s", throwable);
-                System.out.println("[lyrics] fetch FAILED songId=" + songId + " : " + throwable);
                 result = null;
             } finally {
                 this.pending.remove(songId);
             }
-
-            // [debug] 第 0 步：这次请求拿到了什么
-            System.out.println("[lyrics] fetch songId=" + songId + " -> "
-                + (result == null ? "null" : (result.size() + " lines, raw=" + result.rawLines().size() + ", src=" + result.source())));
 
             if (result == null) {
                 this.notFoundAt.put(songId, System.nanoTime());
@@ -591,7 +563,6 @@ public class LyricsHudMod extends AbstractMod {
 
             if (seeks != this.lastSeekCount) {
                 this.lastSeekCount = seeks;
-                this.seekResets++;
                 this.lastIndex = -1;   // 拖了进度条：下一帧按新的位置重新 spawn
             }
 
@@ -609,7 +580,6 @@ public class LyricsHudMod extends AbstractMod {
             return;
         }
 
-        this.fadeTriggers++;
         f.fadeStartNanos = System.nanoTime();
         this.fading.add(f);
     }
@@ -624,13 +594,6 @@ public class LyricsHudMod extends AbstractMod {
 
     /** POV 模式的屏幕 HUD（原 LyricsHud 的渲染路径） */
     private void onRenderHud(ScaledResolutionEvent3 event) {
-        // [debug] 第 0/1 步：HUD 入口的每个门
-        boolean hudProbe = (++lyricProbeHud % 40) == 0;
-        if (hudProbe) {
-            System.out.println("[lyrics] hud gate pov=" + this.isPov() + " enabled=" + this.enabled + " empty="
-                + this.lyrics.isEmpty() + " lines=" + this.lyrics.size() + " player="
-                + (NeteasePlayer.current() == null ? "null" : NeteasePlayer.positionMs()));
-        }
         if (!this.isPov() || !this.enabled) {
             return;
         }
@@ -659,18 +622,6 @@ public class LyricsHudMod extends AbstractMod {
 
     /** Dango 3D 的世界歌词（DangoMusic 的 WorldRenderEndEvent 路径） */
     private void onWorldRender(RenderGlobalFloatEvent event) {
-        // [debug] 第 0/1 步：世界渲染入口的每个门
-        if ((++lyricProbeWorld % 40) == 0) {
-            NeteaseApi.Song probeSong = NeteasePlayer.current();
-            System.out.println("[lyrics] world gate is3d=" + this.is3d() + " enabled=" + this.enabled + " world="
-                + (this.mc.theWorld != null) + " player=" + (this.mc.thePlayer != null) + " hideGUI="
-                + this.mc.gameSettings.hideGUI + " song=" + (probeSong == null ? "null" : probeSong.getId())
-                + " empty=" + this.lyrics.isEmpty() + " lines=" + this.lyrics.size() + " idx="
-                + (this.lyrics.isEmpty() ? -1 : this.lyrics.indexAt((long)this.songPos)) + " pos=" + (long)this.songPos
-                + " active=" + (this.active == null ? "null" : "yes")
-                + " fades=" + this.fadeTriggers + " idxChanges=" + this.indexChanges + " seekResets=" + this.seekResets
-                + " fading=" + this.fading.size());
-        }
         if (!this.is3d() || !this.enabled) {
             return;
         }
@@ -703,16 +654,6 @@ public class LyricsHudMod extends AbstractMod {
                 this.wasPaused = true;
             } else if (idx != this.lastIndex || this.wasPaused) {
                 boolean resumed = this.wasPaused && idx == this.lastIndex;
-                this.indexChanges++;
-
-                if ((++this.indexProbe) <= 40) {
-                    String oldText = this.lastIndex >= 0 && lyrics.line(this.lastIndex) != null
-                        ? lyrics.line(this.lastIndex).getText() : "<none>";
-                    String newText = idx >= 0 && lyrics.line(idx) != null ? lyrics.line(idx).getText() : "<none>";
-                    System.out.println("[lyrics] idx-change last=" + this.lastIndex + " -> " + idx + " pos=" + pos
-                        + " songPos=" + (long)this.songPos + " wasPaused=" + this.wasPaused + " resumed=" + resumed
-                        + " OLD='" + oldText + "' NEW='" + newText + "' same=" + oldText.equals(newText));
-                }
 
                 this.wasPaused = false;
                 this.lastIndex = idx;
@@ -1105,27 +1046,6 @@ public class LyricsHudMod extends AbstractMod {
         }
 
         float s = 0.03F * this.scale.getFloatValue() * (this.distance.getFloatValue() / 6.5F);
-        // [debug] 第 0 步：把"实际要画的字符串"原样 dump 出来（长度 + 每个 char 的码点）
-        if ((++lyricProbeLines % 120) == 0) {
-            StringBuilder dump = new StringBuilder("[lyrics] dump lines=" + f.lines.size() + " trans=" + f.translation.size()
-                + " elapsed=" + (pos - f.startMs) + " reveal=" + f.revealMs);
-            for (String line : f.lines) {
-                dump.append(" | LEN=").append(line.length()).append(" '").append(line).append("' cp=");
-                for (char c : line.toCharArray()) dump.append(Integer.toHexString(c)).append(',');
-            }
-            for (String line : f.translation) {
-                dump.append(" | TRLEN=").append(line.length()).append(" '").append(line).append("' cp=");
-                for (char c : line.toCharArray()) dump.append(Integer.toHexString(c)).append(',');
-            }
-            System.out.println(dump);
-        }
-        // [debug] 第 1 步：绘制侧到底画了什么、多淡、在哪
-        if ((++lyricProbeDraw % 60) == 0) {
-            System.out.println("[lyrics] drawOne alphaMul=" + alphaMul + " dist=" + (int)len + " lines=" + f.lines.size()
-                + " scale=" + s + " rgb=" + Integer.toHexString(this.textRgb()) + " cam=" + (int)camX + "," + (int)camY + ","
-                + (int)camZ + " at=" + (int)f.x + "," + (int)f.y + "," + (int)f.z + " lifted=" + lift
-                + " fadeAge=" + (f.fadeStartNanos == 0L ? -1L : (System.nanoTime() - f.fadeStartNanos) / 1000000L));
-        }
         GLCompat.glPushMatrix();
         GLCompat.glTranslated(rx, ry + lift, rz);
         GLCompat.glRotatef(-yaw, 0.0F, 1.0F, 0.0F);
@@ -1144,6 +1064,12 @@ public class LyricsHudMod extends AbstractMod {
             return;
         }
 
+        // 光晕层不画正在淡出的上一句：旧句 0.4 秒的淡出会让光晕能量从"两句"掉到"一句"，
+        // 换个句就整体暗一下再亮回来 —— 那正是"一闪一闪"。光晕只归属于当前这一句。
+        if (this.glowPass) {
+            return;
+        }
+
         long now = System.nanoTime();
         List<Floating> remove = new ArrayList<Floating>();
 
@@ -1154,12 +1080,6 @@ public class LyricsHudMod extends AbstractMod {
             if (a <= 0.0F) {
                 remove.add(f);
                 continue;
-            }
-
-            // [debug] 淡出层：真正的时长（毫秒）+ t + 当前乘数，用来判断"灰字"是不是这一句
-            if ((++this.lyricProbeFade % 20) == 0) {
-                System.out.println("[lyrics] fade age=" + (now - f.fadeStartNanos) / 1000000L + "ms t=" + t + " a=" + a
-                    + " fading=" + this.fading.size() + " text='" + (f.lines.isEmpty() ? "" : f.lines.get(0)) + "'");
             }
 
             this.drawOne(f, pos, a, t * 0.4F);
@@ -1244,6 +1164,13 @@ public class LyricsHudMod extends AbstractMod {
             a = 1.0F;   // [临时诊断] 不管上游算出来多淡，一律不透明
         }
 
+        if (this.glowPass) {
+            // 光晕层一律按满亮画。光晕是一张"所有字的亮度加起来"的画布，
+            // 跟着逐字 alpha 走的话，每唱出一个字或每句淡出时光晕就整体变一次亮度 ——
+            // 屏幕上看到的就是"一闪一闪"。这里让它只跟"这一句在不在"有关。
+            a = 1.0F;
+        }
+
         if (a <= 0.02F || c == ' ' || c == '\u3000') {
             return;
         }
@@ -1252,24 +1179,6 @@ public class LyricsHudMod extends AbstractMod {
         float g = ((rgb >> 8) & 0xFF) / 255.0F;
         float b = (rgb & 0xFF) / 255.0F;
         float baseline = y + 7.6F;
-
-        // [debug] 第 1 步：字实际用的 alpha / 颜色 / 当时的 GL 状态
-        if ((++lyricProbeGlyph % 60) == 0) {
-            java.nio.FloatBuffer cur = org.lwjgl.BufferUtils.createFloatBuffer(4);
-            GLCompat.glGetFloat(0x0B00 /* GL_CURRENT_COLOR */, cur);
-            GLCompat.glActiveTexture(OpenGlHelper.lightmapTexUnit);
-            boolean unit1 = GLCompat.glIsEnabled(GL11.GL_TEXTURE_2D);
-            int unit1Tex = GLCompat.glGetInteger(0x8069 /* GL_TEXTURE_BINDING_2D */);
-            GLCompat.glActiveTexture(OpenGlHelper.defaultTexUnit);
-            System.out.println("[lyrics] glyph drawn=" + lyricProbeGlyph + " a=" + a + " rgb=" + Integer.toHexString(rgb)
-                + " curColor=" + cur.get(0) + "," + cur.get(1) + "," + cur.get(2) + "," + cur.get(3)
-                + " lighting=" + GLCompat.glIsEnabled(GL11.GL_LIGHTING)
-                + " unit1Tex2d=" + unit1 + " unit1Tex=" + unit1Tex
-                + " colorMaterial=" + GLCompat.glIsEnabled(GL11.GL_COLOR_MATERIAL)
-                + " blend=" + yt.ren.astatine.render.GL.blendValue(0) + "/" + yt.ren.astatine.render.GL.blendValue(1)
-                + " alphaTest=" + GLCompat.glIsEnabled(0x3000) + " depthTest=" + GLCompat.glIsEnabled(0x0B71)
-                + " tex2d=" + GLCompat.glIsEnabled(0x0DE1));
-        }
 
         if (shadow) {
             GLCompat.glColor4f(0.0F, 0.0F, 0.0F, 0.45F * a);
@@ -1311,28 +1220,25 @@ public class LyricsHudMod extends AbstractMod {
                 int rgb = this.charRgb(x + lineW / 2.0F + this.charW(c) / 2.0F, lineW, baseRgb);
 
                 if (flashMode && !Character.isWhitespace(c)) {
-                    // 按字闪出：到了这个字的时间，整个字一下子出现，先放大再弹回原大小
+                    // 按字点亮：没到时间的字用底色画出来（排版始终完整），到了时间就从底色推到满亮
                     long at = charTimes[Math.min(n, charTimes.length - 1)];
                     n++;
-                    float t = (elapsedMs - at) / 160.0F;
+                    float a = LyricReveal.alpha(elapsedMs, at) * alphaMul;
+                    float pop = LyricReveal.pop(elapsedMs, at);
 
-                    if (t >= 0.0F || NO_FADE) {
-                        float a = Math.max(0.0F, Math.min(1.0F, t * 3.0F)) * alphaMul;
-                        float back = Math.max(0.0F, Math.min(1.0F, 1.0F - t));
-                        float pop = 1.0F + 0.55F * back * back;
-
-                        if (a > 0.02F || NO_FADE) {
-                            glyphs.add(new Glyph(c, x, y, a, k, rgb, pop));
-                        }
+                    if (a > 0.02F || NO_FADE) {
+                        glyphs.add(new Glyph(c, x, y, a, k, rgb, pop));
                     }
                 } else if (!flashMode) {
                     float appearAt = (float)k / total * revealMs;
                     float a = Math.max(0.0F, Math.min(1.0F, (elapsedMs - appearAt) / 180.0F));
                     a = a * a * (3.0F - 2.0F * a);   // smoothstep
-                    float alpha = a * alphaMul;
+                    // 还没轮到的字也给底色：整句从第一帧就是完整的，不会中间空一块
+                    float alpha = Math.max(a, LyricReveal.PENDING) * alphaMul;
+                    float rise = a > 0.0F ? (1.0F - a) * 5.0F : 0.0F;
 
                     if ((alpha > 0.02F || NO_FADE) && !Character.isWhitespace(c)) {
-                        glyphs.add(new Glyph(c, x, y + (1.0F - a) * 5.0F, alpha, k, rgb, 1.0F));
+                        glyphs.add(new Glyph(c, x, y + rise, alpha, k, rgb, 1.0F));
                     }
                 }
 
@@ -1347,47 +1253,11 @@ public class LyricsHudMod extends AbstractMod {
             return;
         }
 
-        // [debug] 逐字 alpha 分布：判断"灰"到底是 ①还没到时间 ②淡入中 ③整句淡出 ④渲染真的压暗了
-        if ((++this.lyricProbeAlpha % 40) == 0) {
-            float lo = 1.0F, hi = 0.0F, sum = 0.0F;
-            int dim = 0;
-
-            for (Glyph g : glyphs) {
-                lo = Math.min(lo, g.a);
-                hi = Math.max(hi, g.a);
-                sum += g.a;
-
-                if (g.a < 0.995F) {
-                    dim++;
-                }
-            }
-
-            StringBuilder times = new StringBuilder();
-
-            if (charTimes == null) {
-                times.append("null");
-            } else {
-                times.append('[');
-
-                for (int i = 0; i < Math.min(10, charTimes.length); i++) {
-                    if (i > 0) {
-                        times.append(',');
-                    }
-
-                    times.append(charTimes[i]);
-                }
-
-                times.append("] n=").append(charTimes.length);
-            }
-
-            System.out.println("[lyrics] alpha n=" + glyphs.size() + " min=" + lo + " avg=" + (sum / glyphs.size())
-                + " max=" + hi + " dim=" + dim + " mul=" + alphaMul + " elapsed=" + elapsedMs + " reveal=" + revealMs
-                + " times=" + times);
-        }
-
         int seed = lines.hashCode();
         long frame = System.currentTimeMillis() * Math.max(1, this.wiggleFps.getIntValue()) / 1000L;
-        boolean wig = this.wiggle.getBooleanValue();
+        // 光晕层不抖：光晕是从字形算出来的，13fps 的随机抖动会让整团光每 77ms 抖一下，
+        // 看起来就是"一闪一闪"。本体照旧抖，光晕保持稳定。
+        boolean wig = this.wiggle.getBooleanValue() && !this.glowPass;
 
         // 整行合进一次 glBegin：批处理内只写顶点，换纹理页时才 flush。
         CjkFont.beginBatch();
@@ -1409,7 +1279,7 @@ public class LyricsHudMod extends AbstractMod {
         }
 
         boolean animate = this.translationAnimation.getBooleanValue();
-        boolean wig = this.translationWiggle.getBooleanValue();
+        boolean wig = this.translationWiggle.getBooleanValue() && !this.glowPass;
         int baseRgb = this.translationRgb();
         int total = 0;
         int k = 0;
@@ -1450,7 +1320,7 @@ public class LyricsHudMod extends AbstractMod {
                     a = t;
                 }
 
-                float alpha = NO_FADE ? 1.0F : a * alphaMul * 0.85F;
+                float alpha = NO_FADE ? 1.0F : Math.max(a, LyricReveal.PENDING) * alphaMul * 0.85F;
 
                 if ((alpha > 0.02F || NO_FADE) && !Character.isWhitespace(c)) {
                     glyphs.add(new Glyph(c, x, y, alpha, 1000 + k, rgb, 1.0F));
