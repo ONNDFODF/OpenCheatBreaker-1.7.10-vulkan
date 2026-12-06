@@ -119,6 +119,20 @@ public class LyricsHudMod extends AbstractMod {
     /*  状态                                                             */
     /* ---------------------------------------------------------------- */
 
+    /**
+     * [临时诊断开关] 把整条淡出链路短路，歌词恒为完全不透明。
+     *
+     * <p>用于二分确认"歌词看着很淡"到底是不是淡出造成的：
+     * <ul>
+     *   <li>{@link #startFade} / {@link #drawFading} 直接跳过（不做 0.4s 淡出）；</li>
+     *   <li>逐字淡入的门限（alpha &gt; 0.02 才画）失效，所有字都画；</li>
+     *   <li>{@link #drawGlyph} 里 alpha 强制 1.0；</li>
+     *   <li>翻译的 0.85 变暗系数也去掉。</li>
+     * </ul>
+     * 恢复：把 true 改回 false，其它代码不用动。
+     */
+    private static final boolean NO_FADE = Boolean.parseBoolean(System.getProperty("cb.lyrics.noFade", "false"));
+
     private final DeepGlow deepGlow = new DeepGlow();
     private final Random random = new Random();
     private final ConcurrentHashMap<Long, Object> cache = new ConcurrentHashMap<Long, Object>();
@@ -139,6 +153,16 @@ public class LyricsHudMod extends AbstractMod {
     private long lastSeenNanos;
     private int lastIndex = -1;
     private boolean wasPaused;
+    /** [lyrics probe] 淡出触发次数（4 处 startFade 全部计数） */
+    private int fadeTriggers;
+    /** [lyrics probe] "拖进度条"启发式（|p - songPos| > 300）触发次数 */
+    private int seekResets;
+    /** [lyrics probe] idx 变化次数（真正换行的次数） */
+    private int indexChanges;
+    /** [lyrics probe] 逐条明细的打印上限 */
+    private int indexProbe;
+    /** 上一次看到的 seek 计数（靠它发现"真的拖了进度条"） */
+    private long lastSeekCount;
     /** POV 模式里当前这一句换了多久（淡入用） */
     private int lastLineIndex = -1;
     private long lineChangedAt;
@@ -555,8 +579,16 @@ public class LyricsHudMod extends AbstractMod {
 
             this.lastIndex = -1;
         } else {
-            if (Math.abs(p - this.songPos) > 300.0D) {
-                this.lastIndex = -1;   // 拖了进度条
+            // 真正的"拖了进度条"用播放器的 seek 计数判断。
+            // 原来用 |p - songPos| > 300ms 当启发式：一次 400ms 的卡顿（开菜单、切屏、GC）
+            // 也会让进度跳 400ms，于是正在看的那句被判成"跳了"，淡出再重画一遍 —— 屏幕上
+            // 看到的就是歌词一直在淡。计数不会误判：没拖就是没拖。
+            long seeks = NeteasePlayer.seekCount();
+
+            if (seeks != this.lastSeekCount) {
+                this.lastSeekCount = seeks;
+                this.seekResets++;
+                this.lastIndex = -1;   // 拖了进度条：下一帧按新的位置重新 spawn
             }
 
             this.songPos = p;
@@ -568,6 +600,12 @@ public class LyricsHudMod extends AbstractMod {
     }
 
     private void startFade(Floating f) {
+        if (NO_FADE) {
+            // [临时诊断] 不做淡出：旧的那句直接消失，屏幕上只留完全不透明的新句
+            return;
+        }
+
+        this.fadeTriggers++;
         f.fadeStartNanos = System.nanoTime();
         this.fading.add(f);
     }
@@ -625,7 +663,9 @@ public class LyricsHudMod extends AbstractMod {
                 + this.mc.gameSettings.hideGUI + " song=" + (probeSong == null ? "null" : probeSong.getId())
                 + " empty=" + this.lyrics.isEmpty() + " lines=" + this.lyrics.size() + " idx="
                 + (this.lyrics.isEmpty() ? -1 : this.lyrics.indexAt((long)this.songPos)) + " pos=" + (long)this.songPos
-                + " active=" + (this.active == null ? "null" : "yes"));
+                + " active=" + (this.active == null ? "null" : "yes")
+                + " fades=" + this.fadeTriggers + " idxChanges=" + this.indexChanges + " seekResets=" + this.seekResets
+                + " fading=" + this.fading.size());
         }
         if (!this.is3d() || !this.enabled) {
             return;
@@ -659,6 +699,13 @@ public class LyricsHudMod extends AbstractMod {
                 this.wasPaused = true;
             } else if (idx != this.lastIndex || this.wasPaused) {
                 boolean resumed = this.wasPaused && idx == this.lastIndex;
+                this.indexChanges++;
+
+                if ((++this.indexProbe) <= 40) {
+                    System.out.println("[lyrics] idx-change last=" + this.lastIndex + " -> " + idx + " pos=" + pos
+                        + " songPos=" + (long)this.songPos + " wasPaused=" + this.wasPaused + " resumed=" + resumed);
+                }
+
                 this.wasPaused = false;
                 this.lastIndex = idx;
 
@@ -699,7 +746,9 @@ public class LyricsHudMod extends AbstractMod {
             if (this.glow.getBooleanValue() && glowAmount > 0.01F && this.deepGlow.available()
                 && (this.active != null || !this.fading.isEmpty())) {
                 try {
-                    if (this.deepGlow.begin()) {
+                    // 1/2 而不是默认的 1/4：歌词是细笔画，1/4 画布上每个字只有 2~3 像素，
+                    // 再过一级降采样就只剩一个值 1~2 的糊斑，加法叠上去看不见。
+                    if (this.deepGlow.begin(2)) {
                         this.glowPass = true;
 
                         try {
@@ -1079,6 +1128,12 @@ public class LyricsHudMod extends AbstractMod {
     }
 
     private void drawFading(long pos) {
+        if (NO_FADE) {
+            // [临时诊断] 淡出层整条关掉
+            this.fading.clear();
+            return;
+        }
+
         long now = System.nanoTime();
         List<Floating> remove = new ArrayList<Floating>();
 
@@ -1169,6 +1224,10 @@ public class LyricsHudMod extends AbstractMod {
      * 变换在 {@link CjkFont#drawCharTransformed} 里直接算进顶点，不走 GL 矩阵栈。
      */
     private void drawGlyph(char c, float x, float y, int rgb, float a, boolean shadow, float px, float py, float rot, float sc, float dx, float dy) {
+        if (NO_FADE) {
+            a = 1.0F;   // [临时诊断] 不管上游算出来多淡，一律不透明
+        }
+
         if (a <= 0.02F || c == ' ' || c == '\u3000') {
             return;
         }
@@ -1179,8 +1238,18 @@ public class LyricsHudMod extends AbstractMod {
         float baseline = y + 7.6F;
 
         // [debug] 第 1 步：字实际用的 alpha / 颜色 / 当时的 GL 状态
-        if ((++lyricProbeGlyph % 600) == 0) {
+        if ((++lyricProbeGlyph % 60) == 0) {
+            java.nio.FloatBuffer cur = org.lwjgl.BufferUtils.createFloatBuffer(4);
+            GLCompat.glGetFloat(0x0B00 /* GL_CURRENT_COLOR */, cur);
+            GLCompat.glActiveTexture(OpenGlHelper.lightmapTexUnit);
+            boolean unit1 = GLCompat.glIsEnabled(GL11.GL_TEXTURE_2D);
+            int unit1Tex = GLCompat.glGetInteger(0x8069 /* GL_TEXTURE_BINDING_2D */);
+            GLCompat.glActiveTexture(OpenGlHelper.defaultTexUnit);
             System.out.println("[lyrics] glyph drawn=" + lyricProbeGlyph + " a=" + a + " rgb=" + Integer.toHexString(rgb)
+                + " curColor=" + cur.get(0) + "," + cur.get(1) + "," + cur.get(2) + "," + cur.get(3)
+                + " lighting=" + GLCompat.glIsEnabled(GL11.GL_LIGHTING)
+                + " unit1Tex2d=" + unit1 + " unit1Tex=" + unit1Tex
+                + " colorMaterial=" + GLCompat.glIsEnabled(GL11.GL_COLOR_MATERIAL)
                 + " blend=" + yt.ren.astatine.render.GL.blendValue(0) + "/" + yt.ren.astatine.render.GL.blendValue(1)
                 + " alphaTest=" + GLCompat.glIsEnabled(0x3000) + " depthTest=" + GLCompat.glIsEnabled(0x0B71)
                 + " tex2d=" + GLCompat.glIsEnabled(0x0DE1));
@@ -1231,12 +1300,12 @@ public class LyricsHudMod extends AbstractMod {
                     n++;
                     float t = (elapsedMs - at) / 160.0F;
 
-                    if (t >= 0.0F) {
+                    if (t >= 0.0F || NO_FADE) {
                         float a = Math.max(0.0F, Math.min(1.0F, t * 3.0F)) * alphaMul;
                         float back = Math.max(0.0F, Math.min(1.0F, 1.0F - t));
                         float pop = 1.0F + 0.55F * back * back;
 
-                        if (a > 0.02F) {
+                        if (a > 0.02F || NO_FADE) {
                             glyphs.add(new Glyph(c, x, y, a, k, rgb, pop));
                         }
                     }
@@ -1246,7 +1315,7 @@ public class LyricsHudMod extends AbstractMod {
                     a = a * a * (3.0F - 2.0F * a);   // smoothstep
                     float alpha = a * alphaMul;
 
-                    if (alpha > 0.02F && !Character.isWhitespace(c)) {
+                    if ((alpha > 0.02F || NO_FADE) && !Character.isWhitespace(c)) {
                         glyphs.add(new Glyph(c, x, y + (1.0F - a) * 5.0F, alpha, k, rgb, 1.0F));
                     }
                 }
@@ -1327,9 +1396,9 @@ public class LyricsHudMod extends AbstractMod {
                     a = t;
                 }
 
-                float alpha = a * alphaMul * 0.85F;
+                float alpha = NO_FADE ? 1.0F : a * alphaMul * 0.85F;
 
-                if (alpha > 0.02F && !Character.isWhitespace(c)) {
+                if ((alpha > 0.02F || NO_FADE) && !Character.isWhitespace(c)) {
                     glyphs.add(new Glyph(c, x, y, alpha, 1000 + k, rgb, 1.0F));
                 }
 

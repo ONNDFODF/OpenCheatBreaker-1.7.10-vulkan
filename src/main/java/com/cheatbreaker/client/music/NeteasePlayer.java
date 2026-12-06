@@ -55,6 +55,13 @@ public final class NeteasePlayer {
     /** 每次 play() 递增：旧线程醒来后发现代号变了就不能再接管播放。 */
     private static final java.util.concurrent.atomic.AtomicLong GENERATION = new java.util.concurrent.atomic.AtomicLong();
 
+    /**
+     * 拖动进度条的次数。歌词那边靠它判断"播放位置真的被跳过了"。
+     * 用位置差来判断是不可靠的：一次 400ms 的卡顿也会让两次采样之间差 400ms，
+     * 那不是 seek，但会让"拖进度条"的启发式误判，然后正在看的那句被淡出重画。
+     */
+    private static final java.util.concurrent.atomic.AtomicLong SEEK_COUNT = new java.util.concurrent.atomic.AtomicLong();
+
     private static volatile NeteaseApi.Song current;
     private static volatile boolean playing;
     private static volatile boolean paused;
@@ -249,6 +256,12 @@ public final class NeteasePlayer {
         }
 
         seekTarget = Math.max(0L, millis);
+        SEEK_COUNT.incrementAndGet();
+    }
+
+    /** 拖动进度条的累计次数；只增不减，跨歌不变。 */
+    public static long seekCount() {
+        return SEEK_COUNT.get();
     }
 
     public static void seekFraction(float fraction) {

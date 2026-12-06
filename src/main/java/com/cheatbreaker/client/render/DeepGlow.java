@@ -113,6 +113,22 @@ public final class DeepGlow {
     private int locCompExposure;
     private boolean failed;
 
+    /**
+     * 本分支的 native 没有 GLSL 翻译层（见 {@code compat/CustomProgram.java}），
+     * 所以 {@link #ensurePrograms()} 里的三次 link 必然失败。这时不再整体关掉发光，
+     * 而是改用固定管线搭金字塔：
+     * <ul>
+     *   <li>降采样：把上一级当普通贴图画进下一级（GL_LINEAR 双线性 1/2 缩小 = 2x2 盒式模糊）；</li>
+     *   <li>升采样：把下一级画回上一级，加法混合（GL_ONE/GL_ONE），越小的级别光晕越大；</li>
+     *   <li>合成：level0 用加法叠回主画面，"曝光"换算成叠加次数（glColor 每通道封顶 1.0）。</li>
+     * </ul>
+     * 全部是已验证过的贴图 quad + 状态机，不碰着色器。
+     */
+    private boolean fixedFunction;
+
+    /** 固定管线路径的探针，避免每帧刷日志。 */
+    private int fixedProbe;
+
     private int width;
     private int height;
     private int maskTex;
@@ -186,7 +202,7 @@ public final class DeepGlow {
             return false;
         }
 
-        if (this.progComp != 0) {
+        if (this.progComp != 0 || this.fixedFunction) {
             return true;
         }
 
@@ -204,9 +220,11 @@ public final class DeepGlow {
             this.locCompExposure = GLCompat.glGetUniformLocation(this.progComp, "exposure");
             return true;
         } catch (Throwable throwable) {
-            Logging.warnTagged("Lyrics", "DeepGlow disabled: %s", throwable);
-            this.failed = true;
-            return false;
+            // 没有 GLSL：降级到固定管线，光晕照样出得来（以前这里直接 disable，整局看不到发光）
+            this.fixedFunction = true;
+            Logging.infoTagged("Lyrics", "DeepGlow: GLSL unavailable (%s); using the fixed-function pyramid",
+                throwable.getMessage());
+            return true;
         }
     }
 
@@ -389,6 +407,27 @@ public final class DeepGlow {
         GLCompat.glLoadIdentity();
 
         // 逐级缩小
+        if (this.fixedFunction) {
+            this.endFixedFunction(r, g, b, exposure, spread);
+        } else {
+            this.endShaded(r, g, b, exposure, spread);
+        }
+
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GLCompat.glMatrixMode(GL11.GL_PROJECTION);
+        GLCompat.glPopMatrix();
+        GLCompat.glMatrixMode(GL11.GL_MODELVIEW);
+        GLCompat.glPopMatrix();
+        GlCaps.restore(caps);   // 原样恢复雾等开关，否则天边会露出黑底
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  着色器路径（本分支的 native 没有 GLSL 翻译层，走不到这里）           */
+    /* ------------------------------------------------------------------ */
+
+    private void endShaded(float r, float g, float b, float exposure, float spread) {
+        // 逐级缩小
         GLCompat.glDisable(GL11.GL_BLEND);
         GLCompat.glUseProgram(this.progDown);
         GLCompat.glUniform1i(this.locDownTex, 0);
@@ -438,13 +477,70 @@ public final class DeepGlow {
         quad();
 
         GLCompat.glUseProgram(0);
-        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        GLCompat.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GLCompat.glMatrixMode(GL11.GL_PROJECTION);
-        GLCompat.glPopMatrix();
-        GLCompat.glMatrixMode(GL11.GL_MODELVIEW);
-        GLCompat.glPopMatrix();
-        GlCaps.restore(caps);   // 原样恢复雾等开关，否则天边会露出黑底
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  固定管线路径（无着色器）：金字塔全靠贴图 quad + 加法混合             */
+    /* ------------------------------------------------------------------ */
+
+    private void endFixedFunction(float r, float g, float b, float exposure, float spread) {
+        float radius = Math.max(0.0F, Math.min(1.0F, spread));
+        GLCompat.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
+
+        // 1) 降采样：mask -> level0 -> level1 ... 每级就是一次双线性 1/2 缩小（2x2 盒式模糊）
+        GLCompat.glDisable(GL11.GL_BLEND);
+        int source = this.maskTex;
+
+        for (int i = 0; i < LEVELS; i++) {
+            OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.levelFbo[i]);
+            GLCompat.glViewport(0, 0, this.levelW[i], this.levelH[i]);
+            // 目标不清空的话上一帧的内容会叠进来
+            GLCompat.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+            GLCompat.glClear(GL11.GL_COLOR_BUFFER_BIT);
+            GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, source);
+            quad();
+            source = this.levelTex[i];
+        }
+
+        // 2) 升采样 + 叠加：小级别给出大范围柔光，大级别给出贴着轮廓的亮边。
+        //    每级只叠一次、用 glColor 当"扩散系数"（和着色器里的 intensity 同一个作用）：
+        //    叠多次会让增益变成 2^n 指数增长，最小的那级把整片光晕顶成白色。
+        GLCompat.glEnable(GL11.GL_BLEND);
+        GLCompat.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
+        float intensity = 0.55F + radius * 0.6F;
+        GLCompat.glColor4f(intensity, intensity, intensity, 1.0F);
+
+        for (int i = LEVELS - 2; i >= 0; i--) {
+            OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.levelFbo[i]);
+            GLCompat.glViewport(0, 0, this.levelW[i], this.levelH[i]);
+            GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, this.levelTex[i + 1]);
+            quad();
+        }
+
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+
+        // 3) 合成：level0 加法叠回画面。glColor 每通道封顶 1.0，所以"曝光"换算成叠加次数，
+        //    总能量仍然 ≈ exposure —— 和着色器那边 1-exp(-e) 的色调映射在小值区间是等价的。
+        OpenGlHelper.advancedBindFramebuffer(FRAMEBUFFER, this.savedFbo);
+        GLCompat.glViewport(
+            this.savedViewport.get(0), this.savedViewport.get(1), this.savedViewport.get(2), this.savedViewport.get(3)
+        );
+        GLCompat.glBindTexture(GL11.GL_TEXTURE_2D, this.levelTex[0]);
+        int passes = Math.max(1, Math.min(6, (int) Math.ceil(exposure)));
+        float scale = Math.max(0.0F, Math.min(1.0F, exposure / passes));
+        GLCompat.glColor4f(Math.min(1.0F, r * scale), Math.min(1.0F, g * scale), Math.min(1.0F, b * scale), 1.0F);
+
+        for (int i = 0; i < passes; i++) {
+            quad();
+        }
+
+        GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+
+        if ((++this.fixedProbe % 120) == 0) {
+            System.out.println("[glow] fixed pyramid mask=" + this.width + "x" + this.height + " level0="
+                + this.levelW[0] + "x" + this.levelH[0] + " exposure=" + exposure + " passes=" + passes + " intensity="
+                + intensity + " tint=" + r + "," + g + "," + b);
+        }
     }
 
     /** 中途出错时保证切回原来的帧缓冲 */
