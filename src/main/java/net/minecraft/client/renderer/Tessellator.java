@@ -89,6 +89,11 @@ public class Tessellator {
 
         this.isDrawing = false;
         if (this.vertexCount > 0 && (!this.renderingChunk || !Config.isMultiTexture())) {
+            // Vulkan 后端的地形捕获：SectionCapture 建区块时把顶点直接交给 native，
+            // 不走 GL 的客户端数组（见 yt.ren.astatine.terrain.SectionCapture）。
+            if (yt.ren.astatine.terrain.SectionCapture.active) {
+                yt.ren.astatine.terrain.SectionCapture.append(this.rawBuffer, this.rawBufferIndex);
+            } else {
             ((Buffer)this.intBuffer).clear();
             this.intBuffer.put(this.rawBuffer, 0, this.rawBufferIndex);
             ((Buffer)this.byteBuffer).position(0);
@@ -140,6 +145,7 @@ public class Tessellator {
 
             if (this.hasNormals) {
                 GLCompat.glDisableClientState(32885);
+            }
             }
         }
 

@@ -341,6 +341,8 @@ public class RenderGlobal implements IWorldAccess {
 
     public void loadRenderers() {
         if (this.theWorld != null) {
+            // Vulkan 后端：世界与视野距离交给 native 地形（重建配置、清空待建队列）
+            yt.ren.astatine.terrain.TerrainRenderer.reload(this.theWorld, this.mc.gameSettings.renderDistanceChunks);
             Blocks.leaves.setGraphicsLevel(Config.isTreesFancy());
             Blocks.leaves2.setGraphicsLevel(Config.isTreesFancy());
             this.renderDistanceChunks = this.mc.gameSettings.renderDistanceChunks;
@@ -737,266 +739,24 @@ public class RenderGlobal implements IWorldAccess {
         }
     }
 
-    public int sortAndRender(EntityLivingBase entityLivingBase, int n, double d) {
-        this.renderViewEntity = entityLivingBase;
+    public int sortAndRender(EntityLivingBase entity, int layer, double tickDelta) {
+        this.renderViewEntity = entity;
         if (Config.isDynamicLights()) {
             DynamicLights.update(this);
         }
 
-        Profiler theProfiler = this.theWorld.theProfiler;
-        theProfiler.startSection("sortchunks");
-        if (this.compactArrayList.size() < 10) {
-            byte b = 10;
+        // Vulkan 后端：地形几何由 native 的多线程 mesher 建、由 native 画。
+        // Java 侧只做两件事：把相机交给 native（setup），然后按 native 排好的清单抓区块几何
+        // （TerrainRenderer.schedule → SectionCapture）。vanilla 那套 RenderChunk + display list
+        // 全部不再参与地形绘制。
+        yt.ren.astatine.terrain.TerrainRenderer.setup(entity, (float) tickDelta);
 
-            for (int i = 0; i < b; i++) {
-                this.worldRenderersCheckIndex = (this.worldRenderersCheckIndex + 1) % this.worldRenderers.length;
-                WorldRenderer worldRenderer = this.worldRenderers[this.worldRenderersCheckIndex];
-                if (worldRenderer.needsUpdate && !this.compactArrayList.contains(worldRenderer)) {
-                    this.compactArrayList.add(worldRenderer);
-                }
-            }
+        if (layer == 0) {
+            return yt.ren.astatine.terrain.TerrainRenderer.drawOpaqueLayers();
         }
-
-        if (this.mc.gameSettings.renderDistanceChunks != this.renderDistanceChunks && !Config.isLoadChunksFar()) {
-            this.loadRenderers();
-        }
-
-        if (n == 0) {
-            this.renderersLoaded = 0;
-            this.dummyRenderInt = 0;
-            this.renderersBeingClipped = 0;
-            this.renderersBeingOccluded = 0;
-            this.renderersBeingRendered = 0;
-            this.renderersSkippingRenderPass = 0;
-        }
-
-        boolean flag = this.prevChunkSortX != entityLivingBase.chunkCoordX || this.prevChunkSortY != entityLivingBase.chunkCoordY || this.prevChunkSortZ != entityLivingBase.chunkCoordZ;
-        if (!flag) {
-            double d2 = entityLivingBase.posX - this.prevSortX;
-            double d3 = entityLivingBase.posY - this.prevSortY;
-            double d4 = entityLivingBase.posZ - this.prevSortZ;
-            double d5 = d2 * d2 + d3 * d3 + d4 * d4;
-            flag = d5 > 16.0;
-        }
-
-        if (flag) {
-            this.prevChunkSortX = entityLivingBase.chunkCoordX;
-            this.prevChunkSortY = entityLivingBase.chunkCoordY;
-            this.prevChunkSortZ = entityLivingBase.chunkCoordZ;
-            this.prevSortX = entityLivingBase.posX;
-            this.prevSortY = entityLivingBase.posY;
-            this.prevSortZ = entityLivingBase.posZ;
-            int n2 = this.effectivePreloadedChunks * 16;
-            double d2 = entityLivingBase.posX - this.prevReposX;
-            double d3 = entityLivingBase.posY - this.prevReposY;
-            double d4 = entityLivingBase.posZ - this.prevReposZ;
-            double d5 = d2 * d2 + d3 * d3 + d4 * d4;
-            if (d5 > n2 * n2 + 16.0) {
-                this.prevReposX = entityLivingBase.posX;
-                this.prevReposY = entityLivingBase.posY;
-                this.prevReposZ = entityLivingBase.posZ;
-                this.markRenderersForNewPosition(MathHelper.floor_double(entityLivingBase.posX), MathHelper.floor_double(entityLivingBase.posY), MathHelper.floor_double(entityLivingBase.posZ));
-            }
-
-            EntitySorterFast entitySorterFast = new EntitySorterFast(entityLivingBase);
-            entitySorterFast.prepareToSort(this.sortedWorldRenderers, this.countSortedWorldRenderers);
-            Arrays.sort(this.sortedWorldRenderers, 0, this.countSortedWorldRenderers, entitySorterFast);
-            if (Config.isFastRender()) {
-                int posX = (int)entityLivingBase.posX;
-                int posZ = (int)entityLivingBase.posZ;
-                short s = 2000;
-                if (Math.abs(posX - WorldRenderer.globalChunkOffsetX) > s || Math.abs(posZ - WorldRenderer.globalChunkOffsetZ) > s) {
-                    WorldRenderer.globalChunkOffsetX = posX;
-                    WorldRenderer.globalChunkOffsetZ = posZ;
-                    this.loadRenderers();
-                }
-            }
-        }
-
-        if (Config.isTranslucentBlocksFancy()) {
-            double d2 = entityLivingBase.posX - this.prevRenderSortX;
-            double d3 = entityLivingBase.posY - this.prevRenderSortY;
-            double d4 = entityLivingBase.posZ - this.prevRenderSortZ;
-            int min = Math.min(27, this.countSortedWorldRenderers);
-            if (d2 * d2 + d3 * d3 + d4 * d4 > 1.0) {
-                this.prevRenderSortX = entityLivingBase.posX;
-                this.prevRenderSortY = entityLivingBase.posY;
-                this.prevRenderSortZ = entityLivingBase.posZ;
-
-                for (int i = 0; i < min; i++) {
-                    WorldRenderer worldRenderer = this.sortedWorldRenderers[i];
-                    if (worldRenderer.vertexState != null && worldRenderer.sortDistanceToEntitySquared < 1152.0F) {
-                        worldRenderer.needVertexStateResort = true;
-                        if (this.vertexResortCounter > i) {
-                            this.vertexResortCounter = i;
-                        }
-                    }
-                }
-            }
-
-            if (this.vertexResortCounter < min) {
-                while (this.vertexResortCounter < min) {
-                    WorldRenderer worldRenderer = this.sortedWorldRenderers[this.vertexResortCounter];
-                    this.vertexResortCounter++;
-                    if (worldRenderer.needVertexStateResort) {
-                        worldRenderer.updateRendererSort(entityLivingBase);
-                        break;
-                    }
-                }
-            }
-        }
-
-        RenderHelper.disableStandardItemLighting();
-        WrUpdates.preRender(this, entityLivingBase);
-        if (this.mc.gameSettings.ofSmoothFps && n == 0) {
-            GLCompat.glFinish();
-        }
-
-        byte b = 0;
-        int n2 = 0;
-        int n3;
-        if (this.occlusionEnabled && this.mc.gameSettings.advancedOpengl && !this.mc.gameSettings.anaglyph && n == 0) {
-            double d2 = entityLivingBase.lastTickPosX + (entityLivingBase.posX - entityLivingBase.lastTickPosX) * d;
-            double d3 = entityLivingBase.lastTickPosY + (entityLivingBase.posY - entityLivingBase.lastTickPosY) * d;
-            double d4 = entityLivingBase.lastTickPosZ + (entityLivingBase.posZ - entityLivingBase.lastTickPosZ) * d;
-            byte b2 = 0;
-            int min = Math.min(20, this.countSortedWorldRenderers);
-            this.checkOcclusionQueryResult(b2, min, entityLivingBase.posX, entityLivingBase.posY, entityLivingBase.posZ);
-
-            for (int i = b2; i < min; i++) {
-                this.sortedWorldRenderers[i].isVisible = true;
-            }
-
-            theProfiler.endStartSection("render");
-            n3 = b + this.renderSortedRenderers(b2, min, n, d);
-            int n4 = min;
-            int n5 = 0;
-            byte b3 = 40;
-            int renderChunksWide = this.renderChunksWide;
-
-            while (n4 < this.countSortedWorldRenderers) {
-                theProfiler.endStartSection("occ");
-                int n6 = n4;
-                if (n5 < renderChunksWide) {
-                    n5++;
-                } else {
-                    n5--;
-                }
-
-                n4 += n5 * b3;
-                if (n4 <= n6) {
-                    n4 = n6 + 10;
-                }
-
-                if (n4 > this.countSortedWorldRenderers) {
-                    n4 = this.countSortedWorldRenderers;
-                }
-
-                GLCompat.glDisable(3553);
-                if (Config.isShaders()) {
-                    Shaders.disableTexture2D();
-                }
-
-                GLCompat.glDisable(2896);
-                GLCompat.glDisable(3008);
-                GLCompat.glDisable(2912);
-                if (Config.isShaders()) {
-                    Shaders.disableFog();
-                }
-
-                GLCompat.glColorMask(false, false, false, false);
-                GLCompat.glDepthMask(false);
-                theProfiler.startSection("check");
-                this.checkOcclusionQueryResult(n6, n4, entityLivingBase.posX, entityLivingBase.posY, entityLivingBase.posZ);
-                theProfiler.endSection();
-                GLCompat.glPushMatrix();
-                float f = 0.0F;
-                float f2 = 0.0F;
-                float f3 = 0.0F;
-
-                for (int i = n6; i < n4; i++) {
-                    WorldRenderer worldRenderer = this.sortedWorldRenderers[i];
-                    if (worldRenderer.skipAllRenderPasses()) {
-                        worldRenderer.isInFrustum = false;
-                    } else if (worldRenderer.isUpdating || worldRenderer.needsBoxUpdate) {
-                        worldRenderer.isVisible = true;
-                    } else if (worldRenderer.isInFrustum) {
-                        if (Config.isOcclusionFancy() && !worldRenderer.isInFrustrumFully) {
-                            worldRenderer.isVisible = true;
-                        } else if (worldRenderer.isInFrustum && !worldRenderer.isWaitingOnOcclusionQuery) {
-                            if (worldRenderer.isVisibleFromPosition) {
-                                float abs = Math.abs((float)(worldRenderer.visibleFromX - entityLivingBase.posX));
-                                float abs2 = Math.abs((float)(worldRenderer.visibleFromY - entityLivingBase.posY));
-                                float abs3 = Math.abs((float)(worldRenderer.visibleFromZ - entityLivingBase.posZ));
-                                float f4 = abs + abs2 + abs3;
-                                if (f4 < 10.0 + i / 1000.0) {
-                                    worldRenderer.isVisible = true;
-                                    continue;
-                                }
-
-                                worldRenderer.isVisibleFromPosition = false;
-                            }
-
-                            float f4 = (float)(worldRenderer.posXMinus - d2);
-                            float f5 = (float)(worldRenderer.posYMinus - d3);
-                            float f6 = (float)(worldRenderer.posZMinus - d4);
-                            float f7 = f4 - f;
-                            float f8 = f5 - f2;
-                            float f9 = f6 - f3;
-                            if (f7 != 0.0F || f8 != 0.0F || f9 != 0.0F) {
-                                GLCompat.glTranslatef(f7, f8, f9);
-                                f += f7;
-                                f2 += f8;
-                                f3 += f9;
-                            }
-
-                            theProfiler.startSection("bb");
-                            ARBOcclusionQuery.glBeginQueryARB(35092, worldRenderer.glOcclusionQuery);
-                            worldRenderer.callOcclusionQueryList();
-                            ARBOcclusionQuery.glEndQueryARB(35092);
-                            theProfiler.endSection();
-                            worldRenderer.isWaitingOnOcclusionQuery = true;
-                            n2++;
-                        }
-                    }
-                }
-
-                GLCompat.glPopMatrix();
-                if (this.mc.gameSettings.anaglyph) {
-                    if (EntityRenderer.anaglyphField == 0) {
-                        GLCompat.glColorMask(false, true, true, true);
-                    } else {
-                        GLCompat.glColorMask(true, false, false, true);
-                    }
-                } else {
-                    GLCompat.glColorMask(true, true, true, true);
-                }
-
-                GLCompat.glDepthMask(true);
-                GLCompat.glEnable(3553);
-                if (Config.isShaders()) {
-                    Shaders.enableTexture2D();
-                }
-
-                GLCompat.glEnable(3008);
-                GLCompat.glEnable(2912);
-                if (Config.isShaders()) {
-                    Shaders.enableFog();
-                }
-
-                theProfiler.endStartSection("render");
-                n3 += this.renderSortedRenderers(n6, n4, n, d);
-            }
-        } else {
-            theProfiler.endStartSection("render");
-            n3 = b + this.renderSortedRenderers(0, this.countSortedWorldRenderers, n, d);
-        }
-
-        theProfiler.endSection();
-        WrUpdates.postRender();
-        return n3;
+        yt.ren.astatine.terrain.TerrainRenderer.sortTranslucent();
+        return yt.ren.astatine.terrain.TerrainRenderer.drawTranslucent();
     }
-
     public void checkOcclusionQueryResult(int n, int n2, double d, double d2, double d3) {
         for (int i = n; i < n2; i++) {
             WorldRenderer worldRenderer = this.sortedWorldRenderers[i];
@@ -2091,6 +1851,8 @@ public class RenderGlobal implements IWorldAccess {
 
     @Override
     public void markBlockRangeForRenderUpdate(int n, int n2, int n3, int n4, int n5, int n6) {
+        // Vulkan 后端：告诉 native 这些区块段需要重建网格
+        yt.ren.astatine.terrain.TerrainRenderer.markDirty(n, n2, n3, n4, n5, n6, false);
         this.markBlocksForUpdate(n - 1, n2 - 1, n3 - 1, n4 + 1, n5 + 1, n6 + 1);
     }
 

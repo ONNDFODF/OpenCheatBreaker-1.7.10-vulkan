@@ -1495,6 +1495,7 @@ public final class GLCompat {
 	private static final long[] texCoordArrayAddress = new long[8];
 	private static final int[] texCoordArraySize = new int[8];
 	private static final int[] texCoordArrayStride = new int[8];
+	private static final long[] texCoordArrayBytes = new long[8];
 	private static int clientActiveTexture;
 	private static final java.util.Set<Integer> CLIENT_STATES = new java.util.HashSet<>();
 
@@ -1532,12 +1533,14 @@ public final class GLCompat {
 
 	public static void glTexCoordPointer(int size, int stride, FloatBuffer buffer) {
 		texCoordArrayAddress[clientActiveTexture] = Memory.address(buffer) + (long) buffer.position() * 4L;
+		texCoordArrayBytes[clientActiveTexture] = (long) buffer.capacity() * 4L;
 		texCoordArraySize[clientActiveTexture] = size;
 		texCoordArrayStride[clientActiveTexture] = stride > 0 ? stride : size * 4;
 	}
 
 	public static void glTexCoordPointer(int size, int stride, ShortBuffer buffer) {
 		texCoordArrayAddress[clientActiveTexture] = Memory.address(buffer) + (long) buffer.position() * 2L;
+		texCoordArrayBytes[clientActiveTexture] = (long) buffer.capacity() * 2L;
 		texCoordArraySize[clientActiveTexture] = size;
 		texCoordArrayStride[clientActiveTexture] = stride > 0 ? stride : size * 2;
 	}
@@ -1621,6 +1624,7 @@ public final class GLCompat {
 				GL.currentNormal[2] = Memory.getByte(at + 2) / 127.0f;
 			}
 			if (texCoords != 0L) {
+				if (texCoordArrayBytes[clientActiveTexture] > 0L && (long) (index + 1) * texCoordArrayStride[clientActiveTexture] > texCoordArrayBytes[clientActiveTexture]) { continue; }
 				long at = texCoords + (long) index * texCoordArrayStride[clientActiveTexture];
 				currentS = Memory.getFloat(at);
 				currentT = texCoordArraySize[clientActiveTexture] >= 2 ? Memory.getFloat(at + 4) : 0f;
@@ -1633,6 +1637,9 @@ public final class GLCompat {
 	public static void glDrawElements(int mode, int count, int type, long indices) {
 		// 与 glVertexPointer(int,int,int,long) 同理：indices 是 VBO 偏移（常见 0），不是内存地址
 		if (vertexArrayAddress < 0x10000L || count <= 0 || indices < 0x10000L) return;
+		// 与 glDrawArrays 同理：顶点数组的读取范围不能超出 buffer，否则读堆外内存直接崩 JVM
+		int elementStride = vertexArrayStride > 0 ? vertexArrayStride : 32;
+		if (vertexArrayBytes > 0L && (long) count * elementStride > vertexArrayBytes) return;
 		int indexSize = componentSize(type);
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076);
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075);
@@ -1663,6 +1670,7 @@ public final class GLCompat {
 				GL.currentNormal[2] = Memory.getByte(at + 2) / 127.0f;
 			}
 			if (texCoords != 0L) {
+				if (texCoordArrayBytes[clientActiveTexture] > 0L && (long) (index + 1) * texCoordArrayStride[clientActiveTexture] > texCoordArrayBytes[clientActiveTexture]) { continue; }
 				long at = texCoords + (long) index * texCoordArrayStride[clientActiveTexture];
 				currentS = Memory.getFloat(at);
 				currentT = texCoordArraySize[clientActiveTexture] >= 2 ? Memory.getFloat(at + 4) : 0f;
