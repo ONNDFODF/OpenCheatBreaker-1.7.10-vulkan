@@ -1221,24 +1221,11 @@ public final class GLCompat {
 
 	// ---- display lists: geometry only; state calls made while compiling apply immediately ----
 
-	private static final Map<Integer, List<ListDraw>> LISTS = new HashMap<>();
+	private static final Map<Integer, List<long[]>> LISTS = new HashMap<>();
 	private static int nextList = 1;
-	private static List<ListDraw> compiling;
+	private static List<long[]> compiling;
 	private static int compilingId;
 	private static boolean compileAndExecute;
-
-	/** 一条录进 display list 的几何：GPU mesh + 拓扑 + 录制那一刻的固定功能状态。 */
-	private static final class ListDraw {
-		final long mesh;
-		final int mode;
-		final GL.Frozen state;
-
-		ListDraw(long mesh, int mode, GL.Frozen state) {
-			this.mesh = mesh;
-			this.mode = mode;
-			this.state = state;
-		}
-	}
 
 	public static int glGenLists(int range) {
 		int first = nextList;
@@ -1252,6 +1239,7 @@ public final class GLCompat {
 		compilingId = list;
 		compileAndExecute = mode == 0x1301; // GL_COMPILE_AND_EXECUTE
 	}
+
 	public static void glEndList() {
 		if (compiling == null) return;
 		if (compiling.isEmpty()) emptyLists++; // 诊断：录下来但一条几何都没有（云/font 列表被吞的标志）
@@ -1264,41 +1252,27 @@ public final class GLCompat {
 	public static int emptyLists;
 
 	public static void glCallList(int list) {
-		List<ListDraw> draws = LISTS.get(list);
+		List<long[]> draws = LISTS.get(list);
 		if (draws == null) return;
 		boolean pack = Shaderpacks.isWorldActive();
-		// 回放要恢复"录制时"的状态（GL 规范），回放完再把调用者的状态放回去
-		GL.Frozen caller = draws.isEmpty() ? null : GL.freezeState();
-		boolean callerDepth = GL.isEnabled(2929);
 		for (int i = 0, n = draws.size(); i < n; i++) {
-			ListDraw draw = draws.get(i);
-			// 诊断：这条 draw 录制时的 GL_DEPTH_TEST 和回放时的调用者状态不一样 → 修之前它就是用错的状态画的
-			if (draw.state != null) {
-				listDraws++;
-				if (draw.state.depthTest() != callerDepth) frozenDepthDiffs++;
-			}
-			if (draw.state != null) GL.thawState(draw.state);
+			long[] draw = draws.get(i);
 			if (pack) {
-				WorldDraws.drawMesh(draw.mesh, draw.mode); // luka: shader pack world pass
+				WorldDraws.drawMesh(draw[0], (int) draw[1]); // luka: shader pack world pass
 			} else {
-				Native.drawMesh(draw.mesh, draw.mode);
+				Native.drawMesh(draw[0], (int) draw[1]);
 			}
 		}
-		if (caller != null) GL.thawState(caller);
 	}
-
-	/** 诊断：display list 回放的 draw 总数 / 其中录制与回放深度测试状态不一致的条数。 */
-	public static long listDraws;
-	public static long frozenDepthDiffs;
 
 	public static void glDeleteLists(int list, int range) {
 		for (int i = 0; i < range; i++) release(list + i);
 	}
 
 	private static void release(int list) {
-		List<ListDraw> draws = LISTS.remove(list);
+		List<long[]> draws = LISTS.remove(list);
 		if (draws == null) return;
-		for (ListDraw draw : draws) GL.releaseMesh(draw.mesh);
+		for (long[] draw : draws) GL.releaseMesh(draw[0]);
 	}
 
 	/** While a display list is being compiled, stores the geometry in it and returns true. */
@@ -1308,8 +1282,7 @@ public final class GLCompat {
 
 	public static boolean captureDraw(int layout, int mode, long source, int count) {
 		if (compiling == null) return false;
-		// 每条 draw 连同那一刻的固定功能状态一起录下来（glCallList 回放时按条还原）
-		compiling.add(new ListDraw(Native.uploadMesh(layout, source, count), mode, GL.freezeState()));
+		compiling.add(new long[]{Native.uploadMesh(layout, source, count), mode});
 		return true;
 	}
 	// ---- 1.7.10: what vanilla calls directly, since it has no GlStateManager ----

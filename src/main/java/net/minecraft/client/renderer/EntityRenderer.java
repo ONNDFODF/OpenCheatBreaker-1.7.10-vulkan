@@ -1850,8 +1850,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 + " blend=" + GLCompat.glIsEnabled(3042)
                 + " captureActive=" + yt.ren.astatine.terrain.SectionCapture.active
                 + " captureLeaked=" + yt.ren.astatine.terrain.SectionCapture.leaked
-                + " emptyLists=" + yt.ren.astatine.compat.GLCompat.emptyLists
-                + " listDepthDiff=" + yt.ren.astatine.compat.GLCompat.frozenDepthDiffs + "/" + yt.ren.astatine.compat.GLCompat.listDraws);
+                + " emptyLists=" + yt.ren.astatine.compat.GLCompat.emptyLists);
         }
         GLCompat.glMatrixMode(5889);
         GLCompat.glLoadIdentity();
