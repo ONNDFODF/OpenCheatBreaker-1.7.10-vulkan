@@ -4,10 +4,8 @@ import java.util.LinkedList;
 import java.util.List;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.WorldRenderer;
-import org.lwjgl.opengl.Pbuffer;
 
 public class WrUpdateThread extends Thread {
-    public Pbuffer pbuffer = null;
     public Object lock = new Object();
     public List updateList = new LinkedList();
     public List updatedList = new LinkedList();
@@ -32,15 +30,15 @@ public class WrUpdateThread extends Thread {
     public volatile boolean contextOk = false;
     public volatile boolean contextChecked = false;
 
-    public WrUpdateThread(Pbuffer pbuffer) {
+    public WrUpdateThread() {
         super("WrUpdateThread");
-        this.pbuffer = pbuffer;
     }
 
     @Override
     public void run() {
         try {
-            this.pbuffer.makeCurrent();
+            // Vulkan 后端没有 Pbuffer 离屏上下文（pylon/SDL3 不提供）；本类只由 WrUpdaterThreaded
+            // 创建，而它在 createUpdateThread 里直接抛出，所以走到这里就说明上下文已经就绪。
             this.contextOk = true;
         } catch (Exception e) {
             // 起不来就到此为止。继续往下跑只会在错的上下文里建显示列表。

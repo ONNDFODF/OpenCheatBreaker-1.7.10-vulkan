@@ -196,7 +196,7 @@ public class OpenGlHelper {
 
     public static void glShaderSource(int n, ByteBuffer byteBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glShaderSourceARB(n, byteBuffer);
+            GLCompat.glShaderSource(n, byteBuffer);
         } else {
             GLCompat.glShaderSource(n, byteBuffer);
         }
@@ -256,7 +256,7 @@ public class OpenGlHelper {
 
     public static void glUniform1(int n, IntBuffer intBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniform1ARB(n, intBuffer);
+            ARBShaderObjects.glUniform1ivARB(n, intBuffer);
         } else {
             GLCompat.glUniform1(n, intBuffer);
         }
@@ -272,7 +272,7 @@ public class OpenGlHelper {
 
     public static void glUniform1(int n, FloatBuffer floatBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniform1ARB(n, floatBuffer);
+            ARBShaderObjects.glUniform1fvARB(n, floatBuffer);
         } else {
             GLCompat.glUniform1(n, floatBuffer);
         }
@@ -280,7 +280,7 @@ public class OpenGlHelper {
 
     public static void glUniform2(int n, IntBuffer intBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniform2ARB(n, intBuffer);
+            ARBShaderObjects.glUniform2ivARB(n, intBuffer);
         } else {
             GLCompat.glUniform2(n, intBuffer);
         }
@@ -288,7 +288,7 @@ public class OpenGlHelper {
 
     public static void glUniform2(int n, FloatBuffer floatBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniform2ARB(n, floatBuffer);
+            ARBShaderObjects.glUniform2fvARB(n, floatBuffer);
         } else {
             GLCompat.glUniform2(n, floatBuffer);
         }
@@ -296,7 +296,7 @@ public class OpenGlHelper {
 
     public static void glUniform3(int n, IntBuffer intBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniform3ARB(n, intBuffer);
+            ARBShaderObjects.glUniform3ivARB(n, intBuffer);
         } else {
             GLCompat.glUniform3(n, intBuffer);
         }
@@ -304,7 +304,7 @@ public class OpenGlHelper {
 
     public static void glUniform3(int n, FloatBuffer floatBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniform3ARB(n, floatBuffer);
+            ARBShaderObjects.glUniform3fvARB(n, floatBuffer);
         } else {
             GLCompat.glUniform3(n, floatBuffer);
         }
@@ -312,7 +312,7 @@ public class OpenGlHelper {
 
     public static void glUniform4(int n, IntBuffer intBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniform4ARB(n, intBuffer);
+            ARBShaderObjects.glUniform4ivARB(n, intBuffer);
         } else {
             GLCompat.glUniform4(n, intBuffer);
         }
@@ -320,7 +320,7 @@ public class OpenGlHelper {
 
     public static void glUniform4(int n, FloatBuffer floatBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniform4ARB(n, floatBuffer);
+            ARBShaderObjects.glUniform4fvARB(n, floatBuffer);
         } else {
             GLCompat.glUniform4(n, floatBuffer);
         }
@@ -328,7 +328,7 @@ public class OpenGlHelper {
 
     public static void glUniformMatrix2(int n, boolean flag, FloatBuffer floatBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniformMatrix2ARB(n, flag, floatBuffer);
+            ARBShaderObjects.glUniformMatrix2fvARB(n, flag, floatBuffer);
         } else {
             GLCompat.glUniformMatrix2(n, flag, floatBuffer);
         }
@@ -336,7 +336,7 @@ public class OpenGlHelper {
 
     public static void glUniformMatrix3(int n, boolean flag, FloatBuffer floatBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniformMatrix3ARB(n, flag, floatBuffer);
+            ARBShaderObjects.glUniformMatrix3fvARB(n, flag, floatBuffer);
         } else {
             GLCompat.glUniformMatrix3(n, flag, floatBuffer);
         }
@@ -344,7 +344,7 @@ public class OpenGlHelper {
 
     public static void glUniformMatrix4(int n, boolean flag, FloatBuffer floatBuffer) {
         if (arbShaderObjects) {
-            ARBShaderObjects.glUniformMatrix4ARB(n, flag, floatBuffer);
+            ARBShaderObjects.glUniformMatrix4fvARB(n, flag, floatBuffer);
         } else {
             GLCompat.glUniformMatrix4(n, flag, floatBuffer);
         }

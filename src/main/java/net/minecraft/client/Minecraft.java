@@ -502,7 +502,6 @@ public class Minecraft implements IPlayerUsage {
 
         // Vulkan 后端接管：从这一行起，游戏里的 GL 调用全部进 GLCompat 的命令流，
         // 由 native 的 Vulkan 渲染器画到同一个窗口（surface 用这个窗口的 HWND 自建）。
-        yt.ren.astatine.window.VulkanBoot.initialize();
 
         OpenGlHelper.initializeTextures();
         this.framebufferMc = new Framebuffer(this.displayWidth, this.displayHeight, true);
@@ -608,7 +607,7 @@ public class Minecraft implements IPlayerUsage {
         }
 
         try {
-            yt.ren.astatine.window.VulkanBoot.setVSync(this.gameSettings.enableVsync);
+            Display.setVSyncEnabled(this.gameSettings.enableVsync);
         } catch (OpenGLException e) {
             this.gameSettings.enableVsync = false;
             this.gameSettings.saveOptions();
@@ -842,7 +841,6 @@ public class Minecraft implements IPlayerUsage {
 
             this.mcSoundHandler.unloadSounds();
         } finally {
-            yt.ren.astatine.window.VulkanBoot.shutdown();
             Display.destroy();
             if (!this.hasCrashed) {
                 System.exit(0);
@@ -1024,10 +1022,9 @@ public class Minecraft implements IPlayerUsage {
     }
 
     public void resetSize() throws IOException {
-        yt.ren.astatine.window.VulkanBoot.pumpMessages();
         // LWJGL2 的 update() 处理窗口消息并 SwapBuffers 一次（GL 那边没画东西），
         // 真正的画面由 Vulkan 在它之后呈现，所以 Vulkan 的写入是最后一步、不会被覆盖。
-        yt.ren.astatine.window.VulkanBoot.present();
+        Display.update();
         if (!this.fullscreen && Display.wasResized()) {
             int displayWidth = this.displayWidth;
             int displayHeight = this.displayHeight;
@@ -1386,7 +1383,6 @@ public class Minecraft implements IPlayerUsage {
                     Rectangle bounds = localGraphicsEnvironment.getDefaultScreenDevice().getDefaultConfiguration().getBounds();
                     this.displayWidth = (int)bounds.getWidth();
                     this.displayHeight = (int)bounds.getHeight();
-                    Display.setLocation(bounds.x, bounds.y);
                     Display.setResizable(false);
                     Display.setDisplayMode(new DisplayMode(this.displayWidth, this.displayHeight));
                 } else {
@@ -1404,7 +1400,6 @@ public class Minecraft implements IPlayerUsage {
                 if (this.flag) {
                     System.setProperty("org.lwjgl.opengl.Window.undecorated", "false");
                     Display.setResizable(true);
-                    Display.setLocation(Display.getWidth() / 4, Display.getHeight() / 4);
                 }
 
                 this.flag = false;
@@ -1427,7 +1422,7 @@ public class Minecraft implements IPlayerUsage {
             }
 
             Display.setFullscreen(this.fullscreen);
-            yt.ren.astatine.window.VulkanBoot.setVSync(this.gameSettings.enableVsync);
+            Display.setVSyncEnabled(this.gameSettings.enableVsync);
             this.resetSize();
         } catch (Exception e) {
             logger.error("Couldn't toggle fullscreen", e);

@@ -1,5 +1,7 @@
 package shadersmod.client;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
@@ -87,7 +89,7 @@ public class ShadersTess {
 
             if (tessellator.hasNormals) {
                 ((Buffer)tessellator.floatBuffer).position(9);
-                GL11.glNormalPointer(72, tessellator.floatBuffer);
+                GLCompat.glNormalPointer(5126, 72, tessellator.floatBuffer);
                 GL11.glEnableClientState(32885);
             }
 
@@ -132,17 +134,17 @@ public class ShadersTess {
         }
 
         if (Shaders.useMidTexCoordAttrib && tessellator.hasTexture) {
-            ARBVertexShader.glVertexAttribPointerARB(Shaders.midTexCoordAttrib, 2, false, 72, (FloatBuffer)((Buffer)tessellator.floatBuffer).position(16));
+            ARBVertexShader.glVertexAttribPointerARB(Shaders.midTexCoordAttrib, 2, 5126, false, 72, (FloatBuffer)((Buffer)tessellator.floatBuffer).position(16));
             ARBVertexShader.glEnableVertexAttribArrayARB(Shaders.midTexCoordAttrib);
         }
 
         if (Shaders.useTangentAttrib && tessellator.hasTexture) {
-            ARBVertexShader.glVertexAttribPointerARB(Shaders.tangentAttrib, 4, false, 72, (FloatBuffer)((Buffer)tessellator.floatBuffer).position(12));
+            ARBVertexShader.glVertexAttribPointerARB(Shaders.tangentAttrib, 4, 5126, false, 72, (FloatBuffer)((Buffer)tessellator.floatBuffer).position(12));
             ARBVertexShader.glEnableVertexAttribArrayARB(Shaders.tangentAttrib);
         }
 
         if (Shaders.useEntityAttrib) {
-            ARBVertexShader.glVertexAttribPointerARB(Shaders.entityAttrib, 3, false, false, 72, (ShortBuffer)((Buffer)tessellator.shortBuffer).position(14));
+            ARBVertexShader.glVertexAttribPointerARB(Shaders.entityAttrib, 3, 5122, false, 72, (ShortBuffer)((Buffer)tessellator.shortBuffer).position(14));
             ARBVertexShader.glEnableVertexAttribArrayARB(Shaders.entityAttrib);
         }
     }

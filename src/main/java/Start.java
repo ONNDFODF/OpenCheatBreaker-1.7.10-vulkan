@@ -15,6 +15,13 @@ public class Start {
             System.setProperty("apple.awt.application.name", "CheatBreaker- 1.7.10");
         }
 
+        // pylon 用 SDL3 接管 LWJGL2 的 Display（窗口 + 鼠标键盘 + 呈现）。
+        // 必须在任何 Display.create() 之前把 GPU surface 装上：pylon 建窗口时会回调它的 createWindow，
+        // 那里初始化 Vulkan 并把 SDL 窗口的 HWND 交给 native 建 surface。
+        // 这样窗口从来没有被 SetPixelFormat 过，Vulkan 才能在上面建 swapchain。
+        pl.tomgirl.pylon.window.DisplaySdl.instance()
+            .setSurface(new yt.ren.astatine.window.VulkanSurface());
+
         Main.main(getObjectArray(new String[]{"--version", "CheatBreaker", "--assetIndex", "1.7.10", "--userProperties", "{}"}, strs));
     }
 }

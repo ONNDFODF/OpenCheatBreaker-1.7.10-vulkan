@@ -1,5 +1,7 @@
 package shadersmod.client;
 
+import yt.ren.astatine.compat.GLCompat;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -1927,7 +1929,7 @@ public class Shaders {
             saveShader(str, sb.toString());
         }
 
-        ARBShaderObjects.glShaderSourceARB(glCreateShaderObjectARB, sb);
+        GLCompat.glShaderSource(glCreateShaderObjectARB, sb);
         ARBShaderObjects.glCompileShaderARB(glCreateShaderObjectARB);
         if (GL20.glGetShaderi(glCreateShaderObjectARB, 35713) != 1) {
             SMCLog.severe("Error compiling vertex shader: " + str);
@@ -2132,7 +2134,7 @@ public class Shaders {
             saveShader(str, sb.toString());
         }
 
-        ARBShaderObjects.glShaderSourceARB(glCreateShaderObjectARB, sb);
+        GLCompat.glShaderSource(glCreateShaderObjectARB, sb);
         ARBShaderObjects.glCompileShaderARB(glCreateShaderObjectARB);
         if (GL20.glGetShaderi(glCreateShaderObjectARB, 35713) != 1) {
             SMCLog.severe("Error compiling fragment shader: " + str);
@@ -2507,7 +2509,7 @@ public class Shaders {
         int n = programsID[activeProgram];
         if (n != 0 && floatBuffer != null) {
             int glGetUniformLocationARB = ARBShaderObjects.glGetUniformLocationARB(n, str);
-            ARBShaderObjects.glUniformMatrix4ARB(glGetUniformLocationARB, flag, floatBuffer);
+            ARBShaderObjects.glUniformMatrix4fvARB(glGetUniformLocationARB, flag, floatBuffer);
             checkGLError(programNames[activeProgram], str);
         }
     }

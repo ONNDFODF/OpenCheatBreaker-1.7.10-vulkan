@@ -54,7 +54,6 @@ public final class VulkanBoot {
 		// 所以这里把 WGL 上下文整个销毁掉，窗口从此归 GDI 所有。
 		// 注意 DrawableGL / ContextGL 都是 LWJGL2 的包私有类，只能用反射碰。
 		try {
-			org.lwjgl.opengl.Display.releaseContext();
 			Object drawable = org.lwjgl.opengl.Display.getDrawable();
 			if (drawable != null) {
 				java.lang.reflect.Method getContext = drawable.getClass().getDeclaredMethod("getContext");

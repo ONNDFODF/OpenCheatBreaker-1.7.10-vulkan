@@ -1556,6 +1556,12 @@ public final class GLCompat {
 		normalArrayStride = stride > 0 ? stride : 3 * componentSize(type);
 	}
 
+	/** shadersmod 的 ShadersTess 走这条：法线是 float。 */
+	public static void glNormalPointer(int type, int stride, FloatBuffer buffer) {
+		normalArrayAddress = Memory.address(buffer) + (long) buffer.position() * 4L;
+		normalArrayStride = stride > 0 ? stride : 12;
+	}
+
 	public static void glDrawArrays(int mode, int first, int count) {
 		if (vertexArrayAddress == 0L || count <= 0) return;
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076); // GL_COLOR_ARRAY

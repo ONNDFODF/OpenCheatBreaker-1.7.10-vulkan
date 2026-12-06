@@ -47,19 +47,19 @@ public final class GluCompat {
 
 	/** {@code gluPerspective}：构造投影矩阵并乘进当前矩阵。 */
 	public static void gluPerspective(float fovy, float aspect, float zNear, float zFar) {
+		// 与 LWJGL2 的 GLU 一致：不做参数校验。调用方（EntityRenderer）在某些状态下会传 0 视场角，
+		// 原版照样算出一个退化矩阵继续画，这里也照样算 —— 抛异常会让整个渲染循环挂掉（实测崩在 EntityRenderer.render）。
 		float radians = (float) (fovy * Math.PI / 180.0);
-		float cotangent = (float) (Math.cos(radians) / Math.sin(radians));
-		if (fovy <= 0.0f || fovy >= 180.0f || aspect <= 0.0f || zNear <= 0.0f || zFar <= 0.0f) {
-			throw new IllegalArgumentException("gluPerspective: bad arguments");
-		}
+		float sine = (float) Math.sin(radians);
+		float cotangent = sine == 0.0f ? 0.0f : (float) (Math.cos(radians) / sine);
+		float depth = zFar - zNear;
 
 		float[] m = new float[16];
-		float depth = zFar - zNear;
-		m[0] = cotangent / aspect;
+		m[0] = aspect == 0.0f ? 0.0f : cotangent / aspect;
 		m[5] = cotangent;
-		m[10] = -(zFar + zNear) / depth;
+		m[10] = depth == 0.0f ? 0.0f : -(zFar + zNear) / depth;
 		m[11] = -1.0f;
-		m[14] = -2.0f * zFar * zNear / depth;
+		m[14] = depth == 0.0f ? 0.0f : -2.0f * zFar * zNear / depth;
 		GLCompat.glMultMatrixf(FloatBuffer.wrap(m));
 	}
 

@@ -1002,11 +1002,11 @@ public class RenderGlobal implements IWorldAccess {
             WorldRenderer worldRenderer = this.sortedWorldRenderers[i];
             if (worldRenderer.isWaitingOnOcclusionQuery) {
                 ((Buffer)this.occlusionResult).clear();
-                ARBOcclusionQuery.glGetQueryObjectuARB(worldRenderer.glOcclusionQuery, 34919, this.occlusionResult);
+                ARBOcclusionQuery.glGetQueryObjectuivARB(worldRenderer.glOcclusionQuery, 34919, this.occlusionResult);
                 if (this.occlusionResult.get(0) != 0) {
                     worldRenderer.isWaitingOnOcclusionQuery = false;
                     ((Buffer)this.occlusionResult).clear();
-                    ARBOcclusionQuery.glGetQueryObjectuARB(worldRenderer.glOcclusionQuery, 34918, this.occlusionResult);
+                    ARBOcclusionQuery.glGetQueryObjectuivARB(worldRenderer.glOcclusionQuery, 34918, this.occlusionResult);
                     if (!worldRenderer.isUpdating && !worldRenderer.needsBoxUpdate) {
                         boolean isVisible = worldRenderer.isVisible;
                         worldRenderer.isVisible = this.occlusionResult.get(0) > 0;

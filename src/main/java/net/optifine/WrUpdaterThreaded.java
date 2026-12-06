@@ -7,8 +7,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.Drawable;
-import org.lwjgl.opengl.Pbuffer;
-import org.lwjgl.opengl.PixelFormat;
 
 public class WrUpdaterThreaded implements IWrUpdater {
     /**
@@ -58,31 +56,14 @@ public class WrUpdaterThreaded implements IWrUpdater {
             throw new IllegalStateException("UpdateThread is already existing");
         }
 
-        try {
-            Pbuffer pbuffer = new Pbuffer(1, 1, new PixelFormat(), drawable);
-            this.updateThread = new WrUpdateThread(pbuffer);
-            this.updateThread.setPriority(1);
-            this.updateThread.start();
+        // Vulkan 后端（Astatine）没有 Pbuffer 离屏上下文：窗口与 GL 上下文由 pylon/SDL3 接管，
+        // 不再有 WGL 的 pbuffer 可以给后台线程 makeCurrent。
+        // 这里直接抛出去，WrUpdates.updateRenderers 的 catch 会把 wrUpdater 置空，
+        // 自动回退到原版单线程区块构建路径 —— 而 Vulkan 后端的区块构建本来就在 native 的多线程 mesher 里。
+        throw new IllegalStateException(
+            "multi-threaded chunk updates need a Pbuffer context, unavailable on the Vulkan backend");
+        // 原来的 Pbuffer 实现已删除（Vulkan 后端没有 WGL pbuffer）
 
-            // 握手：等后台线程报告 Pbuffer.makeCurrent() 到底成不成。
-            // 失败就抛出去，WrUpdates.updateRenderers 的 catch 会把 wrUpdater 置空，
-            // 自动回退到原版单线程路径，而不是带着坏上下文继续跑。
-            long deadline = System.currentTimeMillis() + CONTEXT_HANDSHAKE_TIMEOUT_MS;
-            while (!this.updateThread.contextChecked && System.currentTimeMillis() < deadline) {
-                Config.sleep(1L);
-            }
-
-            if (!this.updateThread.contextChecked || !this.updateThread.contextOk) {
-                this.updateThread.terminate();
-                this.updateThread = null;
-                throw new IllegalStateException("Pbuffer context unavailable on this driver, falling back to default chunk loading");
-            }
-
-            this.updateThread.pause();
-            return this.updateThread;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
     }
 
     public boolean isUpdateThread() {
