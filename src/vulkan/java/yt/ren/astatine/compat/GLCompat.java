@@ -1515,6 +1515,13 @@ public final class GLCompat {
 	}
 
 	public static void glVertexPointer(int size, int type, int stride, long pointer) {
+		// 这个重载来自 VBO 路径：pointer 是 VBO 内的偏移量（常见 0），不是内存地址。
+		// 我们没法从这里读到顶点数据，所以标记为"无顶点数组"，让 glDrawArrays 直接跳过，
+		// 否则会把偏移当地址去读 → EXCEPTION_ACCESS_VIOLATION（实测崩在 Memory.getFloat）。
+		if (pointer < 0x10000L) {
+			vertexArrayAddress = 0L;
+			return;
+		}
 		vertexArrayAddress = pointer;
 		vertexArraySize = size;
 		vertexArrayStride = stride > 0 ? stride : size * componentSize(type);
@@ -1563,7 +1570,7 @@ public final class GLCompat {
 	}
 
 	public static void glDrawArrays(int mode, int first, int count) {
-		if (vertexArrayAddress == 0L || count <= 0) return;
+		if (vertexArrayAddress < 0x10000L || count <= 0) return;
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076); // GL_COLOR_ARRAY
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075); // GL_NORMAL_ARRAY
 		long texCoords = texCoordArrayAddress[clientActiveTexture];
@@ -1599,7 +1606,7 @@ public final class GLCompat {
 	}
 
 	public static void glDrawElements(int mode, int count, int type, long indices) {
-		if (vertexArrayAddress == 0L || count <= 0) return;
+		if (vertexArrayAddress < 0x10000L || count <= 0) return;
 		int indexSize = componentSize(type);
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076);
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075);
