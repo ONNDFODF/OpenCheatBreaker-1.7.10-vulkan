@@ -539,6 +539,113 @@ public final class GL {
         }
     }
 
+    // ---- display lists: the fixed-function state a list's geometry was recorded with (see GLCompat.glCallList) ----
+    /*
+     * A display list replays the state it was compiled with, not the caller's. GLCompat records a list's geometry as GPU
+     * meshes, so without this the state at replay time is what a draw sees: a mod that turns GL_DEPTH_TEST off, records
+     * text, and turns it back on got its text depth tested against the world when the list was replayed later (the
+     * lyrics HUD dropping out from behind terrain). Frozen here per recorded draw, thawed with nothing but the
+     * differences, so a list whose draws agree with the caller's state costs a handful of reads and no commands.
+     */
+
+    /** The capabilities a display list freezes. GL_TEXTURE_2D is per unit, so it is kept apart. */
+    private static final int[] FROZEN_CAPS = {
+        0x0B71, // GL_DEPTH_TEST
+        0x0BE2, // GL_BLEND
+        0x0B44, // GL_CULL_FACE
+        0x3000, // GL_ALPHA_TEST
+        0x0B50, // GL_LIGHTING
+        0x0B60, // GL_FOG
+        0x8037, // GL_POLYGON_OFFSET_FILL
+        0x0B57, // GL_COLOR_MATERIAL
+        0x0BA1, // GL_NORMALIZE
+        0x803A, // GL_RESCALE_NORMAL
+    };
+
+    private static final int GL_TEXTURE_2D = 0x0DE1;
+
+    /** One frozen piece of the fixed-function state. */
+    public static final class Frozen {
+        final int caps;
+        final int[] blend;
+        final int depthFunction;
+        final int alphaFunction;
+        final int colorMask;
+        final int cullFace;
+        final int unit;
+        final boolean depthMask;
+        final boolean texture2D;
+        final float alphaReference;
+        final float[] color;
+
+        Frozen(int caps, int[] blend, int depthFunction, boolean depthMask, int alphaFunction, float alphaReference,
+                int colorMask, int cullFace, float[] color, int unit, boolean texture2D) {
+            this.caps = caps;
+            this.blend = blend;
+            this.depthFunction = depthFunction;
+            this.depthMask = depthMask;
+            this.alphaFunction = alphaFunction;
+            this.alphaReference = alphaReference;
+            this.colorMask = colorMask;
+            this.cullFace = cullFace;
+            this.color = color;
+            this.unit = unit;
+            this.texture2D = texture2D;
+        }
+
+        /** GL_DEPTH_TEST as it was when this piece was frozen (diagnostics: see GLCompat.frozenDepthDiffs). */
+        public boolean depthTest() {
+            return (caps & 1) != 0;
+        }
+    }
+
+    public static Frozen freezeState() {
+        int caps = 0;
+        for (int index = 0; index < FROZEN_CAPS.length; index++) {
+            if (isEnabled(FROZEN_CAPS[index])) caps |= 1 << index;
+        }
+        return new Frozen(caps, blendValues.clone(), depthFunctionValue, currentDepthMask, alphaFunctionValue,
+                          alphaReferenceValue, colorMaskValue, cullFaceValue, currentColor.clone(), unit,
+                          isEnabled(GL_TEXTURE_2D));
+    }
+
+    /** Makes {@code frozen} the current state, emitting only the differences. */
+    public static void thawState(Frozen frozen) {
+        if (frozen.unit != unit) activeTexture(frozen.unit);
+        int caps = 0;
+        for (int index = 0; index < FROZEN_CAPS.length; index++) {
+            if (isEnabled(FROZEN_CAPS[index])) caps |= 1 << index;
+        }
+        int diff = caps ^ frozen.caps;
+        for (int index = 0; index < FROZEN_CAPS.length; index++) {
+            if ((diff & (1 << index)) == 0) continue;
+            if ((frozen.caps & (1 << index)) != 0) enable(FROZEN_CAPS[index]);
+            else disable(FROZEN_CAPS[index]);
+        }
+        if (frozen.texture2D != isEnabled(GL_TEXTURE_2D)) {
+            if (frozen.texture2D) enable(GL_TEXTURE_2D);
+            else disable(GL_TEXTURE_2D);
+        }
+        if (frozen.blend[0] != blendValues[0] || frozen.blend[1] != blendValues[1] || frozen.blend[2] != blendValues[2]
+            || frozen.blend[3] != blendValues[3]) {
+            blendFunc(frozen.blend[0], frozen.blend[1], frozen.blend[2], frozen.blend[3]);
+        }
+        if (frozen.depthFunction != depthFunctionValue) depthFunc(frozen.depthFunction);
+        if (frozen.depthMask != currentDepthMask) depthMask(frozen.depthMask);
+        if (frozen.alphaFunction != alphaFunctionValue || frozen.alphaReference != alphaReferenceValue) {
+            alphaFunc(frozen.alphaFunction, frozen.alphaReference);
+        }
+        if (frozen.colorMask != colorMaskValue) {
+            colorMask((frozen.colorMask & 1) != 0, (frozen.colorMask & 2) != 0, (frozen.colorMask & 4) != 0,
+                      (frozen.colorMask & 8) != 0);
+        }
+        if (frozen.cullFace != cullFaceValue) cullFace(frozen.cullFace);
+        if (frozen.color[0] != currentColor[0] || frozen.color[1] != currentColor[1] || frozen.color[2] != currentColor[2]
+            || frozen.color[3] != currentColor[3]) {
+            color(frozen.color[0], frozen.color[1], frozen.color[2], frozen.color[3]);
+        }
+    }
+
     public static void matrixMode(int mode) {
         currentMatrixMode = mode;
         GLState.matrixMode(mode);
