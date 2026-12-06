@@ -343,8 +343,10 @@ public final class DeepGlow {
             return false;
         }
 
-        // glow 永远在 framebufferMc 内被调用，直接取它的句柄，省掉一次 glGetInteger（管线同步点）。
-        this.savedFbo = mc.getFramebuffer().framebufferObject;
+        // 用实际绑定查询，而不是 mc.getFramebuffer().framebufferObject：世界渲染阶段 MC 那个缓存
+        // 和 native 真正绑着的目标不一定是同一个，合成的 6 次加法就会叠到 mask 自己身上 ——
+        // 表现就是 glowStrength 调到 1.4（exposure 5.5、passes 6）也一点光晕都看不见。
+        this.savedFbo = GLCompat.glGetInteger(0x8CA6 /* GL_FRAMEBUFFER_BINDING */);
         this.savedViewport.clear();
         GLCompat.glGetInteger(GL11.GL_VIEWPORT, this.savedViewport);
 

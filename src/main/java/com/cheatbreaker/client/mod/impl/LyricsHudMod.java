@@ -80,6 +80,10 @@ public class LyricsHudMod extends AbstractMod {
 
     // [debug] 探针计数（歌词排查用，结案删）
     private int lyricProbeTick, lyricProbeHud, lyricProbeWorld, lyricProbeDraw, lyricProbeGlyph, lyricProbeLines;
+    /** [debug] 逐字 alpha 分布采样计数 */
+    private int lyricProbeAlpha;
+    /** [debug] 淡出层采样计数 */
+    private int lyricProbeFade;
 
     /* ---------------------------------------------------------------- */
     /*  设置（照搬 DangoMusic 的模块项）                                  */
@@ -702,8 +706,12 @@ public class LyricsHudMod extends AbstractMod {
                 this.indexChanges++;
 
                 if ((++this.indexProbe) <= 40) {
+                    String oldText = this.lastIndex >= 0 && lyrics.line(this.lastIndex) != null
+                        ? lyrics.line(this.lastIndex).getText() : "<none>";
+                    String newText = idx >= 0 && lyrics.line(idx) != null ? lyrics.line(idx).getText() : "<none>";
                     System.out.println("[lyrics] idx-change last=" + this.lastIndex + " -> " + idx + " pos=" + pos
-                        + " songPos=" + (long)this.songPos + " wasPaused=" + this.wasPaused + " resumed=" + resumed);
+                        + " songPos=" + (long)this.songPos + " wasPaused=" + this.wasPaused + " resumed=" + resumed
+                        + " OLD='" + oldText + "' NEW='" + newText + "' same=" + oldText.equals(newText));
                 }
 
                 this.wasPaused = false;
@@ -746,9 +754,10 @@ public class LyricsHudMod extends AbstractMod {
             if (this.glow.getBooleanValue() && glowAmount > 0.01F && this.deepGlow.available()
                 && (this.active != null || !this.fading.isEmpty())) {
                 try {
-                    // 1/2 而不是默认的 1/4：歌词是细笔画，1/4 画布上每个字只有 2~3 像素，
-                    // 再过一级降采样就只剩一个值 1~2 的糊斑，加法叠上去看不见。
-                    if (this.deepGlow.begin(2)) {
+                    // 和原版 DangoMusic（1.8.9 的 DeepGlow）一致用 1/4 画布：mask 320x180 → level0 160x90，
+                    // 合成时放大 8 倍，光晕又宽又柔。之前用 1/2（640x360 → level0 320x180，只放大 4 倍）
+                    // 光晕半径只有原版的一半，看着就是"没有发光"。
+                    if (this.deepGlow.begin()) {
                         this.glowPass = true;
 
                         try {
@@ -1114,7 +1123,8 @@ public class LyricsHudMod extends AbstractMod {
         if ((++lyricProbeDraw % 60) == 0) {
             System.out.println("[lyrics] drawOne alphaMul=" + alphaMul + " dist=" + (int)len + " lines=" + f.lines.size()
                 + " scale=" + s + " rgb=" + Integer.toHexString(this.textRgb()) + " cam=" + (int)camX + "," + (int)camY + ","
-                + (int)camZ + " at=" + (int)f.x + "," + (int)f.y + "," + (int)f.z + " lifted=" + lift);
+                + (int)camZ + " at=" + (int)f.x + "," + (int)f.y + "," + (int)f.z + " lifted=" + lift
+                + " fadeAge=" + (f.fadeStartNanos == 0L ? -1L : (System.nanoTime() - f.fadeStartNanos) / 1000000L));
         }
         GLCompat.glPushMatrix();
         GLCompat.glTranslated(rx, ry + lift, rz);
@@ -1144,6 +1154,12 @@ public class LyricsHudMod extends AbstractMod {
             if (a <= 0.0F) {
                 remove.add(f);
                 continue;
+            }
+
+            // [debug] 淡出层：真正的时长（毫秒）+ t + 当前乘数，用来判断"灰字"是不是这一句
+            if ((++this.lyricProbeFade % 20) == 0) {
+                System.out.println("[lyrics] fade age=" + (now - f.fadeStartNanos) / 1000000L + "ms t=" + t + " a=" + a
+                    + " fading=" + this.fading.size() + " text='" + (f.lines.isEmpty() ? "" : f.lines.get(0)) + "'");
             }
 
             this.drawOne(f, pos, a, t * 0.4F);
@@ -1329,6 +1345,44 @@ public class LyricsHudMod extends AbstractMod {
 
         if (glyphs.isEmpty()) {
             return;
+        }
+
+        // [debug] 逐字 alpha 分布：判断"灰"到底是 ①还没到时间 ②淡入中 ③整句淡出 ④渲染真的压暗了
+        if ((++this.lyricProbeAlpha % 40) == 0) {
+            float lo = 1.0F, hi = 0.0F, sum = 0.0F;
+            int dim = 0;
+
+            for (Glyph g : glyphs) {
+                lo = Math.min(lo, g.a);
+                hi = Math.max(hi, g.a);
+                sum += g.a;
+
+                if (g.a < 0.995F) {
+                    dim++;
+                }
+            }
+
+            StringBuilder times = new StringBuilder();
+
+            if (charTimes == null) {
+                times.append("null");
+            } else {
+                times.append('[');
+
+                for (int i = 0; i < Math.min(10, charTimes.length); i++) {
+                    if (i > 0) {
+                        times.append(',');
+                    }
+
+                    times.append(charTimes[i]);
+                }
+
+                times.append("] n=").append(charTimes.length);
+            }
+
+            System.out.println("[lyrics] alpha n=" + glyphs.size() + " min=" + lo + " avg=" + (sum / glyphs.size())
+                + " max=" + hi + " dim=" + dim + " mul=" + alphaMul + " elapsed=" + elapsedMs + " reveal=" + revealMs
+                + " times=" + times);
         }
 
         int seed = lines.hashCode();
