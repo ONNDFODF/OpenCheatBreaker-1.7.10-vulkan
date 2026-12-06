@@ -1482,6 +1482,8 @@ public final class GLCompat {
 	// 光照贴图作为全局状态由 GL.overlay / OpenGlHelper 走的独立命令传下去。
 
 	private static long vertexArrayAddress;
+	/** 顶点数组那块 buffer 的总字节数；用来判断 first/count 是顶点索引还是字节偏移。 */
+	private static long vertexArrayBytes;
 	private static int vertexArraySize = 3;
 	private static int vertexArrayStride;
 	private static long colorArrayAddress;
@@ -1510,6 +1512,7 @@ public final class GLCompat {
 
 	public static void glVertexPointer(int size, int stride, FloatBuffer buffer) {
 		vertexArrayAddress = Memory.address(buffer) + (long) buffer.position() * 4L;
+		vertexArrayBytes = (long) buffer.capacity() * 4L;
 		vertexArraySize = size;
 		vertexArrayStride = stride > 0 ? stride : size * 4;
 	}
@@ -1569,8 +1572,30 @@ public final class GLCompat {
 		normalArrayStride = stride > 0 ? stride : 12;
 	}
 
+	private static int drawArrayCalls;
+
 	public static void glDrawArrays(int mode, int first, int count) {
 		if (vertexArrayAddress < 0x10000L || count <= 0) return;
+		if (drawArrayCalls++ < 24) {
+			System.out.println("[glDrawArrays] mode=" + mode + " first=" + first + " count=" + count
+				+ " addr=0x" + Long.toHexString(vertexArrayAddress) + " stride=" + vertexArrayStride
+				+ " size=" + vertexArraySize);
+		}
+		// first/count 的两种来源：
+		//   Tessellator.draw()          → 顶点索引（first=0, count=vertexCount）
+		//   OptiFine 的 draw(int,int)   → **字节偏移**（n*4 / n3*4）
+		// 后者当顶点索引用会让 address + first*stride 飞出缓冲区、读堆外内存直接崩 JVM
+		// （实测 EXCEPTION_ACCESS_VIOLATION 在 Memory.getFloat）。所以按总字节数判断：
+		// 顶点索引算出的范围超过 buffer 时，认定它们是字节偏移，换算回顶点；仍超界就整段放弃。
+		if (first < 0) first = 0;
+		int stride = vertexArrayStride > 0 ? vertexArrayStride : 32;
+		if (vertexArrayBytes > 0L) {
+			if ((long) (first + count) * stride > vertexArrayBytes) {
+				first /= 32;
+				count /= 32;
+				if ((long) (first + count) * stride > vertexArrayBytes) return;
+			}
+		}
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076); // GL_COLOR_ARRAY
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075); // GL_NORMAL_ARRAY
 		long texCoords = texCoordArrayAddress[clientActiveTexture];
@@ -1606,7 +1631,8 @@ public final class GLCompat {
 	}
 
 	public static void glDrawElements(int mode, int count, int type, long indices) {
-		if (vertexArrayAddress < 0x10000L || count <= 0) return;
+		// 与 glVertexPointer(int,int,int,long) 同理：indices 是 VBO 偏移（常见 0），不是内存地址
+		if (vertexArrayAddress < 0x10000L || count <= 0 || indices < 0x10000L) return;
 		int indexSize = componentSize(type);
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076);
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075);
