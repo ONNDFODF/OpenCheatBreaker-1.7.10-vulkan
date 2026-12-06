@@ -1468,21 +1468,21 @@ public final class GLCompat {
 		}
 	}
 
-	// ---- 顶点数组（Tessellator 的 VBO 路径）----
+	// ---- 椤剁偣鏁扮粍锛圱essellator 鐨?VBO 璺緞锛?---
 	//
-	// 1.7.10 的 Tessellator.draw() 不走 glBegin/glVertex，而是把每个顶点打包成 32 字节、
-	// 用 glVertexPointer/glTexCoordPointer/glColorPointer/glNormalPointer 指到同一块堆外内存的不同偏移，
-	// 最后 glDrawArrays 一次画完：
+	// 1.7.10 鐨?Tessellator.draw() 涓嶈蛋 glBegin/glVertex锛岃€屾槸鎶婃瘡涓《鐐规墦鍖呮垚 32 瀛楄妭銆?
+	// 鐢?glVertexPointer/glTexCoordPointer/glColorPointer/glNormalPointer 鎸囧埌鍚屼竴鍧楀爢澶栧唴瀛樼殑涓嶅悓鍋忕Щ锛?
+	// 鏈€鍚?glDrawArrays 涓€娆＄敾瀹岋細
 	//   0  xyz  (float x3)   12  uv (float x2)   20  color (byte x4)
 	//   24 normal (byte x3)  28 lightmap uv (short x2)
-	// 这里把这套数组读出来，逐顶点喂回 immediate 路径（vertex()），
-	// 于是 VBO 和 glBegin 两条路共用同一套状态与命令流，画出来的东西完全一致。
+	// 杩欓噷鎶婅繖濂楁暟缁勮鍑烘潵锛岄€愰《鐐瑰杺鍥?immediate 璺緞锛坴ertex()锛夛紝
+	// 浜庢槸 VBO 鍜?glBegin 涓ゆ潯璺叡鐢ㄥ悓涓€濂楃姸鎬佷笌鍛戒护娴侊紝鐢诲嚭鏉ョ殑涓滆タ瀹屽叏涓€鑷淬€?
 	//
-	// lightmap（28 处的那对 short）和 immediate 路径一样处理：GLCompat 的顶点格式里没有逐顶点 lightmap，
-	// 光照贴图作为全局状态由 GL.overlay / OpenGlHelper 走的独立命令传下去。
+	// lightmap锛?8 澶勭殑閭ｅ short锛夊拰 immediate 璺緞涓€鏍峰鐞嗭細GLCompat 鐨勯《鐐规牸寮忛噷娌℃湁閫愰《鐐?lightmap锛?
+	// 鍏夌収璐村浘浣滀负鍏ㄥ眬鐘舵€佺敱 GL.overlay / OpenGlHelper 璧扮殑鐙珛鍛戒护浼犱笅鍘汇€?
 
 	private static long vertexArrayAddress;
-	/** 顶点数组那块 buffer 的总字节数；用来判断 first/count 是顶点索引还是字节偏移。 */
+	/** 椤剁偣鏁扮粍閭ｅ潡 buffer 鐨勬€诲瓧鑺傛暟锛涚敤鏉ュ垽鏂?first/count 鏄《鐐圭储寮曡繕鏄瓧鑺傚亸绉汇€?*/
 	private static long vertexArrayBytes;
 	private static int vertexArraySize = 3;
 	private static int vertexArrayStride;
@@ -1519,9 +1519,9 @@ public final class GLCompat {
 	}
 
 	public static void glVertexPointer(int size, int type, int stride, long pointer) {
-		// 这个重载来自 VBO 路径：pointer 是 VBO 内的偏移量（常见 0），不是内存地址。
-		// 我们没法从这里读到顶点数据，所以标记为"无顶点数组"，让 glDrawArrays 直接跳过，
-		// 否则会把偏移当地址去读 → EXCEPTION_ACCESS_VIOLATION（实测崩在 Memory.getFloat）。
+		// 杩欎釜閲嶈浇鏉ヨ嚜 VBO 璺緞锛歱ointer 鏄?VBO 鍐呯殑鍋忕Щ閲忥紙甯歌 0锛夛紝涓嶆槸鍐呭瓨鍦板潃銆?
+		// 鎴戜滑娌℃硶浠庤繖閲岃鍒伴《鐐规暟鎹紝鎵€浠ユ爣璁颁负"鏃犻《鐐规暟缁?锛岃 glDrawArrays 鐩存帴璺宠繃锛?
+		// 鍚﹀垯浼氭妸鍋忕Щ褰撳湴鍧€鍘昏 鈫?EXCEPTION_ACCESS_VIOLATION锛堝疄娴嬪穿鍦?Memory.getFloat锛夈€?
 		if (pointer < 0x10000L) {
 			vertexArrayAddress = 0L;
 			return;
@@ -1559,7 +1559,7 @@ public final class GLCompat {
 	}
 
 	public static void glNormalPointer(int stride, ByteBuffer buffer) {
-		// Tessellator 传的是 3 个有符号 byte；步长为 0 时按紧排的 3 字节算
+		// Tessellator 浼犵殑鏄?3 涓湁绗﹀彿 byte锛涙闀夸负 0 鏃舵寜绱ф帓鐨?3 瀛楄妭绠?
 		normalArrayAddress = Memory.address(buffer) + buffer.position();
 		normalArrayStride = stride > 0 ? stride : 3;
 	}
@@ -1569,27 +1569,45 @@ public final class GLCompat {
 		normalArrayStride = stride > 0 ? stride : 3 * componentSize(type);
 	}
 
-	/** shadersmod 的 ShadersTess 走这条：法线是 float。 */
+	/** shadersmod 鐨?ShadersTess 璧拌繖鏉★細娉曠嚎鏄?float銆?*/
 	public static void glNormalPointer(int type, int stride, FloatBuffer buffer) {
 		normalArrayAddress = Memory.address(buffer) + (long) buffer.position() * 4L;
 		normalArrayStride = stride > 0 ? stride : 12;
 	}
 
+	private static int probed;
+
+	/** 诊断用：可疑的顶点数组绘制连调用栈一起打出来，定位越界读来源。 */
+	private static void probeDraw(String name, int mode, int first, int count) {
+		if (probed >= 400) return;   // 记录前 400 次，崩溃前最后几条就是元凶
+		probed++;
+		int unit = clientActiveTexture;
+		System.out.println("[probe] " + name + " mode=" + mode + " first=" + first + " count=" + count
+			+ " stride=" + vertexArrayStride + " bytes=" + vertexArrayBytes + " size=" + vertexArraySize
+			+ " vertAddr=0x" + Long.toHexString(vertexArrayAddress)
+			+ " texAddr=0x" + Long.toHexString(texCoordArrayAddress[unit])
+			+ " texStride=" + texCoordArrayStride[unit] + " texBytes=" + texCoordArrayBytes[unit]
+			+ " unit=" + unit);
+		new Throwable("caller of " + name).printStackTrace(System.out);
+	}
+
 	private static int drawArrayCalls;
 
 	public static void glDrawArrays(int mode, int first, int count) {
+
+		probeDraw("glDrawArrays", mode, first, count);
 		if (vertexArrayAddress < 0x10000L || count <= 0) return;
 		if (drawArrayCalls++ < 24) {
 			System.out.println("[glDrawArrays] mode=" + mode + " first=" + first + " count=" + count
 				+ " addr=0x" + Long.toHexString(vertexArrayAddress) + " stride=" + vertexArrayStride
 				+ " size=" + vertexArraySize);
 		}
-		// first/count 的两种来源：
-		//   Tessellator.draw()          → 顶点索引（first=0, count=vertexCount）
-		//   OptiFine 的 draw(int,int)   → **字节偏移**（n*4 / n3*4）
-		// 后者当顶点索引用会让 address + first*stride 飞出缓冲区、读堆外内存直接崩 JVM
-		// （实测 EXCEPTION_ACCESS_VIOLATION 在 Memory.getFloat）。所以按总字节数判断：
-		// 顶点索引算出的范围超过 buffer 时，认定它们是字节偏移，换算回顶点；仍超界就整段放弃。
+		// first/count 鐨勪袱绉嶆潵婧愶細
+		//   Tessellator.draw()          鈫?椤剁偣绱㈠紩锛坒irst=0, count=vertexCount锛?
+		//   OptiFine 鐨?draw(int,int)   鈫?**瀛楄妭鍋忕Щ**锛坣*4 / n3*4锛?
+		// 鍚庤€呭綋椤剁偣绱㈠紩鐢ㄤ細璁?address + first*stride 椋炲嚭缂撳啿鍖恒€佽鍫嗗鍐呭瓨鐩存帴宕?JVM
+		// 锛堝疄娴?EXCEPTION_ACCESS_VIOLATION 鍦?Memory.getFloat锛夈€傛墍浠ユ寜鎬诲瓧鑺傛暟鍒ゆ柇锛?
+		// 椤剁偣绱㈠紩绠楀嚭鐨勮寖鍥磋秴杩?buffer 鏃讹紝璁ゅ畾瀹冧滑鏄瓧鑺傚亸绉伙紝鎹㈢畻鍥為《鐐癸紱浠嶈秴鐣屽氨鏁存鏀惧純銆?
 		if (first < 0) first = 0;
 		int stride = vertexArrayStride > 0 ? vertexArrayStride : 32;
 		if (vertexArrayBytes > 0L) {
@@ -1636,9 +1654,10 @@ public final class GLCompat {
 	}
 
 	public static void glDrawElements(int mode, int count, int type, long indices) {
-		// 与 glVertexPointer(int,int,int,long) 同理：indices 是 VBO 偏移（常见 0），不是内存地址
+		probeDraw("glDrawElements", mode, 0, count);
+		// 涓?glVertexPointer(int,int,int,long) 鍚岀悊锛歩ndices 鏄?VBO 鍋忕Щ锛堝父瑙?0锛夛紝涓嶆槸鍐呭瓨鍦板潃
 		if (vertexArrayAddress < 0x10000L || count <= 0 || indices < 0x10000L) return;
-		// 与 glDrawArrays 同理：顶点数组的读取范围不能超出 buffer，否则读堆外内存直接崩 JVM
+		// 涓?glDrawArrays 鍚岀悊锛氶《鐐规暟缁勭殑璇诲彇鑼冨洿涓嶈兘瓒呭嚭 buffer锛屽惁鍒欒鍫嗗鍐呭瓨鐩存帴宕?JVM
 		int elementStride = vertexArrayStride > 0 ? vertexArrayStride : 32;
 		if (vertexArrayBytes > 0L && (long) count * elementStride > vertexArrayBytes) return;
 		int indexSize = componentSize(type);
@@ -1697,54 +1716,54 @@ public final class GLCompat {
 		}
 	}
 
-	// ---- 固定管线残留：Vulkan 后端没有对应概念，记录状态或直接忽略 ----
+	// ---- 鍥哄畾绠＄嚎娈嬬暀锛歏ulkan 鍚庣娌℃湁瀵瑰簲姒傚康锛岃褰曠姸鎬佹垨鐩存帴蹇界暐 ----
 
 	public static void glFinish() {
-		// 把命令流立即交给 native（等价于等 GPU 画完当前内容）
+		// 鎶婂懡浠ゆ祦绔嬪嵆浜ょ粰 native锛堢瓑浠蜂簬绛?GPU 鐢诲畬褰撳墠鍐呭锛?
 		Native.flush();
 	}
 
 	public static void glHint(int target, int mode) {
-		// 提示类的，无 Vulkan 等价物
+		// 鎻愮ず绫荤殑锛屾棤 Vulkan 绛変环鐗?
 	}
 
 	public static void glPointSize(float size) {
-		// 1.7.10 的点精灵走 GL_POINTS，本渲染器按 quad 画；尺寸由顶点决定
+		// 1.7.10 鐨勭偣绮剧伒璧?GL_POINTS锛屾湰娓叉煋鍣ㄦ寜 quad 鐢伙紱灏哄鐢遍《鐐瑰喅瀹?
 	}
 
 	public static void glLineStipple(int factor, short pattern) {
-		// 虚线为固定管线特性；Vulkan 后端画实线
+		// 铏氱嚎涓哄浐瀹氱绾跨壒鎬э紱Vulkan 鍚庣鐢诲疄绾?
 	}
 
 	public static void glAccum(int op, float value) {
-		// 累积缓冲：MotionBlurMod 用，Vulkan 后端没有累积缓冲
+		// 绱Н缂撳啿锛歁otionBlurMod 鐢紝Vulkan 鍚庣娌℃湁绱Н缂撳啿
 	}
 
 	public static void glTexEnvi(int target, int name, int value) {
-		// 纹理环境（GL_MODULATE/GL_REPLACE 等）：本渲染器的 fixed_function 着色器固定用 modulate
+		// 绾圭悊鐜锛圙L_MODULATE/GL_REPLACE 绛夛級锛氭湰娓叉煋鍣ㄧ殑 fixed_function 鐫€鑹插櫒鍥哄畾鐢?modulate
 	}
 
 	private static final java.util.Set<Integer> COMPILED_SHADERS = new java.util.HashSet<>();
 
 	public static void glCompileShader(int shader) {
-		// 真正的翻译与编译在 glLinkProgram 里做（CustomProgram.link → native programCreate）；
-		// 这里只记下"编译过"，让 glGetShaderi(COMPILE_STATUS) 的回读与之一致。
+		// 鐪熸鐨勭炕璇戜笌缂栬瘧鍦?glLinkProgram 閲屽仛锛圕ustomProgram.link 鈫?native programCreate锛夛紱
+		// 杩欓噷鍙涓?缂栬瘧杩?锛岃 glGetShaderi(COMPILE_STATUS) 鐨勫洖璇讳笌涔嬩竴鑷淬€?
 		COMPILED_SHADERS.add(shader);
 	}
 
 	public static int glGetAttribLocation(int program, CharSequence name) {
-		// 自定义 GLSL 程序在本分支不可用（CustomProgram.link 恒失败），所以没有顶点属性位置
+		// 鑷畾涔?GLSL 绋嬪簭鍦ㄦ湰鍒嗘敮涓嶅彲鐢紙CustomProgram.link 鎭掑け璐ワ級锛屾墍浠ユ病鏈夐《鐐瑰睘鎬т綅缃?
 		return -1;
 	}
 
 	public static void glGenerateMipmap(int target) {
-		// mipmap 由 native 在 textureUpload 时按 MAX_LEVEL/过滤参数自行生成
+		// mipmap 鐢?native 鍦?textureUpload 鏃舵寜 MAX_LEVEL/杩囨护鍙傛暟鑷鐢熸垚
 	}
 
-	// ---- Buffer 重载：1.7.10 里同一批调用有的传 IntBuffer 有的传 ByteBuffer/FloatBuffer ----
+	// ---- Buffer 閲嶈浇锛?.7.10 閲屽悓涓€鎵硅皟鐢ㄦ湁鐨勪紶 IntBuffer 鏈夌殑浼?ByteBuffer/FloatBuffer ----
 
 	public static void glBufferData(int target, java.nio.Buffer data, int usage) {
-		// VBO 数据目前只记大小；顶点数据由 glDrawArrays 走 client-state 数组那条路读原内存
+		// VBO 鏁版嵁鐩墠鍙澶у皬锛涢《鐐规暟鎹敱 glDrawArrays 璧?client-state 鏁扮粍閭ｆ潯璺鍘熷唴瀛?
 		glBufferData(target, bufferBytes(data), usage);
 	}
 
@@ -1775,9 +1794,9 @@ public final class GLCompat {
 		return remaining;
 	}
 
-	// ---- FBO 的 draw/read buffer 与 GL 3.0 的扩展枚举 ----
-	// 本渲染器的 fixed_function 只写一个颜色附件、读回目标也只有一个，所以这些是记录性的；
-	// glGetStringi 供 OptiFine 查扩展列表，只有第 0 项有值（就是 GLCapabilities 报的那串）。
+	// ---- FBO 鐨?draw/read buffer 涓?GL 3.0 鐨勬墿灞曟灇涓?----
+	// 鏈覆鏌撳櫒鐨?fixed_function 鍙啓涓€涓鑹查檮浠躲€佽鍥炵洰鏍囦篃鍙湁涓€涓紝鎵€浠ヨ繖浜涙槸璁板綍鎬х殑锛?
+	// glGetStringi 渚?OptiFine 鏌ユ墿灞曞垪琛紝鍙湁绗?0 椤规湁鍊硷紙灏辨槸 GLCapabilities 鎶ョ殑閭ｄ覆锛夈€?
 
 	public static void glDrawBuffer(int mode) {
 	}

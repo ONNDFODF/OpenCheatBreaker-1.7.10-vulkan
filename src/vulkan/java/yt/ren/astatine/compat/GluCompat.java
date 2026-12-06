@@ -1,5 +1,9 @@
 package yt.ren.astatine.compat;
 
+import yt.ren.astatine.render.GL;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
@@ -13,6 +17,22 @@ import java.nio.IntBuffer;
  * <p>矩阵一律按 OpenGL 的列主序（{@code m[col * 4 + row]}），与 {@code glMultMatrixf} 一致。
  */
 public final class GluCompat {
+	private static final int DIRECT_MATRIX_BYTES = 16 * 4;
+
+	/**
+	 * 转成 direct FloatBuffer。
+	 *
+	 * <p>关键：GLCompat.glMultMatrixf 会把 buffer 的 native 地址交给 GLState 去读矩阵，
+	 * 而 {@code FloatBuffer.wrap(float[])} 是堆上的 buffer，没有 native 地址（Memory.address 得到 0），
+	 * 结果就是 GLState 从地址 0 读 float → EXCEPTION_ACCESS_VIOLATION
+	 * （实测：只有进世界后 EntityRenderer 调 gluPerspective 时才崩）。
+	 */
+	private static FloatBuffer direct(float[] values) {
+		ByteBuffer bytes = ByteBuffer.allocateDirect(DIRECT_MATRIX_BYTES).order(ByteOrder.nativeOrder());
+		FloatBuffer buffer = bytes.asFloatBuffer();
+		buffer.put(values).flip();
+		return buffer;
+	}
 	private static final int GL_NO_ERROR = 0;
 	private static final int GL_INVALID_ENUM = 1280;
 	private static final int GL_INVALID_VALUE = 1281;
@@ -47,6 +67,14 @@ public final class GluCompat {
 
 	/** {@code gluPerspective}：构造投影矩阵并乘进当前矩阵。 */
 	public static void gluPerspective(float fovy, float aspect, float zNear, float zFar) {
+		// 直接交给渲染器的原生透视路径（GLState.perspective + op::PERSPECTIVE → native 的 mat4::perspective）。
+		// 早先这里是自己算一个 16 float 再 glMultMatrixf，矩阵数值虽然一样，但 native 的视锥是用
+		// state.projection 算的，两套路径一旦不一致就会把几乎所有区块判为"不可见"
+		// （实测症状：terrain debug 里 visible=1，队列里 10000 个区块一个都不派发）。
+		GL.perspective(fovy, aspect, zNear, zFar);
+		if (true) {
+			return;
+		}
 		// 与 LWJGL2 的 GLU 一致：不做参数校验。调用方（EntityRenderer）在某些状态下会传 0 视场角，
 		// 原版照样算出一个退化矩阵继续画，这里也照样算 —— 抛异常会让整个渲染循环挂掉（实测崩在 EntityRenderer.render）。
 		float radians = (float) (fovy * Math.PI / 180.0);
@@ -60,7 +88,7 @@ public final class GluCompat {
 		m[10] = depth == 0.0f ? 0.0f : -(zFar + zNear) / depth;
 		m[11] = -1.0f;
 		m[14] = depth == 0.0f ? 0.0f : -2.0f * zFar * zNear / depth;
-		GLCompat.glMultMatrixf(FloatBuffer.wrap(m));
+		GLCompat.glMultMatrixf(direct(m));
 	}
 
 	/** {@code gluLookAt}：构造视图矩阵并乘进当前矩阵。 */
@@ -86,7 +114,7 @@ public final class GluCompat {
 		m[13] = -(up[0] * eyeX + up[1] * eyeY + up[2] * eyeZ);
 		m[14] = forward[0] * eyeX + forward[1] * eyeY + forward[2] * eyeZ;
 		m[15] = 1.0f;
-		GLCompat.glMultMatrixf(FloatBuffer.wrap(m));
+		GLCompat.glMultMatrixf(direct(m));
 	}
 
 	/** {@code gluProject}：物体坐标 → 窗口坐标。返回 false 表示点在视锥外侧（与 GLU 一致）。 */

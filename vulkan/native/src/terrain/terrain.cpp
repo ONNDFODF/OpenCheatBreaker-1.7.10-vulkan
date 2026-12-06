@@ -299,7 +299,11 @@ namespace at::terrain {
 
     void Terrain::reset(Section &section, i32 x, i32 y, i32 z) {
         GraphNode &node = graphNodes[slotIndex(section)];
-        node = GraphNode{.visibility = 0, .x = x, .z = z, .y = static_cast<u8>(y), .state = graph::VALID};
+        // 初值必须是"全可见"，不能是 0。可见性是 6x6 的方向位图（见 culling.cpp 的 straightBit），
+        // BFS 用 connections() 按位推进；全 0 意味着从起点一步都走不出去，于是 visibleSlots 只剩相机自己，
+        // schedule 永远派发 0 个区块，compiled 永远是 0，visibility 也就永远得不到更新 —— 死锁。
+        // 真正的遮挡信息由 buildCaptured 在第一次 deliver 时写回（见下方 node.visibility = result.visibility）。
+        node = GraphNode{.visibility = ALL_VISIBLE, .x = x, .z = z, .y = static_cast<u8>(y), .state = graph::VALID};
         graphVersion++;
         listDirty = true;
         releaseGeometry(section);

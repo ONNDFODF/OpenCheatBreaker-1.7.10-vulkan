@@ -45,6 +45,7 @@ public final class TerrainRenderer {
 	private static double frameNanos = 4_000_000.0;
 	private static double buildNanos = 2_000_000.0;
 	private static int frame;
+	private static int debugTick;
 
 	private TerrainRenderer() {
 	}
@@ -69,6 +70,7 @@ public final class TerrainRenderer {
 			tablesReady = true;
 		}
 		Native.terrainConfigure(viewDistance);
+		System.out.println("[terrain] reloaded: viewDistance=" + viewDistance);
 	}
 
 	/**
@@ -103,6 +105,7 @@ public final class TerrainRenderer {
 	/** 每帧一次：更新相机、让 native 排出待建清单、按帧预算构建并上传。 */
 	public static void setup(Entity camera, float tickDelta) {
 		if (world == null || camera == null) {
+			if (debugTick++ % 600 == 0) System.out.println("[terrain] setup skipped: world=" + world + " camera=" + camera);
 			return;
 		}
 		long now = System.nanoTime();
@@ -124,6 +127,9 @@ public final class TerrainRenderer {
 		int affordable = (int) Math.max(1L, (long) (budgetNanos() / buildNanos));
 		int wanted = Math.min(affordable, SCHEDULE_ENTRIES);
 		int count = Native.terrainSchedule(scheduled, wanted);
+		if (debugTick++ % 120 == 0) {
+			System.out.println("[terrain] wanted=" + wanted + " scheduled=" + count + " visible=" + Native.terrainVisibleCount() + " debug=" + Native.terrainDebug());
+		}
 		boolean urgent = false;
 		long deadline = System.nanoTime() + budgetNanos();
 		for (int i = 0; i < count; i++) {
