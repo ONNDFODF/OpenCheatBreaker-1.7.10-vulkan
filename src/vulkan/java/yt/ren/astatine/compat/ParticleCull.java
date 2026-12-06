@@ -90,6 +90,17 @@ public final class ParticleCull {
 	private static double radius = RADIUS;
 	private static boolean active;
 
+	// ---- 同种粒子上限（ParticlesMod → General Particles → Particle Limit Per Type）----
+	/** {@code -Dastatine.particle.limit=N} 覆盖 mod 设置；-1 = 没设。 */
+	private static final int LIMIT_PROPERTY = limitProperty();
+	/** 每种粒子当前存活数，每 tick 由 {@link #rebuildCounts} 重建（只在设了上限时才维护）。 */
+	private static final java.util.HashMap<Class<?>, Integer> COUNTS = new java.util.HashMap<>();
+	/** 一次雨/一次爆炸的粒子都是同一个 class 挨着来，这个一步缓存省掉绝大部分查表。 */
+	private static Class<?> lastType;
+	private static int lastTypeCount;
+	private static long blocked;
+	private static long winBlocked;
+
 	// ---- section 网格 ----
 	/**
 	 * 可见 section 的**位图**：每个 section 一位。65×65×16 个 cell 只占 8.5KB。
@@ -139,6 +150,96 @@ public final class ParticleCull {
 	/** 当前是否生效：属性没强制关，且 mod 里开着。 */
 	public static boolean isEnabled() {
 		return !FORCED_OFF && userEnabled();
+	}
+
+	// ---- 同种粒子上限 ----
+
+	private static int limitProperty() {
+		String value = System.getProperty("astatine.particle.limit");
+		if (value == null) {
+			return -1;
+		}
+		try {
+			int parsed = Integer.parseInt(value.trim());
+			return Math.max(0, parsed);
+		} catch (NumberFormatException bad) {
+			return -1;
+		}
+	}
+
+	/** 同种粒子上限，0 = 不限。属性优先（测试用），否则读 mod 设置，读不到按不限。 */
+	public static int limit() {
+		if (LIMIT_PROPERTY >= 0) {
+			return LIMIT_PROPERTY;
+		}
+		try {
+			com.cheatbreaker.client.mod.impl.ParticlesMod mod = com.cheatbreaker.client.CheatBreaker.getInstance().getModManager().particlesMod;
+			if (mod == null || mod.particleLimit == null) {
+				return 0;
+			}
+			return Math.max(0, mod.particleLimit.getIntValue());
+		} catch (Throwable ignored) {
+			return 0;
+		}
+	}
+
+	/**
+	 * 生成时拦截：这种粒子已经到上限就不进列表（不占内存、不 tick、也不画）。
+	 *
+	 * <p>按 {@code getClass()} 分类。1.7.10 里刷量大的都是独立 class（雨 {@code EntityRainFX}、
+	 * 爆炸 {@code EntityExplodeFX}/{@code EntityHugeExplodeFX}、烟 {@code EntitySmokeFX}、
+	 * 药水 {@code EntitySpellParticleFX}、挖掘 {@code EntityDiggingFX} 等），够用。唯一"过严"的
+	 * 是红石粉 {@code EntityReddustFX}（颜色靠构造参数）和 {@code EntityCrit2FX}（crit/magicCrit 同
+	 * class）—— 这两类本来就不是刷量来源，归成一类可以接受。
+	 *
+	 * @return true = 放行
+	 */
+	public static boolean admit(net.minecraft.client.particle.EntityFX particle) {
+		int limit = limit();
+		if (limit <= 0) {
+			return true;
+		}
+		Class<?> type = particle.getClass();
+		int current = type == lastType ? lastTypeCount : countOf(type);
+		if (current >= limit) {
+			blocked++;
+			winBlocked++;
+			return false;
+		}
+		lastType = type;
+		lastTypeCount = current + 1;
+		COUNTS.put(type, current + 1);
+		return true;
+	}
+
+	private static int countOf(Class<?> type) {
+		Integer count = COUNTS.get(type);
+		return count == null ? 0 : count;
+	}
+
+	/**
+	 * 每 tick 重建一次「每种粒子当前存活数」（{@code EffectRenderer.updateEffects} 末尾调）。
+	 * 只在设了上限时才真的数；上限为 0 时整段跳过，成本为零。
+	 *
+	 * <p>两次重建之间的新增会即时累加，两次重建之间的移除（老死）不会立刻减 —— 所以计数只会
+	 * 略微偏高，下一 tick 自动归位，不会放过超额粒子。
+	 */
+	public static void rebuildCounts(java.util.List[] layers) {
+		if (limit() <= 0) {
+			return;
+		}
+		COUNTS.clear();
+		lastType = null;
+		for (java.util.List layer : layers) {
+			if (layer == null) {
+				continue;
+			}
+			for (Object entry : layer) {
+				Class<?> type = entry.getClass();
+				Integer count = COUNTS.get(type);
+				COUNTS.put(type, count == null ? 1 : count + 1);
+			}
+		}
 	}
 
 	/**
@@ -408,7 +509,9 @@ public final class ParticleCull {
 			+ " scan=" + fmt(winScanNanos / frames / 1e3) + "us"
 			+ " stamp=" + fmt(winStampNanos / frames / 1e3) + "us"
 			+ (sectionsReady ? " grid=" + span + "^2x16" : " grid=off")
-			+ (sectionPause > 0 ? " paused=" + sectionPause : ""));
+			+ (sectionPause > 0 ? " paused=" + sectionPause : "")
+			+ " limit=" + limit()
+			+ " blocked=" + fmt(winBlocked / frames));
 		winDrawn = 0;
 		winSkippedFrustum = 0;
 		winSkippedSection = 0;
@@ -417,6 +520,7 @@ public final class ParticleCull {
 		winTakeNanos = 0;
 		winScanNanos = 0;
 		winStampNanos = 0;
+		winBlocked = 0;
 	}
 
 	private static String fmt(double v) {

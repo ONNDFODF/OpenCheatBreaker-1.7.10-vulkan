@@ -8,6 +8,7 @@ import com.cheatbreaker.client.mod.setting.SettingGroup;
 public class ParticlesMod extends AbstractMod {
     public Setting generalParticles;
     public Setting cullInvisibleParticles;
+    public Setting particleLimit;
     public Setting showSprintingParticles;
     public Setting showBlockBreakingParticles;
     public Setting attackParticles;
@@ -33,6 +34,12 @@ public class ParticlesMod extends AbstractMod {
         this.cullInvisibleParticles = new Setting(this, "Cull Invisible Particles")
             .setDescription("Skips particles outside the view or hidden behind terrain.")
             .changeValue(true)
+            .withParents(this.generalParticles);
+        // 同一种粒子同时存在的上限（按 class 分），0 = 不限。刷屏场景（雨/爆炸/效果）用
+        this.particleLimit = new Setting(this, "Particle Limit Per Type")
+            .setDescription("Caps how many particles of one type can exist at once. 0 = no limit.")
+            .changeValue(0)
+            .setRange(0, 5000)
             .withParents(this.generalParticles);
         this.showSprintingParticles = new Setting(this, "Show Sprinting Particles").changeValue(true).withParents(this.generalParticles);
         this.showBlockBreakingParticles = new Setting(this, "Show Block Breaking Particles").changeValue(true).withParents(this.generalParticles);

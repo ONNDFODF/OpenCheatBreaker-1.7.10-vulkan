@@ -46,6 +46,11 @@ public class EffectRenderer {
     }
 
     public void addEffect(EntityFX entityFX) {
+        // 同种粒子上限（ParticlesMod → Particle Limit Per Type，0 = 不限）：从源头掐掉，
+        // 不占 list 内存、不 tick、也不提交渲染。默认 0，行为与改动前完全一致
+        if (!ParticleCull.admit(entityFX)) {
+            return;
+        }
         int fXLayer = entityFX.getFXLayer();
         if (this.fxLayers[fXLayer].size() >= 4000) {
             this.fxLayers[fXLayer].remove(0);
@@ -89,6 +94,9 @@ public class EffectRenderer {
                 }
             }
         }
+
+        // 每 tick 重建一次「每种粒子当前存活数」，给 addEffect 的上限判断用（上限为 0 时整段跳过）
+        ParticleCull.rebuildCounts(this.fxLayers);
     }
 
     public void renderParticles(Entity entity, float f) {
