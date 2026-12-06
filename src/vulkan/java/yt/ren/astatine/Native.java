@@ -99,6 +99,8 @@ public final class Native {
     public static native String describeFlags();
     public static native void terrainBuild(long snapshot);
     public static native void terrainBuildCaptured(int x, int y, int z, int version, boolean urgent, long sequence, long data, long counts, long opaque, int opaqueCount);
+    /** 已确认全空气的 section：直接落地「空几何」结果，跳过 mesher。 */
+    public static native void terrainSkipEmpty(int x, int y, int z, int version, boolean urgent);
     public static native int terrainUpload(long budget, long budgetNanos);
     public static native int terrainSort(int limit);
     public static native int terrainDraw(int layer);

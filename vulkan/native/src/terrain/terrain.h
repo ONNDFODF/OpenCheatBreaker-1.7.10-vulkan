@@ -179,6 +179,13 @@ namespace at {
             void buildCaptured(i32 x, i32 y, i32 z, u32 version, bool urgent, u64 sequence, const u8 *const data[LAYERS],
                                const u32 counts[LAYERS], const OpaqueMask &opaque, int opaqueCount);
 
+            /**
+             * Java 侧已确认这个 section 全是空气（chunk 的 ExtendedBlockStorage[y] == null），
+             * 直接把「建出空几何」的结果走一遍 deliver/apply，省掉 meshCaptured 的 Scratch 清理和 MeshResult 组装。
+             * 记账完全复用 apply()，visibility = resolveVisibility(空 mask, 0) = ALL_VISIBLE，与真正跑一遍空 mesh 等价。
+             */
+            void skipEmpty(i32 x, i32 y, i32 z, u32 version, bool urgent);
+
             u32 attachClones(Snapshot *snapshot, i32 x, i32 y, i32 z, u32 present);
 
             void commitClones(Snapshot *snapshot, u32 copied, u32 sky);

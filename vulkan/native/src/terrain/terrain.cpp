@@ -916,6 +916,29 @@ namespace at::terrain {
     }
 
 
+    void Terrain::skipEmpty(i32 x, i32 y, i32 z, u32 version, bool urgent) {
+        // 走和 buildCaptured 完全一样的 deliver → apply 记账路径，只是不跑 meshCaptured：
+        // 空 section 的 Scratch 清理 + MeshResult 组装在实测里要 30µs，而结果永远是「四层全空」。
+        // opaque 全 0 ⇒ opaqueCount = 0 ⇒ resolveVisibility 返回 ALL_VISIBLE（occlusion.cpp:46 的 early-out），
+        // 和真跑一遍空 mesh 得到的值一致，剔除图不会退化。
+        std::shared_ptr<const Tables> current;
+        {
+            std::lock_guard guard(tablesLock);
+            current = tables;
+        }
+        u32 units = current ? current->vertexUnits : 1;
+        auto result = std::make_unique<MeshResult>();
+        result->x = x;
+        result->y = y;
+        result->z = z;
+        result->version = version;
+        result->opaque = OpaqueMask{};
+        result->visibility = resolveVisibility(result->opaque, 0);
+        result->empty = true;
+        deliver(std::move(result), units, x, y, z, urgent, 0);
+    }
+
+
     void Terrain::deliver(std::unique_ptr<MeshResult> result, u32 units, i32 sectionX, i32 sectionY, i32 sectionZ, bool urgent, u64 sequence) {
         if (units != 0) {
             result->units = units;

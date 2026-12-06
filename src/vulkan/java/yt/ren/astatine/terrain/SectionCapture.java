@@ -47,6 +47,9 @@ public final class SectionCapture {
 	/** 诊断：capture 入口发现 active 已经是 true 的次数（= 上一次捕获没复位）。 */
 	public static int leaked;
 
+	/** 诊断：上一次 {@link #run} 扫到的非空气方块数（探针用，判"空 section"）。 */
+	private static int lastNonAir;
+
 	private static int currentLayer = TerrainRenderer.LAYER_SOLID;
 
 	static {
@@ -96,13 +99,18 @@ public final class SectionCapture {
 			active = false;
 		}
 		List<TileEntity> entities = new ArrayList<TileEntity>();
+		long runStart = System.nanoTime();
 		int opaqueCount = run(world, x, y, z, entities);
+		long runNanos = System.nanoTime() - runStart;
 		long sequence = urgent ? Native.terrainDirtySequence() : 0L;
 		for (int layer = 0; layer < LAYERS; layer++) {
 			Memory.putLong(addresses + (long) layer * 8L, sinks[layer]);
 			Memory.putInt(counts + (long) layer * 4L, (int) (written[layer] / VERTEX_BYTES));
 		}
+		long jniStart = System.nanoTime();
 		Native.terrainBuildCaptured(x, y, z, version, urgent, sequence, addresses, counts, opaque, opaqueCount);
+		// run() 只算扫方块的成本；terrainBuildCaptured 里的 meshCaptured 单独记，用来判断快路径值不值。
+		TerrainPerf.capture(runNanos, System.nanoTime() - jniStart, lastNonAir == 0, lastNonAir);
 		return entities;
 	}
 
@@ -117,6 +125,7 @@ public final class SectionCapture {
 		int minY = y << 4;
 		int minZ = z << 4;
 		int opaqueCount = 0;
+		int nonAir = 0;
 
 		RenderBlocks renderer = new RenderBlocks(world);
 		Tessellator tessellator = Tessellator.instance;
@@ -137,6 +146,7 @@ public final class SectionCapture {
 							}
 							if (pass == 0) {
 								int index = ((by - minY) << 8) | ((bz - minZ) << 4) | (bx - minX);
+								nonAir++;
 								if (block.isOpaqueCube()) {
 									long at = opaque + (index >>> 6) * 8L;
 									Memory.putLong(at, Memory.getLong(at) | (1L << (index & 63)));
@@ -171,6 +181,7 @@ public final class SectionCapture {
 		} finally {
 			// 最后一批顶点也要进 sink（所以 active 这时还得是 true）；但无论 draw() 抛不抛异常，
 			// active 都必须复位 —— 否则云/HUD 的 Tessellator 输出会一直往区块 sink 里灌。
+			lastNonAir = nonAir;
 			try {
 				tessellator.draw();
 			} catch (Throwable error) {

@@ -256,6 +256,9 @@ public class RenderBlocks {
         this.renderAllFaces = false;
     }
 
+    /** 临时性能探针：累计派发过多少次 {@link BlockIntEvent}（TerrainPerf 读差值；不影响行为）。 */
+    public static long blockIntEventCount;
+
     public boolean renderBlockByRenderType(Block block, int n, int n2, int n3) {
         int renderType = block.getRenderType();
         if (renderType == -1) {
@@ -267,6 +270,7 @@ public class RenderBlocks {
                 Shaders.pushEntity(this, block, n, n2, n3);
             }
 
+            blockIntEventCount++;
             BlockIntEvent blockIntEvent = new BlockIntEvent(block, n, n2, n3);
             CheatBreaker.getInstance().getEventBus().handleEvent(blockIntEvent);
             if (blockIntEvent.isCancelled()) {

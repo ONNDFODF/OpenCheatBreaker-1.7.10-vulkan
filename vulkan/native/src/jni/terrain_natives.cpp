@@ -216,6 +216,12 @@ AT_EXPORT(void, terrainBuildCaptured)(JNIEnv *env, jclass, jint x, jint y, jint 
     });
 }
 
+AT_EXPORT(void, terrainSkipEmpty)(JNIEnv *env, jclass, jint x, jint y, jint z, jint version, jboolean urgent) {
+    jvm::handled(env, [&] {
+        Renderer::get().terrain->skipEmpty(x, y, z, static_cast<u32>(version), urgent);
+    });
+}
+
 AT_EXPORT(jint, terrainUpload)(JNIEnv *env
                                ,
                                jclass,
