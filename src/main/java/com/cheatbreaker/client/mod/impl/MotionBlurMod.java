@@ -92,24 +92,47 @@ public class MotionBlurMod extends AbstractMod {
         }
     }
 
+    /**
+     * This frame actually has a visible effect?
+     *
+     * Why this exists: while `theShaderGroup` is non-null, EntityRenderer renders the whole world pass into a
+     * full-screen FBO and then runs the post shader -- even when the mix factor is 0, so it is pure waste.
+     * getFloatValue() already returns 0 below 120 fps or after 10s without a refresh (see getFloatValue2()),
+     * and in that case the shader group should be released. Gate on the effective value, not on the `amount`
+     * setting: setting > 0 with effective == 0 is the normal case on a machine that cannot reach 120 fps.
+     */
+    public boolean isActive() {
+        return this.enabled && this.getFloatValue() > 0.0F
+            && (this.applyInMenus.getBooleanValue() || this.mc.currentScreen == null);
+    }
+
     public void onClientTickEvent(ClientTickEvent clientTickEvent) {
-        if (!this.effectiveBlurType().equals("Accumulation")) {
-            // amount 归零时把 shader group 彻底卸掉：只要它还在，EntityRenderer 就会把整个世界先渲染进
-            // FBO 再跑一遍后处理，即使混合系数是 0 也照跑 —— 那是纯粹的帧开销。
-            if (this.amount.getFloatValue() <= 0.0F) {
-                if (this.mc.entityRenderer.isShaderActive()) {
-                    this.mc.entityRenderer.deactivateShader();
-                }
+        if (this.effectiveBlurType().equals("Accumulation")) {
+            // effectiveBlurType() maps Accumulation to Phosphor, so this branch is never taken
+            return;
+        }
 
-                return;
+        // no visible effect -> release everything: the world pass goes straight into the main picture again
+        if (!this.isActive()) {
+            if (this.mc.entityRenderer.isShaderActive()) {
+                this.mc.entityRenderer.deactivateShader();
+                this.postfxLogged = false;
+                System.out.println("[postfx] motion blur: inactive, shader group released");
             }
+            return;
+        }
 
-            if (this.mc.currentScreen == null && !this.mc.entityRenderer.isShaderActive()) {
-                this.updateShaderUniforms();
+        if (this.mc.currentScreen == null && !this.mc.entityRenderer.isShaderActive()) {
+            this.updateShaderUniforms();
+            if (!this.postfxLogged) {
+                this.postfxLogged = true;
+                System.out.println("[postfx] motion blur: active, world pass goes through an FBO + post shader");
             }
         }
     }
 
+    /** [postfx] state-change log guard. */
+    private boolean postfxLogged;
     public void onIResourcePackEvent(IResourcePackEvent resourcePackEvent) {
         this.mc.entityRenderer.deactivateShader();
     }

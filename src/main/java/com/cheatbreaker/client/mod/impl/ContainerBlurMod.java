@@ -10,26 +10,18 @@ import net.minecraft.client.shader.ShaderGroup;
 
 public class ContainerBlurMod extends AbstractMod {
     public void onClientTickEvent(ClientTickEvent clientTickEvent) {
-        if (this.mc.currentScreen == null && !this.mc.entityRenderer.isShaderActive()) {
-            this.updateShaderUniforms();
-        }
+        // Nothing to do per tick. This mod used to call updateShaderUniforms() here, which reloaded the shader
+        // group (a new ShaderGroup plus two full-screen FBOs) 20 times a second for a feature whose uniform loop
+        // is empty. See updateShaderUniforms().
     }
 
+    /**
+     * Nothing to set: this mod never implemented a uniform (the original body was `for (Shader s : list) { ; }`).
+     * Calling EntityRenderer.reloadMotionBlurShader() here used to rebuild the shader group and its two
+     * full-screen framebuffers, which is why it is gone: keep the method so callers stay source-compatible.
+     */
     public void updateShaderUniforms() {
-        this.mc.entityRenderer.reloadMotionBlurShader();
-        ShaderGroup shaderGroup = Minecraft.getMinecraft().entityRenderer.getShaderGroup();
-
-        try {
-            if (this.mc.entityRenderer.isShaderActive() && this.mc.thePlayer != null) {
-                for (Shader shader : shaderGroup.getListShaders()) {
-                    ;
-                }
-            }
-        } catch (IllegalArgumentException e) {
-            Throwables.propagate(e);
-        }
     }
-
     public ContainerBlurMod() throws java.io.IOException {
         super("Container Blur");
         this.setCategories(ModCategory.MISC);
