@@ -43,7 +43,13 @@ public final class TerrainRenderer {
 	 */
 	private static final int FAST_ENTRIES = 64;
 	/** 每帧最多派发多少条（快 + 慢混在一起，由 {@link #FAST_ENTRIES} 封顶）。 */
-	private static final int DISPATCH_ENTRIES = FAST_ENTRIES;
+	private static final int DISPATCH_ENTRIES = Math.max(4, Integer.getInteger("astatine.terrain.entries", FAST_ENTRIES));
+	/**
+	 * 掉帧时把每帧派发量自动收敛到 1/8：
+	 * 一帧超过 33ms（<30fps）说明这一帧已经吃满了，再灌 64 个 section 会把单帧推到几百 ms，
+	 * 而 Minecraft.debugFPS 每秒清零重计 —— 单帧跨过 1 秒就会显示成 "0 fps"。收敛后区块出现慢一点，但不会再有长周期卡顿。
+	 */
+	private static final int DISPATCH_ENTRIES_SLOW = Math.max(4, DISPATCH_ENTRIES / 8);
 	/**
 	 * 空气短路总开关，默认开。跑 A/B 对比时用 {@code -Dastatine.terrain.airskip=false} 关掉，
 	 * 就能在同一份二进制上量「改造前」和「改造后」。
@@ -61,6 +67,11 @@ public final class TerrainRenderer {
 	private static double buildNanos = 2_000_000.0;
 	private static int frame;
 	private static int debugTick;
+	/** [stall] 一帧超过这个时长就打印地形侧诊断（50ms）。 */
+	private static final long STALL_NANOS = 50_000_000L;
+	/** 上一帧派发/跳过的 section 数（[stall] 用）。 */
+	private static int lastScheduled;
+	private static int lastSkipped;
 	/** 相机所在 section（派发阶段判「近」用，避免在 capture 里重复算）。 */
 	private static int cameraSectionX;
 	private static int cameraSectionY;
@@ -145,12 +156,25 @@ public final class TerrainRenderer {
 		TerrainPerf.camera(x, y, z);
 		TerrainPerf.benchEventBus(com.cheatbreaker.client.CheatBreaker.getInstance().getEventBus());
 		Native.terrainSetup(x, y, z, eyeHeight, frame++, lookFace(camera, tickDelta), true, false, false, true);
+		long frameStart = System.nanoTime();
 		schedule();
 		// 每帧必须跑一次：native 的 Terrain::upload → apply() 是唯一把 MeshResult 落到 GPU 的地方，
 		// 也是唯一清 section.building、置 section.compiled、写回 graphNodes 可见性的地方。
 		// 少了它：compiled 永远是 0 → culling BFS 里 `if (smartCull && !compiled) continue` 卡在起点，
 		// visibleSlots 只剩相机自己那一个；派发出去的区块 building 永远是 1 → pending 归零 → schedule 派发 0 个。
 		upload();
+		// [stall] 诊断：一帧超过 STALL_NANOS 就把地形侧的数字打出来。
+		// "fps 突然变 0" 的定义是「这 1 秒内没有一个完整帧跑完」（Minecraft.debugFPS 每秒清零重计），
+		// 所以真正要找的是「单帧超长」的来源：整段 setup 多久、其中 schedule（捕获+建网格）多久、
+		// 这帧派发/跳过多少 section、frameNanos 多长、native 侧排队多少（Q）。
+		// 判读：setup 大而 build 小 → 不在族地形，去看 Java 侧（区块加载 / GC / 自动存档 / 同步 IO）；
+		//       build ≈ setup → 就是 SectionCapture 这一帧干得太多，调小 DISPATCH_ENTRIES。
+		long setupNanos = System.nanoTime() - frameStart;
+		if (setupNanos > STALL_NANOS) {
+			System.out.println("[stall] setup=" + (setupNanos / 1000L) + "us dispatched=" + lastScheduled
+				+ " skipped=" + lastSkipped + " frameNanos=" + (long) frameNanos
+				+ " buildNanos=" + (long) buildNanos + " debug=" + Native.terrainDebug());
+		}
 	}
 
 	private static void schedule() {
@@ -159,9 +183,12 @@ public final class TerrainRenderer {
 		// 真正建几何的那些由下面的 deadline 逐条卡。affordable 仍然只用来记日志/给探针看。
 		int affordable = (int) Math.max(1L, (long) (budget / buildNanos));
 		int wanted = Math.min(affordable, SCHEDULE_ENTRIES);
-		int asked = DISPATCH_ENTRIES;
+		int asked = frameNanos > 33_000_000.0 ? DISPATCH_ENTRIES_SLOW : DISPATCH_ENTRIES;
+		lastScheduled = 0;
+		lastSkipped = 0;
 		long schedStart = System.nanoTime();
 		int count = Native.terrainSchedule(scheduled, asked);
+		lastScheduled = count;
 		long schedNanos = System.nanoTime() - schedStart;
 		int visible = Native.terrainVisibleCount();
 		TerrainPerf.frame(budget, buildNanos, frameNanos, affordable, wanted, count, schedNanos, visible);
@@ -183,6 +210,7 @@ public final class TerrainRenderer {
 			// 其余已知全空气的 section 直接秒回，不进 buildNanos、不占预算。
 			if (AIR_SKIP && !now && !nearPlayer(x, y, z) && sectionEmpty(world, x, y, z)) {
 				Native.terrainSkipEmpty(x, y, z, version, false);
+				lastSkipped++;
 				TerrainPerf.skipped();
 				continue;
 			}
@@ -261,6 +289,21 @@ public final class TerrainRenderer {
 
 	public static int drawOpaqueLayers() {
 		return Native.terrainDraw(LAYER_SOLID) + Native.terrainDraw(LAYER_CUTOUT);
+	}
+
+	/**
+	 * 只画 solid 层：全是 {@code isOpaqueCube()} 的整方块（见 {@code SectionCapture.target()}），
+	 * 没有任何依赖 alpha test 的几何。调用者可以在两层之间把 {@code GL_ALPHA_TEST} 关掉，
+	 * native 就会选不带 {@code discard} 的片元着色器变体（{@code NO_DISCARD} = {@code !alphaTest}），
+	 * 那个变体带 {@code layout(early_fragment_tests) in;} → 恢复 early-Z，省掉一层 overdraw。
+	 */
+	public static int drawSolid() {
+		return Native.terrainDraw(LAYER_SOLID);
+	}
+
+	/** 只画 cutout 层：树叶/玻璃/藤蔓/火把/铁轨/草靠 alpha test 出镂空，调用前 alpha test 必须是开的。 */
+	public static int drawCutout() {
+		return Native.terrainDraw(LAYER_CUTOUT);
 	}
 
 	public static int drawTranslucent() {

@@ -1189,7 +1189,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         this.setupOverlayRendering();
     }
 
+    /**
+     * 云在地形之后画（默认开）。关掉即回到原顺序，用于 A/B 与出问题时快速回退。
+     */
+    private static final boolean CLOUDS_AFTER_TERRAIN = !"false".equalsIgnoreCase(System.getProperty("cb.clouds.afterTerrain", "true"));
+
     public void renderWorld(float f, long l) {
+        yt.ren.astatine.render.RenderScale.begin();
         boolean isShaders = Config.isShaders();
         if (isShaders) {
             Shaders.beginRender(this.mc, f, l);
@@ -1320,10 +1326,6 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 }
             }
 
-            if (renderViewEntity.posY < 128.0) {
-                this.renderCloudsCheck(renderGlobal, f);
-            }
-
             this.mc.mcProfiler.endStartSection("prepareterrain");
             this.setupFog(0, f);
             GLCompat.glEnable(2912);
@@ -1339,6 +1341,19 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             renderGlobal.sortAndRender(renderViewEntity, 0, f);
             if (Config.isShaders()) {
                 Shaders.endTerrain();
+            }
+
+            // 云在地形之后画：云是真实的 3D 几何（y=128 以上的四边形），开着深度测试，
+            // 所以被地形挡住的那部分像素会被 GL_LEQUAL 直接拒掉 —— 原来在 "prepareterrain" 之前画，
+            // 满屏云画一遍再被地形盖掉，是白付的 fill 成本。
+            // 注意：这里只挪云，不挪天空。1.7.10 的天空是半径 100 的穹顶（RenderGlobal.renderSky），
+            // 不是无限远的 skybox；挪到地形之后它会把 100 格以外的远景地形整片盖住，所以天空仍留在帧首。
+            if (CLOUDS_AFTER_TERRAIN && renderViewEntity.posY < 128.0) {
+                this.renderCloudsCheck(renderGlobal, f);
+                // 云自己 push/pop 矩阵与雾状态（见 renderCloudsCheck），这里把地形的状态重新摆回来
+                this.setupFog(0, f);
+                GLCompat.glEnable(2912);
+                this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
             }
 
             GLCompat.glShadeModel(7424);
@@ -1536,6 +1551,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             }
 
             CheatBreaker.getInstance().getEventBus().handleEvent(new RenderGlobalFloatEvent(renderGlobal, f));
+            yt.ren.astatine.render.RenderScale.end();
             this.mc.mcProfiler.endStartSection("hand");
             boolean callBoolean = Reflector.callBoolean(Reflector.ForgeHooksClient_renderFirstPersonHand, this.mc.renderGlobal, f, i);
             if (!callBoolean && this.cameraZoom == 1.0 && !Shaders.isShadowPass) {

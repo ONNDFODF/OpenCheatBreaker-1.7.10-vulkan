@@ -201,6 +201,18 @@ public class RenderGlobal implements IWorldAccess {
         Double.POSITIVE_INFINITY
     );
 
+    /**
+     * solid 层关掉 alpha test → 打开 early-Z 的开关，默认开。
+     * <p>
+     * 世界渲染一开始就 {@code glEnable(GL_ALPHA_TEST)}（EntityRenderer），地形因此一直被编成带
+     * {@code discard} 的片元着色器变体，拿不到 {@code early_fragment_tests}。solid 层全是
+     * {@code isOpaqueCube()} 的整方块（见 {@code SectionCapture.target()}），不需要 alpha test，
+     * 所以可以在 solid 与 cutout 两次 draw 之间把它关掉再打开。
+     * <p>
+     * 想退回原来的单次 draw：{@code -Dcb.terrain.earlyz=false}。
+     */
+    public static boolean TERRAIN_EARLY_Z = !"false".equalsIgnoreCase(System.getProperty("cb.terrain.earlyz", "true"));
+
     public RenderGlobal(Minecraft mc) {
         this.glListClouds = GLAllocation.generateDisplayLists(1);
         this.mc = mc;
@@ -767,12 +779,48 @@ public class RenderGlobal implements IWorldAccess {
         }
         try {
             if (layer == 0) {
+                // solid 层只包含 isOpaqueCube() 的整方块（见 SectionCapture.target()），不依赖 alpha test；
+                // cutout 层必须保留 alpha test（树叶/玻璃/藤蔓/火把/铁轨/草靠它出镂空）。
+                // 在世界渲染全程 glEnable(GL_ALPHA_TEST) 的前提下，把 solid 这次 draw 的 alpha test 临时关掉，
+                // native 才会选 noDiscard 的片元着色器变体（带 layout(early_fragment_tests) in;）→ 恢复 early-Z。
+                if (TERRAIN_EARLY_Z && yt.ren.astatine.compat.GLCompat.glIsEnabled(3008)) {
+                    yt.ren.astatine.compat.GLCompat.glDisable(3008);
+                    int drawn = yt.ren.astatine.terrain.TerrainRenderer.drawSolid();
+                    yt.ren.astatine.compat.GLCompat.glEnable(3008);
+                    drawn += yt.ren.astatine.terrain.TerrainRenderer.drawCutout();
+                    return drawn;
+                }
                 return yt.ren.astatine.terrain.TerrainRenderer.drawOpaqueLayers();
             }
+            return this.renderNativeTranslucentTerrain();
+        } finally {
+            // 画完恢复，别把后面实体/云/手部的雾一起关掉
+            if (fogOff) {
+                yt.ren.astatine.compat.GLCompat.glEnable(2912);
+            }
+        }
+    }
+
+    /**
+     * native 的半透明地形层（水、冰）：先按相机重排内部的四边形顺序，再画。
+     *
+     * <p>调用者必须已经把 GL 状态摆成 vanilla 水 pass 的样子（{@code glEnable(GL_BLEND)}、
+     * {@code glBlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA)}、{@code glDepthMask(false)}、雾），
+     * native 的管线 key 直接由这份状态推出混合/深度写入，跟固定管线语义一致；
+     * 这里唯一要补的是 OptiFine 的"关雾"（原因见 3.8）。
+     *
+     * <p>1.7.10 里 {@code EntityRenderer} 调的是 {@code renderAllSortedRenderers(1, f)}，
+     * 最终落到 {@link #renderSortedRenderers(int, int, int, double)}，所以在那里也要接一次。
+     */
+    private int renderNativeTranslucentTerrain() {
+        boolean fogOff = Config.isFogOff() && this.mc.entityRenderer != null && this.mc.entityRenderer.fogStandard;
+        if (fogOff) {
+            yt.ren.astatine.compat.GLCompat.glDisable(2912);
+        }
+        try {
             yt.ren.astatine.terrain.TerrainRenderer.sortTranslucent();
             return yt.ren.astatine.terrain.TerrainRenderer.drawTranslucent();
         } finally {
-            // 画完恢复，别把后面实体/云/手部的雾一起关掉
             if (fogOff) {
                 yt.ren.astatine.compat.GLCompat.glEnable(2912);
             }
@@ -806,6 +854,16 @@ public class RenderGlobal implements IWorldAccess {
     }
 
     public int renderSortedRenderers(int n, int n2, int n3, double d) {
+        // Vulkan：半透明地形（水/冰）由 native 画，而 1.7.10 的 EntityRenderer 根本不走
+        // sortAndRender(entity, 1, f) —— 它走的是 renderAllSortedRenderers(1, f) → 这里。
+        // 只把 native 的半透明绘制挂在 sortAndRender 上，水/冰这辈子都不会被画一次：
+        // 区块里明明有第 3 层的顶点（Tessellator 捕获时 pass 1 → LAYER_TRANSLUCENT），
+        // 但 native 的 Terrain::draw(TRANSLUCENT) 没有调用者，表现就是"水完全不显示、直接看到水底"。
+        // 所以这里必须把 pass 1 截下来交给 native。GL 状态（GL_BLEND 开、glDepthMask(false)、雾）
+        // 由 EntityRenderer 在调用前摆好，native 的管线 key 直接读这份状态，语义和 vanilla 一致。
+        if (n3 == 1) {
+            return this.renderNativeTranslucentTerrain();
+        }
         if (Config.isFastRender()) {
             return this.renderSortedRenderersFast(n, n2, n3, d);
         }
