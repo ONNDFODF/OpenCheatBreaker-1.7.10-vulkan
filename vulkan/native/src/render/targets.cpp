@@ -162,8 +162,6 @@ namespace at {
                 return false;
             }
             if (Renderer::rebuildSurface() && presenter.replaceSurface(Renderer::surfaceHandle())) {
-                log::info("[resize] the surface was made again after %u failed rebuild(s) (%dx%d); building the "
-                          "swapchain on it now", resizeFailures, width, height);
                 resizeFailures = 0;
             } else {
                 reportResizeFailure("the surface cannot be made again", width, height, resizeFailures);
@@ -193,14 +191,6 @@ namespace at {
                        static_cast<int>(idle), width, height, presenter.width, presenter.height);
             return false;
         }
-        // One line per step of a rebuild that changes the window size: the frame after a resize is where a lost device
-        // first shows up, and "which of these calls lost it" cannot be answered from a single line.
-        const bool resized = static_cast<u32>(width) != presenter.width ||
-                             static_cast<u32>(height) != presenter.height;
-        if (resized)
-            log::info("[resize] rebuilding the window: %dx%d (was %ux%u, %zu images), device idle, imageIndex=%d "
-                      "waited=%d deferred=%d frame=%u", width, height, presenter.width, presenter.height,
-                      presenter.views.size(), imageIndex, waited ? 1 : 0, deferred ? 1 : 0, frameCounter);
         /*
          * luka: a rebuild that "succeeds" and then dies in the next vkQueueSubmit names no culprit at all -- the driver
          * reports a lost device at whatever call syncs next. So every step that destroys or creates GPU objects is
@@ -214,7 +204,6 @@ namespace at {
                 if (result == VK_ERROR_DEVICE_LOST) lost::note(result, step);
                 return false;
             }
-            if (resized) log::info("[resize] checkpoint ok: %s", step);
             return true;
         };
         destroyResources();
@@ -237,17 +226,11 @@ namespace at {
             return false;
         }
         if (resizeFailures != 0) {
-            log::info("[resize] the window is back after %u failed rebuild(s)", resizeFailures);
             resizeFailures = 0;
         }
-        log::info("Surface resized to %dx%d", width, height);
-        if (resized)
-            log::info("[resize] swapchain rebuilt: %ux%u, %zu images", presenter.width, presenter.height,
-                      presenter.views.size());
         depth = std::make_unique<GpuImage>(device, allocator, presenter.width, presenter.height, 1, pass.depthFormat,
                                            device.depthAspect,
                                            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
-        if (resized) log::info("[resize] depth %ux%u ready", presenter.width, presenter.height);
         if (!checkpoint("the new depth image")) {
             deviceLost = true;
             valid = false;
@@ -277,9 +260,6 @@ namespace at {
                 return false;
             }
         }
-        if (resized)
-            log::info("[resize] %zu framebuffers ready; the next frame acquires an image from the new window",
-                      framebuffers.size());
         if (!checkpoint("the new framebuffers")) {
             deviceLost = true;
             valid = false;

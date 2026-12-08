@@ -27,6 +27,8 @@ import net.minecraft.init.Blocks;
  * <p>全部输出走 {@code [perf]} 前缀，方便从 perf.log 里 grep。
  */
 public final class TerrainPerf {
+	/** 整套地形性能统计的输出开关：{@code -Dastatine.trace=true} 打开。默认关，否则日志会被 [perf] 淹掉。 */
+	private static final boolean ENABLED = Boolean.getBoolean("astatine.trace");
 	/** 每多少帧（而不是秒）吐一行；60 ≈ 1 秒。 */
 	private static final int WINDOW_FRAMES = 60;
 	/** 前多少个 section 参与"建造顺序 vs 相机距离"的统计。 */
@@ -238,7 +240,7 @@ public final class TerrainPerf {
 	private static void flushWindow() {
 		long ms = (System.nanoTime() - START) / 1_000_000L;
 		double frames = winFrames;
-		System.out.println("[perf] t=" + (ms / 1000.0) + "s"
+		if (ENABLED) System.out.println("[perf] t=" + (ms / 1000.0) + "s"
 			+ " budget=" + fmt(winBudgetSum / frames / 1e6) + "ms"
 			+ " frame=" + fmt(winFrameNanosSum / frames / 1e6) + "ms"
 			+ " buildNanos=" + fmt(winBuildSum / frames / 1e6) + "ms"
@@ -256,7 +258,7 @@ public final class TerrainPerf {
 			+ " skip=" + fmt((double) winSkipped / frames)
 			+ " evt=" + totalBlockIntCount
 			+ " fps=" + fmt(1e9 / (winFrameNanosSum / frames)));
-		System.out.println("[perf]   " + TerrainRenderer.debug());
+		if (ENABLED) System.out.println("[perf]   " + TerrainRenderer.debug());
 
 		winFrames = 0;
 		winBudgetSum = 0;
@@ -280,14 +282,15 @@ public final class TerrainPerf {
 		winVisible = 0;
 		winSkipped = 0;
 
-		if (++windows % 10 == 0) {
+		// 周期性 summary 只在排障时打：默认关，否则每 10 个窗口就是三十多行 [perf]，把正常日志淹掉。
+		if (ENABLED && ++windows % 10 == 0) {
 			summary();
 		}
 	}
 
 	/** 一次性微基准：{@code BlockIntEvent} 分配 + EventBus 派发。 */
 	public static void benchEventBus(EventBus bus) {
-		if (benchDone) {
+		if (!ENABLED || benchDone) {
 			return;
 		}
 		benchDone = true;

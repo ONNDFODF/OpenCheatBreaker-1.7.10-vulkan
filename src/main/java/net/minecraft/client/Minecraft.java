@@ -262,13 +262,6 @@ public class Minecraft implements IPlayerUsage {
     public String serverName;
     public int serverPort;
     public boolean inGameHasFocus;
-    // [fps] 诊断：记住上一次打出来的取值，只在变化时再打一行
-    private int fpsLogLimit = -1;
-    private int fpsLogMaxFps = -1;
-    private boolean fpsLogActive;
-    private boolean fpsLogVsync;
-    private int fpsLogActual;
-    private Object fpsLogWorld;
     public long prevFrameTime = -1L;
     public int joinPlayerCounter;
     public String debugProfilerName = "root";
@@ -1032,7 +1025,6 @@ public class Minecraft implements IPlayerUsage {
             Display.sync(this.getLimitFramerate());
         }
 
-        this.logFramerateSource();
     }
 
     public void resetSize() throws IOException {
@@ -1096,47 +1088,6 @@ public class Minecraft implements IPlayerUsage {
                 ? CheatBreaker.getInstance().getKeybindSettings().maximumFps.getIntValue()
                 : this.gameSettings.limitFramerate;
         }
-    }
-
-    /**
-     * 一行说明"这一帧的帧率上限是谁给的"。60 帧有四个可能来源：未聚焦限制(unfocusedFps=60)、
-     * options.txt 的 maxFps、自定义限制器、swapchain 的 FIFO。光看体感分不出来，所以判定用的每个输入都打出来。
-     * 只在取值变化时打一行，另外进世界时强制打一行 —— 那是玩家报症状的场景。
-     *
-     * <p>{@code actual} 是对照：{@code limit=60} 且 {@code actual} 稳定 60 = 限帧真的生效；
-     * {@code limit=60} 而 {@code actual} 跑到 200 = 这个 60 不是我们限的（往驱动侧找，Radeon Chill / FRTC）。
-     */
-    private void logFramerateSource() {
-        int limit = this.getLimitFramerate();
-        boolean active = yt.ren.astatine.input.WindowFocus.isActive();
-        int maxFps = this.gameSettings.limitFramerate;
-        boolean vsync = this.gameSettings.enableVsync;
-        boolean enteredWorld = this.theWorld != this.fpsLogWorld;
-        if (enteredWorld) {
-            this.fpsLogWorld = this.theWorld;
-        }
-        if (!enteredWorld && limit == this.fpsLogLimit && active == this.fpsLogActive
-            && maxFps == this.fpsLogMaxFps && vsync == this.fpsLogVsync
-            && Math.abs(debugFPS - this.fpsLogActual) <= 15) {
-            return;
-        }
-
-        this.fpsLogLimit = limit;
-        this.fpsLogActive = active;
-        this.fpsLogMaxFps = maxFps;
-        this.fpsLogVsync = vsync;
-        this.fpsLogActual = debugFPS;
-        com.cheatbreaker.client.CheatBreaker cheatBreaker = CheatBreaker.getInstance();
-        System.out.println("[fps] limit=" + limit
-            + " actual=" + debugFPS
-            + " active=" + active
-            + " maxFps=" + maxFps
-            + " vsync=" + vsync
-            + " fpsLimiting=" + this.fpsLimitingEnabled()
-            + " custom=" + cheatBreaker.getKeybindSettings().useCustomFpsLimiter.getBooleanValue()
-            + " unfocusedCap=" + cheatBreaker.getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()
-            + " unfocusedFps=" + cheatBreaker.getKeybindSettings().unfocusedFps.getIntValue()
-            + (enteredWorld ? " (just entered a world)" : ""));
     }
 
 

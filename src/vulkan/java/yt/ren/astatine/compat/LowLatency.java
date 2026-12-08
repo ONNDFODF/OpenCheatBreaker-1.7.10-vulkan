@@ -24,8 +24,6 @@ public final class LowLatency {
 
 	/** MODS 面板里那个开关的镜像，由 {@code LowLatencyMod} 在 enable/disable 时更新（不每帧查 mod）。 */
 	private static volatile boolean enabled;
-	/** 只在状态变化时打一行日志，方便从 runGame 的日志里确认到底有没有生效。 */
-	private static boolean announced;
 
 	private LowLatency() {
 	}
@@ -33,7 +31,6 @@ public final class LowLatency {
 	/** 供 {@code LowLatencyMod} 调用。 */
 	public static void setEnabled(boolean on) {
 		enabled = on;
-		System.out.println("[lowlatency] " + (on ? "on" : "off") + " (mod)");
 	}
 
 	public static boolean isEnabled() {
@@ -47,11 +44,6 @@ public final class LowLatency {
 	public static void waitForPreviousFrame() {
 		if (!FORCED_ON && !enabled) {
 			return;
-		}
-		if (!announced) {
-			announced = true;
-			System.out.println("[lowlatency] waiting for the previous frame each pass"
-				+ (FORCED_ON ? " (forced by property)" : " (mod)"));
 		}
 		Native.latencyWait();
 	}

@@ -185,8 +185,6 @@ namespace at {
             log::error("[surface] the window would not take a new surface; the frame stays skipped until it does");
             return false;
         }
-        log::info("[surface] a new surface was made for the window (%p, instance %p)",
-                  reinterpret_cast<void *>(windowSurface), reinterpret_cast<void *>(vulkanInstance->handle));
         return true;
     }
 
@@ -1373,25 +1371,11 @@ namespace at {
         // The game's numbers come from Java's window size, which is not always the same coordinate space as the image
         // being drawn into (a fullscreen size taken from AWT is Java2D user space, the swapchain is physical pixels).
         // A viewport that does not reach the edge leaves geometry un-drawn there, and with one image per frame in flight
-        // that band alternates between frames -- a strip that flickers at the top of the screen.
-        // The mapping (x/width -> NDC) must NOT be clamped to fix it: shrinking the viewport changes where the geometry
-        // lands, so the clamp would distort the picture instead. The size is fixed at its source (Minecraft's window
-        // size); here it is only reported once, and kept legal: Vulkan requires width and height > 0.
+        // that band alternates between frames -- a strip that flickers at the top of the screen. The size is fixed at its
+        // source (Minecraft's window size); here only the legal range is enforced: Vulkan needs width and height > 0.
         if (width < 1.0f || height < 1.0f) {
             width = std::max(width, 1.0f);
             height = std::max(height, 1.0f);
-        }
-        if (target == surface.get()) {
-            static bool reported = false;
-            const float targetWidth = static_cast<float>(target->width());
-            const float targetHeight = static_cast<float>(target->height());
-            if (!reported && (std::abs(x) > 0.5f || std::abs(y) > 0.5f ||
-                              std::abs(width - targetWidth) > 0.5f || std::abs(height - targetHeight) > 0.5f)) {
-                reported = true;
-                log::warn("[viewport] the window is %ux%u but the game asked for %.0f,%.0f %.0fx%.0f: the rows outside "
-                          "it are never written. The window size the game uses is not the swapchain's", target->width(),
-                          target->height(), x, y, width, height);
-            }
         }
         return {x, y, width, height, 0.0f, 1.0f};
     }

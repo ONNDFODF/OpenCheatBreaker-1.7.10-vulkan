@@ -29,15 +29,6 @@ import paulscode.sound.libraries.ChannelJavaSound;
  * 绕过 attach/play 的入口。
  */
 public class PatchedChannelJavaSound extends ChannelJavaSound {
-	/** 诊断：前 40 条全打，之后每 100 条打一条，{@code -Dcb.audio.debug=false} 可关。 */
-	private static final boolean DEBUG = !"false".equalsIgnoreCase(System.getProperty("cb.audio.debug", "true"));
-	private static final int DEBUG_LIMIT = 40;
-	private static final int DEBUG_EVERY = 100;
-	private static int debugLines;
-	private static int playTotal;
-	private static int playRewritten;
-	private static boolean controlReported;
-
 	/** 库交进来的原始缓冲（未变调）。 */
 	private SoundBuffer original;
 	/** 调用方要求的 pitch。 */
@@ -55,7 +46,6 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 		this.original = buffer;
 		this.attachedPitch = 1.0f;
 		boolean attachedOk = super.attachBuffer(buffer);
-		debug("attach", buffer, attachedOk, null);
 		return attachedOk;
 	}
 
@@ -78,15 +68,8 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 	private void applyPitch() {
 		if (original == null || original.audioData == null) return;
 		if (Math.abs(pitch - attachedPitch) < 0.01f) return; // 已经是对的了
-		FloatControl control = sampleRateControl();
-		if (!controlReported) {
-			controlReported = true;
-			System.out.println("[audio] line exposes FloatControl.SAMPLE_RATE: " + (control != null)
-				+ (control != null ? " (the device applies pitch itself)" :
-				   " (pitch is resampled by us; without this every one-shot effect plays at its natural pitch)"));
-		}
-		if (control != null) {
-			attachedPitch = pitch; // 设备自己变调，别叠加两次
+		if (sampleRateControl() != null) {
+			attachedPitch = pitch; // 设备自己有 SAMPLE_RATE，父类已经变调了，别叠加两次
 			return;
 		}
 		if (!PitchResampler.enabled()) return;
@@ -94,11 +77,9 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 			// pitch 回到 1.0 时交回原始缓冲，别让上一次的重采样留着
 			SoundBuffer want = Math.abs(pitch - 1.0f) < 0.01f ? original : PitchResampler.at(original, pitch);
 			if (want == null) return;
-			boolean attachedOk = super.attachBuffer(want);
-			if (attachedOk) {
+			if (super.attachBuffer(want)) {
 				attachedPitch = pitch;
 			}
-			debug("play", want, attachedOk, control);
 		} catch (Throwable ignored) {
 			// 重采样/重新 attach 失败就按原速播，不要因为变调把声音搞没
 		}
@@ -114,31 +95,5 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 			// 设备不认这条 control 时会抛 IllegalArgumentException —— 正是我们要处理的"没有"
 		}
 		return null;
-	}
-
-	private void debug(String what, SoundBuffer buffer, boolean ok, FloatControl control) {
-		if (!DEBUG) return;
-		boolean counted = "play".equals(what);
-		if (counted) {
-			playTotal++;
-			if (ok) playRewritten++;
-			// 前 40 条全打（起动阶段能看清 attach/play 的配对），之后每 100 条打一条：
-			// 用户报的是"玩一会儿之后才不对"，只抓开头等于没抓到。
-			boolean sample = debugLines < DEBUG_LIMIT || (playTotal % DEBUG_EVERY) == 0;
-			if (!sample) return;
-		} else if (debugLines >= DEBUG_LIMIT) {
-			return;
-		}
-		debugLines++;
-		System.out.println("[audio] " + what
-			+ " ch=" + System.identityHashCode(this)
-			+ " buffer=" + (buffer == null ? 0 : System.identityHashCode(buffer))
-			+ " len=" + (buffer == null || buffer.audioData == null ? 0 : buffer.audioData.length)
-			+ " rate=" + (buffer == null || buffer.audioFormat == null ? 0 : (int) buffer.audioFormat.getSampleRate())
-			+ " pitch=" + pitch
-			+ " applied=" + attachedPitch
-			+ " control=" + (control == null ? "no" : "yes")
-			+ " ok=" + ok
-			+ (counted ? " total=" + playTotal + " rewritten=" + playRewritten : ""));
 	}
 }

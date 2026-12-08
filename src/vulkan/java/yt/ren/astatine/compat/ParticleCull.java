@@ -40,6 +40,8 @@ import yt.ren.astatine.memory.Memory;
  * {@code tessellator.draw()} 的粒子，跳过它们省不了什么反而多一条状态路径。上游同样只做 0-2。
  */
 public final class ParticleCull {
+	/** 周期性窗口统计只有排障时才打；{@code -Dastatine.trace=true} 打开。 */
+	private static final boolean TRACE = Boolean.getBoolean("astatine.trace");
 	/** 球半径：粒子四边形最大约 1 格，留 0.5 格余量（上游同值）。 */
 	private static final double RADIUS = 1.5;
 	/**
@@ -497,7 +499,7 @@ public final class ParticleCull {
 				sectionBarren = 0;
 			}
 		}
-		System.out.println("[particles]"
+		if (TRACE) System.out.println("[particles]"
 			+ " cull=" + (isEnabled() ? "on" : "off")
 			+ " r=" + String.format(Locale.ROOT, "%.1f", radius)
 			+ " drawn=" + fmt(winDrawn / frames)
