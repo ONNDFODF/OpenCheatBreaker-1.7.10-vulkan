@@ -43,21 +43,12 @@ namespace at {
     Framebuffer::Framebuffer(const Device &device, MemoryAllocator &allocator, RenderPassType &pass, u32 width,
                              u32 height)
         : DrawTarget(pass), device(device), widthValue(width), heightValue(height) {
-        // [boot] breadcrumbs: this constructor is the first place the process creates real Vulkan images, and a
-        // driver that fail-fasts gives no exception and no dump. Unbuffered stdout in Renderer::initialize means the
-        // last one of these lines is on disk before the process dies.
-        std::fprintf(stdout, "[boot] framebuffer %ux%u: colour image (format %d)\n", width, height,
-                     static_cast<int>(pass.colorFormat));
-        std::fflush(stdout);
         color = std::make_unique<GpuImage>(device, allocator, width, height, 1, pass.colorFormat,
                                            VK_IMAGE_ASPECT_COLOR_BIT,
                                            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
                                            VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                                            VK_IMAGE_USAGE_TRANSFER_DST_BIT);
         if (pass.hasDepth()) {
-            std::fprintf(stdout, "[boot] framebuffer %ux%u: depth image (format %d)\n", width, height,
-                         static_cast<int>(pass.depthFormat));
-            std::fflush(stdout);
             depth = std::make_unique<GpuImage>(device, allocator, width, height, 1, pass.depthFormat,
                                                device.depthAspect,
                                                VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
@@ -70,12 +61,7 @@ namespace at {
         info.width = width;
         info.height = height;
         info.layers = 1;
-        std::fprintf(stdout, "[boot] framebuffer %ux%u: vkCreateFramebuffer (renderPass=%p, attachments=%u)\n", width, height,
-                     reinterpret_cast<void *>(info.renderPass), info.attachmentCount);
-        std::fflush(stdout);
         check(vkCreateFramebuffer(device.handle, &info, nullptr, &handle), "vkCreateFramebuffer");
-        std::fprintf(stdout, "[boot] framebuffer %ux%u: ready\n", width, height);
-        std::fflush(stdout);
         texture.attach(color.get(), true);
         if (depth) Renderer::get().trackDepth(depth.get());
     }

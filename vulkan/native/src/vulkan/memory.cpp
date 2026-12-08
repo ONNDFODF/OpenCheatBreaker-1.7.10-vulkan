@@ -188,9 +188,6 @@ namespace at {
             vkGetImageMemoryRequirements(device.handle, handle, &requirements);
         }
         if (dedicated.requiresDedicatedAllocation) {
-            std::fprintf(stdout, "[boot] image %ux%u format %d asks for a dedicated allocation\n", width, height,
-                         static_cast<int>(format));
-            std::fflush(stdout);
             VkMemoryDedicatedAllocateInfo dedicatedInfo{.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO};
             dedicatedInfo.image = handle;
             allocation = allocator.allocateDedicated(requirements, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0, &dedicatedInfo);

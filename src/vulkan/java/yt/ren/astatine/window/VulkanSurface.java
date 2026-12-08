@@ -86,9 +86,6 @@ public final class VulkanSurface implements GpuSurface {
 	@Override
 	public void swapBuffers() {
 		if (ready) {
-			if (presented == 0) {
-				System.out.println("[boot] first swapBuffers, asking native to present");
-			}
 			Native.present();
 			if (presented++ % 120 == 0) {
 				System.out.println("[astatine] present #" + presented);

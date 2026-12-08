@@ -72,16 +72,6 @@ public class HitColorMod extends AbstractMod {
             float f5 = (colorValue & 0xFF) / 255.0F;
             // 探针：红闪只有 0.5 秒，截图抓不到；这行日志是"染色到底有没有发生、用什么颜色"的唯一证据。
             // 前 12 次命中各打一行，之后不再打（native 侧 [tint] 那几行是它最终进没进顶点）。
-            if (hitColorProbes < 12 && (entityLivingBase.hurtTime > 0 || entityLivingBase.deathTime > 0)) {
-                hitColorProbes++;
-                System.out.println("[hitcolor] hit #" + hitColorProbes
-                    + " hurtTime=" + entityLivingBase.hurtTime
-                    + " deathTime=" + entityLivingBase.deathTime
-                    + " color=0x" + Integer.toHexString(colorValue).toUpperCase()
-                    + " rgba=(" + (f * f3) + ", " + (f * f4) + ", " + (f * f5) + ", " + f2 + ")"
-                    + " anim=" + this.animationType.getValue() + " brightness=" + f);
-            }
-
             if (entityLivingBase.hurtTime > 0 || entityLivingBase.deathTime > 0) {
                 GlStateManager.color(f * f3, f * f4, f * f5, f2);
                 rendererLivingEntity.mainModel.render(entityLivingBase, floatValue3, floatValue4, floatValue5, floatValue6 - floatValue7, floatValue8, floatValue9);

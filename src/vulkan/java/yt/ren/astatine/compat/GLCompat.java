@@ -1262,9 +1262,9 @@ public final class GLCompat {
 
 	// ---- display lists: geometry only; state calls made while compiling apply immediately ----
 
-	private static final Map<Integer, List<long[]>> LISTS = new HashMap<>();
+	private static final Map<Integer, List<ListDraw>> LISTS = new HashMap<>();
 	private static int nextList = 1;
-	private static List<long[]> compiling;
+	private static List<ListDraw> compiling;
 	private static int compilingId;
 	private static boolean compileAndExecute;
 
@@ -1289,15 +1289,21 @@ public final class GLCompat {
 	}
 
 	public static void glCallList(int list) {
-		List<long[]> draws = LISTS.get(list);
+		List<ListDraw> draws = LISTS.get(list);
 		if (draws == null) return;
 		boolean pack = Shaderpacks.isWorldActive();
 		for (int i = 0, n = draws.size(); i < n; i++) {
-			long[] draw = draws.get(i);
+			ListDraw draw = draws.get(i);
+			// A real display list replays the state it was compiled with -- and vanilla puts colour INSIDE the list
+			// (RenderGlobal.renderClouds: setColorRGBA_F(colour, 0.8F) sits between glNewList and glEndList). Without
+			// this, the geometry is replayed with whatever colour the previous draw left behind, so only the frame that
+			// compiled the list ever looks right: clouds pulse once every 20 ticks. Not restoring afterwards is
+			// deliberate -- glCallList does leave state changed by the list behind.
+			GL.color(draw.red, draw.green, draw.blue, draw.alpha);
 			if (pack) {
-				WorldDraws.drawMesh(draw[0], (int) draw[1]); // luka: shader pack world pass
+				WorldDraws.drawMesh(draw.mesh, draw.mode); // luka: shader pack world pass
 			} else {
-				Native.drawMesh(draw[0], (int) draw[1]);
+				Native.drawMesh(draw.mesh, draw.mode);
 			}
 		}
 	}
@@ -1307,9 +1313,33 @@ public final class GLCompat {
 	}
 
 	private static void release(int list) {
-		List<long[]> draws = LISTS.remove(list);
+		List<ListDraw> draws = LISTS.remove(list);
 		if (draws == null) return;
-		for (long[] draw : draws) GL.releaseMesh(draw[0]);
+		for (ListDraw draw : draws) GL.releaseMesh(draw.mesh);
+	}
+
+	/**
+	 * One draw captured into a display list. {@code red..alpha} is the colour that was current while the list was
+	 * being compiled: vanilla sets colour, and enables blend, <i>inside</i> {@code glNewList}/{@code glEndList}
+	 * ({@code RenderGlobal.renderClouds} does exactly that with the cloud colour at alpha 0.8), so the compiled list
+	 * has to carry it or every replay draws with the wrong colour.
+	 */
+	private static final class ListDraw {
+		final long mesh;
+		final int mode;
+		final float red;
+		final float green;
+		final float blue;
+		final float alpha;
+
+		ListDraw(long mesh, int mode) {
+			this.mesh = mesh;
+			this.mode = mode;
+			this.red = GL.currentColor[0];
+			this.green = GL.currentColor[1];
+			this.blue = GL.currentColor[2];
+			this.alpha = GL.currentColor[3];
+		}
 	}
 
 	/** While a display list is being compiled, stores the geometry in it and returns true. */
@@ -1319,7 +1349,7 @@ public final class GLCompat {
 
 	public static boolean captureDraw(int layout, int mode, long source, int count) {
 		if (compiling == null) return false;
-		compiling.add(new long[]{Native.uploadMesh(layout, source, count), mode});
+		compiling.add(new ListDraw(Native.uploadMesh(layout, source, count), mode));
 		return true;
 	}
 	// ---- 1.7.10: what vanilla calls directly, since it has no GlStateManager ----

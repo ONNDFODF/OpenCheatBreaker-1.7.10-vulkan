@@ -2376,27 +2376,7 @@ namespace at {
         const bool textured = state.textureEnabled(0);
         const bool tint = meshTint && !textured;
         std::memcpy(drawRecord->color, tint ? state.colorValue : kWhite, 16);
-        if (tint && (state.colorValue[0] != 1.0f || state.colorValue[1] != 1.0f || state.colorValue[2] != 1.0f ||
-                     state.colorValue[3] != 1.0f)) {
-            // The flash lasts 10 ticks, so a screenshot cannot be trusted to say whether it happened: this line is the
-            // record of what the model was actually drawn with. First few only, or a hurt mob would fill the log.
-            static u32 tintProbes = 0;
-            if (tintProbes++ < 24) {
-                log::info("[tint] mesh draw tinted (%.3f, %.3f, %.3f, %.3f): vertexColour=%d tex0=%d lighting=%d blend=%d",
-                          state.colorValue[0], state.colorValue[1], state.colorValue[2], state.colorValue[3],
-                          vertexColour ? 1 : 0, textured ? 1 : 0, state.lighting ? 1 : 0, state.blending() ? 1 : 0);
-            }
-        } else if (meshTint && textured && (state.colorValue[0] != 1.0f || state.colorValue[1] != 1.0f ||
-                                            state.colorValue[2] != 1.0f)) {
-            // A textured mesh drawn with a non-white glColor: this is the chat/HUD text case, and it is deliberately NOT
-            // tinted (see above). Logged so a later regression can be read off the log instead of guessed at.
-            static u32 keptProbes = 0;
-            if (keptProbes++ < 16) {
-                log::info("[tint] textured mesh kept its own colours: glColor=(%.3f, %.3f, %.3f, %.3f) vertexColour=%d "
-                          "lighting=%d blend=%d", state.colorValue[0], state.colorValue[1], state.colorValue[2],
-                          state.colorValue[3], vertexColour ? 1 : 0, state.lighting ? 1 : 0, state.blending() ? 1 : 0);
-            }
-        }
+
         drawRecord->normal[0] = state.normalValue[0];
         drawRecord->normal[1] = state.normalValue[1];
         drawRecord->normal[2] = state.normalValue[2];

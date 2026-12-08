@@ -262,7 +262,6 @@ public class Minecraft implements IPlayerUsage {
     public String serverName;
     public int serverPort;
     public boolean inGameHasFocus;
-    private int focusLogs;
     // [fps] 诊断：记住上一次打出来的取值，只在变化时再打一行
     private int fpsLogLimit = -1;
     private int fpsLogMaxFps = -1;
@@ -512,11 +511,7 @@ public class Minecraft implements IPlayerUsage {
         // 由 native 的 Vulkan 渲染器画到同一个窗口（surface 用这个窗口的 HWND 自建）。
 
         OpenGlHelper.initializeTextures();
-        // [boot] breadcrumbs: the last one printed is the step that kills the process on a driver we cannot test on.
-        // They are one-time startup lines, so they stay in the normal log.
-        System.out.println("[boot] initializeTextures done; creating the main framebuffer " + this.displayWidth + "x" + this.displayHeight);
         this.framebufferMc = new Framebuffer(this.displayWidth, this.displayHeight, true);
-        System.out.println("[boot] main framebuffer ready");
         this.framebufferMc.setFramebufferColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.guiAchievement = new GuiAchievement(this);
         this.metadataSerializer_.registerMetadataSectionType(new TextureMetadataSectionSerializer(), TextureMetadataSection.class);
@@ -531,11 +526,8 @@ public class Minecraft implements IPlayerUsage {
         this.mcResourceManager = new SimpleReloadableResourceManager(this.metadataSerializer_);
         this.mcLanguageManager = new LanguageManager(this.metadataSerializer_, this.gameSettings.language);
         this.mcResourceManager.registerReloadListener(this.mcLanguageManager);
-        System.out.println("[boot] creating ResourcePackSync");
         new ResourcePackSync();
-        System.out.println("[boot] refreshing resources");
         this.refreshResources();
-        System.out.println("[boot] resources refreshed");
         this.renderEngine = new TextureManager(this.mcResourceManager);
         this.mcResourceManager.registerReloadListener(this.renderEngine);
         this.skinManager = new SkinManager(this.renderEngine, new File(this.fileAssets, "skins"), this.sessionService);
@@ -1302,9 +1294,6 @@ public class Minecraft implements IPlayerUsage {
     }
 
     public void setIngameFocus() throws IOException {
-        if (!yt.ren.astatine.input.WindowFocus.isActive() && !this.inGameHasFocus && this.focusLogs++ < 5) {
-            System.out.println("[input] a click wanted the game focused, but the window reports no input focus");
-        }
         if (yt.ren.astatine.input.WindowFocus.isActive() && !this.inGameHasFocus) {
             this.inGameHasFocus = true;
             this.mouseHelper.grabMouseCursor();

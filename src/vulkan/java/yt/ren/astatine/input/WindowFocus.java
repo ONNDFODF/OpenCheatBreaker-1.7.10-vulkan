@@ -74,12 +74,7 @@ public final class WindowFocus {
 	 * 抢走 {@code WM_INPUT}，SDL 就收不到鼠标按键状态，世界里挖不动、放不了方块。
 	 */
 	public static void noteRawInputBypassed(String where) {
-		if (rawInputBypassed) {
-			return;
-		}
 		rawInputBypassed = true;
-		System.out.println("[input] raw mouse deltas come from pylon (SDL3) instead of JInput raw input (" + where
-			+ "): JInput's raw input takes the window's mouse messages away from the SDL event queue");
 	}
 
 	public static boolean isActive() {

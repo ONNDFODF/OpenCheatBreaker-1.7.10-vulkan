@@ -59,10 +59,7 @@ public class OpenGlHelper {
 
     public static void initializeTextures() {
         Config.initDisplay();
-        System.out.println("[boot] initTextures: OptiFine caps done, querying our capabilities");
         ContextCapabilities capabilities = GLCapabilities.getCapabilities();
-        System.out.println("[boot] initTextures: capabilities ok (GL_ARB_multitexture=" + capabilities.GL_ARB_multitexture
-            + " OpenGL30=" + capabilities.OpenGL30 + " ARB_framebuffer=" + capabilities.GL_ARB_framebuffer_object + ")");
         arbMultitexture = capabilities.GL_ARB_multitexture && !capabilities.OpenGL13;
         if (arbMultitexture) {
             contextDescription = contextDescription + "Using multitexturing ARB.\n";
@@ -162,9 +159,7 @@ public class OpenGlHelper {
         }
 
         shadersSupported = framebufferSupported && shaders;
-        System.out.println("[boot] initTextures: last step (glGetString GL_VENDOR)");
         nvidia = GLCompat.glGetString(7936).toLowerCase().contains("nvidia");
-        System.out.println("[boot] initTextures: nvidia=" + nvidia);
     }
 
     public static boolean areShadersSupported() {
