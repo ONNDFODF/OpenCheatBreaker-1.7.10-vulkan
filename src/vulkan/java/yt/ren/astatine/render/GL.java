@@ -165,6 +165,22 @@ public final class GL {
 
     public static final float[] currentColor = new float[] { 1f, 1f, 1f, 1f };
 
+    /**
+     * 自 {@code glNewList} 以来有没有调过颜色。
+     *
+     * <p>决定 {@code glCallList} 要不要恢复颜色，非常关键：真实 OpenGL 里只有**列表内部**调过的 {@code glColor}
+     * 才会被录进列表、每次重放重新执行；列表里没设过颜色的，重放后当前颜色**保持不变**。
+     *
+     * <p>两种写法在 1.7.10 里都有：
+     * <ul>
+     *   <li>{@code RenderGlobal.renderClouds} 把 {@code setColorRGBA_F} 写在 {@code glNewList}/{@code glEndList} 之间
+     *       → 属于"列表自己设过"，重放时必须恢复，否则云每 20 tick 才有一帧颜色是对的（脉动）。
+     *   <li>{@code HitAfterimageRenderer}/{@code HitColorMod} 是"调用方在 {@code glCallList} 之前设颜色"，
+     *       列表里没设过 → 不能覆盖，否则残影和受伤红闪全变纯白。
+     * </ul>
+     */
+    public static boolean colorSet;
+
     public static final float[] currentNormal = new float[] { 0f, 0f, 1f };
 
     private static int capabilityKey(int capability) {
@@ -459,6 +475,9 @@ public final class GL {
         currentColor[1] = g;
         currentColor[2] = b;
         currentColor[3] = a;
+        // 所有颜色入口（glColor3f/4f/3d/4d/4ub、GlStateManager.color）最后都落到这里，
+        // 所以这一个置位就够 glCallList 判断"列表自己设过颜色没有"。
+        colorSet = true;
         op(COLOR, r, g, b, a);
     }
 

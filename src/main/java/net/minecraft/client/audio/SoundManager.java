@@ -55,7 +55,9 @@ public class SoundManager {
         this.options = gameSettings;
 
         try {
-            SoundSystemConfig.addLibrary(LibraryJavaSound.class);
+            // 不是 LibraryJavaSound：那个类的 setPitch 依赖 FloatControl.Type.SAMPLE_RATE，设备没给就静默放弃，
+            // 一次性音效会按原速播放（挖方块请求 0.8 实际 1.0 → 升调）。见 PatchedChannelJavaSound。
+            SoundSystemConfig.addLibrary(com.cheatbreaker.client.audio.PatchedLibraryJavaSound.class);
             JavaSoundMixer.select();
             SoundSystemConfig.setCodec("ogg", CodecJOrbis.class);
         } catch (SoundSystemException e) {

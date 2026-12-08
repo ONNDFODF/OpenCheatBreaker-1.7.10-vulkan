@@ -41,8 +41,13 @@ public class KeybindSettings {
     public boolean firstLaunch = true;
     public List<ColorSwatch> savedColors = new ArrayList<>();
     public List<ColorSwatch> recentColors = new ArrayList<>();
-    public Map<Entity, Float> entityDistanceCache = new ConcurrentHashMap<>();
-    public Map<TileEntity, Float> tileEntityDistanceCache = new ConcurrentHashMap<>();
+    /**
+     * 已废弃：原来 {@code shouldRenderEntity}/{@code shouldRenderSpawnerMob} 用它按实体缓存距离。两个问题：
+     * 粒子（{@code EntityFX extends Entity}，每颗都是新对象）每帧被 put 进去就再也不删 —— 严格意义上的泄漏，
+     * 结局是 {@code OutOfMemoryError}；而且距离每帧都在变，缓存把它冻在第一次看到的值上是错的。
+     * 现在两处都不再写它，字段留着只是因为 {@code ModManager} 还在 clear（外部可能也有引用）。
+     */
+    public Map<Entity, Float> entityDistanceCache = new ConcurrentHashMap<>();    public Map<TileEntity, Float> tileEntityDistanceCache = new ConcurrentHashMap<>();
     public Setting keybindSettings;
     public Setting dropStackKeybind;
     public Setting emoteWheelKeybind;
@@ -1079,10 +1084,18 @@ public class KeybindSettings {
     }
 
     public boolean shouldRenderEntity(Entity entity) {
+        // 粒子不是"实体"：EntityFX 确实 extends Entity，但"实体渲染距离"对粒子没有意义。
+        // 而且这个方法的缓存以 entity 为 key，而每一颗粒子都是新对象（EntityFX 用 Object 的默认
+        // hashCode/equals = 引用相等），EffectRenderer.renderParticles 每颗调一次 = 每颗都在 Map 里留一个
+        // 永远不删的 key。雨天/爆炸时每秒几万条，跑久了就是 OutOfMemoryError（崩溃栈正好落在这里）。
+        if (entity instanceof net.minecraft.client.particle.EntityFX) {
+            return true;
+        }
         if (entity != Minecraft.getMinecraft().thePlayer && !(entity instanceof EntityPlayer)) {
-            float orDefault = this.entityDistanceCache.getOrDefault(entity, Minecraft.getMinecraft().thePlayer.getDistanceToEntity(entity));
-            this.entityDistanceCache.put(entity, orDefault);
-            return !(orDefault > this.entityDistance.getFloatValue() * 256.0F);
+            // 这里不再走缓存：距离本来就每帧在变，缓存会把它冻在第一次看到的值上 —— 一只正在走近的怪永远被判成
+            // "远"而不画。直接算，顺便也就没有那个无限增长的 Map，也不再有 Float 装箱。
+            float distance = Minecraft.getMinecraft().thePlayer.getDistanceToEntity(entity);
+            return !(distance > this.entityDistance.getFloatValue() * 256.0F);
         } else {
             return true;
         }
@@ -1108,9 +1121,10 @@ public class KeybindSettings {
             return true;
         }
 
-        float orDefault = this.entityDistanceCache.getOrDefault(entity, (float)Minecraft.getMinecraft().thePlayer.getDistance(d, d2, d3));
-        this.entityDistanceCache.put(entity, orDefault);
-        return !(orDefault > this.entityDistance.getFloatValue() * 256.0F);
+        // 同上：不缓存。刷怪笼的怪会移动，缓存会把距离冻在第一次看到的值上；这一处也是 entityDistanceCache 的第二个
+        // put 点，粒子被挡在 shouldRenderEntity 之后，这里只剩真的实体，但没必要为它维护一张会长的表。
+        float distance = (float)Minecraft.getMinecraft().thePlayer.getDistance(d, d2, d3);
+        return !(distance > this.entityDistance.getFloatValue() * 256.0F);
     }
 
     public boolean isColorSaved(int n) {

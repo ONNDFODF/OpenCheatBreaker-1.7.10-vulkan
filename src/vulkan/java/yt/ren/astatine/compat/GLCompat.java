@@ -1279,6 +1279,8 @@ public final class GLCompat {
 		compiling = new ArrayList<>(2);
 		compilingId = list;
 		compileAndExecute = mode == 0x1301; // GL_COMPILE_AND_EXECUTE
+		// 列表的状态从"没设过颜色"开始：只有列表内部调过 glColor，这个标志才会被 GL.color 置位。
+		GL.colorSet = false;
 	}
 
 	public static void glEndList() {
@@ -1294,12 +1296,9 @@ public final class GLCompat {
 		boolean pack = Shaderpacks.isWorldActive();
 		for (int i = 0, n = draws.size(); i < n; i++) {
 			ListDraw draw = draws.get(i);
-			// A real display list replays the state it was compiled with -- and vanilla puts colour INSIDE the list
-			// (RenderGlobal.renderClouds: setColorRGBA_F(colour, 0.8F) sits between glNewList and glEndList). Without
-			// this, the geometry is replayed with whatever colour the previous draw left behind, so only the frame that
-			// compiled the list ever looks right: clouds pulse once every 20 ticks. Not restoring afterwards is
-			// deliberate -- glCallList does leave state changed by the list behind.
-			GL.color(draw.red, draw.green, draw.blue, draw.alpha);
+			// 只有列表自己设过颜色时才恢复（见 ListDraw）。调用方在 glCallList 之前设的颜色必须留着 ——
+			// HitAfterimage / HitColor 就是那种写法，无条件覆盖会把它们冲成纯白。
+			if (draw.hasColor) GL.color(draw.red, draw.green, draw.blue, draw.alpha);
 			if (pack) {
 				WorldDraws.drawMesh(draw.mesh, draw.mode); // luka: shader pack world pass
 			} else {
@@ -1319,14 +1318,17 @@ public final class GLCompat {
 	}
 
 	/**
-	 * One draw captured into a display list. {@code red..alpha} is the colour that was current while the list was
-	 * being compiled: vanilla sets colour, and enables blend, <i>inside</i> {@code glNewList}/{@code glEndList}
-	 * ({@code RenderGlobal.renderClouds} does exactly that with the cloud colour at alpha 0.8), so the compiled list
-	 * has to carry it or every replay draws with the wrong colour.
+	 * One draw captured into a display list. {@code hasColor} says whether the list set a colour itself while it was
+	 * being compiled: {@code RenderGlobal.renderClouds} puts {@code setColorRGBA_F} between {@code glNewList} and
+	 * {@code glEndList} (so the compiled list owns that colour and every replay must restore it, or the clouds pulse
+	 * once every 20 ticks), while {@code HitAfterimageRenderer}/{@code HitColorMod} set the colour *before* calling
+	 * {@code glCallList} and compile a list that never set one (restoring white there is what turned the afterimage and
+	 * the hurt flash pure white).
 	 */
 	private static final class ListDraw {
 		final long mesh;
 		final int mode;
+		final boolean hasColor;
 		final float red;
 		final float green;
 		final float blue;
@@ -1335,6 +1337,7 @@ public final class GLCompat {
 		ListDraw(long mesh, int mode) {
 			this.mesh = mesh;
 			this.mode = mode;
+			this.hasColor = GL.colorSet;
 			this.red = GL.currentColor[0];
 			this.green = GL.currentColor[1];
 			this.blue = GL.currentColor[2];

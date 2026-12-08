@@ -145,9 +145,10 @@ public class EffectRenderer {
                     instance.setBrightness(entityFX.getBrightnessForRender(f));
 
                     try {
-                        if (CheatBreaker.getInstance().getKeybindSettings().shouldRenderEntity(entityFX)) {
-                            entityFX.renderParticle(instance, f, rotationX, rotationXZ, rotationZ, rotationYZ, rotationXY);
-                        }
+                        // 这里原来还有一道 shouldRenderEntity(entityFX)。粒子的"实体渲染距离"没有意义，而那个方法
+                        // 会把每颗粒子当成 key 塞进一张永不清理的 Map（雨天/爆炸每秒几万条）—— OOM 就是从这条循环
+                        // 堆出来的。粒子自己的距离/寿命由 ParticleCull 和 age 负责，这里直接画。
+                        entityFX.renderParticle(instance, f, rotationX, rotationXZ, rotationZ, rotationYZ, rotationXY);
                     } catch (Throwable e) {
                         CrashReport makeCrashReport = CrashReport.makeCrashReport(e, "Rendering Particle");
                         CrashReportCategory makeCategory = makeCrashReport.makeCategory("Particle being rendered");
