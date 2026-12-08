@@ -91,9 +91,42 @@ public class TileEntityRendererDispatcher {
         this.cameraZ = entityLivingBase.lastTickPosZ + (entityLivingBase.posZ - entityLivingBase.lastTickPosZ) * f;
     }
 
+    /**
+     * 方块实体渲染距离（默认开）。成排的箱子/牌子/头颅在 HCF 底座里很常见，每个都要跑一遍
+     * TileEntitySpecialRenderer（矩阵栈 + 纹理切换 + 模型），远处那些根本看不清，纯浪费。
+     *
+     * <p>0 = 不限制。只在 {@link #renderTileEntity} 里按相机相对距离判定，**不影响**方块实体 tick/内容，
+     * 也不影响箱子开合动画（近距离本来就在门限内）。
+     *
+     * <p>开关：游戏内 Optimizations 模块的 "Block Entity Distance"，或 {@code -Dcb.tiles.distance=false}。
+     */
+    public static boolean TILE_DISTANCE = !"false".equalsIgnoreCase(System.getProperty("cb.tiles.distance", "true"));
+
+    /** 该方块实体的渲染距离（格）；0 表示不限制。 */
+    private static double renderDistanceOf(TileEntity tileEntity) {
+        if (!TILE_DISTANCE) {
+            return 0.0D;
+        }
+        if (tileEntity instanceof net.minecraft.tileentity.TileEntitySign) {
+            return 24.0D;
+        }
+        if (tileEntity instanceof net.minecraft.tileentity.TileEntityChest
+            || tileEntity instanceof net.minecraft.tileentity.TileEntityEnderChest) {
+            return 48.0D;
+        }
+        if (tileEntity instanceof net.minecraft.tileentity.TileEntitySkull) {
+            return 48.0D;
+        }
+        return 0.0D;
+    }
+
     public void renderTileEntity(TileEntity tileEntity, float f) {
         if (CheatBreaker.getInstance().getKeybindSettings().shouldRenderTileEntity(tileEntity)) {
             if (tileEntity.getDistanceSq(this.cameraX, this.cameraY, this.cameraZ) < tileEntity.getMaxRenderDistanceSquared()) {
+                double limit = renderDistanceOf(tileEntity);
+                if (limit > 0.0D && tileEntity.getDistanceSq(this.cameraX, this.cameraY, this.cameraZ) > limit * limit) {
+                    return;
+                }
                 int lightBrightnessForSkyBlocks = this.worldObj.getLightBrightnessForSkyBlocks(tileEntity.xCoord, tileEntity.yCoord, tileEntity.zCoord, 0);
                 int n = lightBrightnessForSkyBlocks % 65536;
                 int n2 = lightBrightnessForSkyBlocks / 65536;

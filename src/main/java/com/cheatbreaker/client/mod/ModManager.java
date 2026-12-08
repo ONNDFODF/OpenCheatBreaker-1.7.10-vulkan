@@ -63,6 +63,7 @@ import com.cheatbreaker.client.mod.impl.PlayerListMod;
 import com.cheatbreaker.client.mod.impl.PlaytimeMod;
 import com.cheatbreaker.client.mod.impl.PotionCounterMod;
 import com.cheatbreaker.client.mod.impl.PotionEffectsMod;
+import com.cheatbreaker.client.mod.impl.OptimizationsMod;
 import com.cheatbreaker.client.mod.impl.ReachDisplayMod;
 import com.cheatbreaker.client.mod.impl.SPSMod;
 import com.cheatbreaker.client.mod.impl.SaturationMod;
@@ -103,6 +104,7 @@ public class ModManager {
     public Map<Setting, KeybindComponent> settingToKeybindComponentMap = new HashMap<>();
     public int intValue = 0;
     public CoordinatesMod coordinatesMod;
+    public OptimizationsMod optimizationsMod;
     public ZansMinimapMod zansMinimapMod;
     public ToggleSprintMod toggleSprintMod;
     public PotionEffectsMod potionEffectsMod;
@@ -229,6 +231,7 @@ public class ModManager {
 
     public ModManager(EventBus eventBus) throws java.io.IOException {
         this.abstractModList.add(this.coordinatesMod = new CoordinatesMod());
+        this.abstractModList.add(this.optimizationsMod = new OptimizationsMod());
         this.abstractModList.add(this.zansMinimapMod = new ZansMinimapMod());
         this.abstractModList.add(this.toggleSprintMod = new ToggleSprintMod());
         this.abstractModList.add(this.potionEffectsMod = new PotionEffectsMod());
