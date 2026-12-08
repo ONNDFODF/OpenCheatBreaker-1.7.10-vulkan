@@ -783,7 +783,12 @@ public class RenderGlobal implements IWorldAccess {
                 // cutout 层必须保留 alpha test（树叶/玻璃/藤蔓/火把/铁轨/草靠它出镂空）。
                 // 在世界渲染全程 glEnable(GL_ALPHA_TEST) 的前提下，把 solid 这次 draw 的 alpha test 临时关掉，
                 // native 才会选 noDiscard 的片元着色器变体（带 layout(early_fragment_tests) in;）→ 恢复 early-Z。
-                if (TERRAIN_EARLY_Z && yt.ren.astatine.compat.GLCompat.glIsEnabled(3008)) {
+                //
+                // 但 fancyGrass 是个例外：草方块 isOpaqueCube() 为真、落在 solid 层，而 renderBlockGrass 会把
+                // grass_side_overlay 叠在同一个方块的侧面上 —— 那张图只有顶部几行有内容，其余靠 alpha test 丢弃。
+                // alpha test 一关，透明像素不再被丢，overlay 的 RGB 盖满整面，看到的就是"侧面整片绿、没有泥土"。
+                // 所以 fancyGrass 开着时不要把 alpha test 关掉，early-Z 这项优化在那种配置下让出去。
+                if (TERRAIN_EARLY_Z && !RenderBlocks.fancyGrass && yt.ren.astatine.compat.GLCompat.glIsEnabled(3008)) {
                     yt.ren.astatine.compat.GLCompat.glDisable(3008);
                     int drawn = yt.ren.astatine.terrain.TerrainRenderer.drawSolid();
                     yt.ren.astatine.compat.GLCompat.glEnable(3008);
