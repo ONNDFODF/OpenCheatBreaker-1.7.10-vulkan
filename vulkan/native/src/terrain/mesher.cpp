@@ -1,4 +1,5 @@
 #include <cstring>
+#include "core/log.h"
 #include "terrain/mesher.h"
 #include "terrain/raster.h"
 
@@ -6,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <numeric>
 
 namespace at::terrain {
@@ -1247,6 +1249,36 @@ namespace at::terrain {
         }
     }
 
+    // [probe] see meshCaptured: ASTATINE_TERRAIN_BBOX=1 logs a section whose captured vertices left their own
+    // 16³ box. That is the signature of a lost Tessellator translation on the Java side (quads end up at world
+    // coordinates, pack into 15 bits and wrap), and the only way to tell it apart from a draw-side offset after
+    // the fact. Off unless the variable is set; the scan is O(vertices) and only touches the captured copy.
+    static const bool capturedBboxProbe = [] {
+        const char *value = std::getenv("ASTATINE_TERRAIN_BBOX");
+        return value && value[0] == '1';
+    }();
+
+    static void probeCapturedBounds(i32 sectionX, i32 sectionY, i32 sectionZ, u32 layer, const u8 *data, u32 quads) {
+        float lo[3] = {1e30f, 1e30f, 1e30f}, hi[3] = {-1e30f, -1e30f, -1e30f};
+        for (u32 quad = 0; quad < quads; quad++) {
+            const u8 *record = data + static_cast<u64>(quad) * 4 * 32;
+            for (int vertex = 0; vertex < 4; vertex++) {
+                const float *position = reinterpret_cast<const float *>(record + vertex * 32);
+                for (int axis = 0; axis < 3; axis++) {
+                    lo[axis] = std::min(lo[axis], position[axis]);
+                    hi[axis] = std::max(hi[axis], position[axis]);
+                }
+            }
+        }
+        // water sits at y=+0.875 and faces at +1.0, so allow a little slack; anything past that is a bug
+        constexpr float slack = 1.5f;
+        bool outside = false;
+        for (int axis = 0; axis < 3; axis++) outside |= lo[axis] < -slack || hi[axis] > 16.0f + slack;
+        if (!outside) return;
+        log::warn("[terrain-bbox] section %d %d %d layer %u quads %u bounds (%.2f,%.2f,%.2f)..(%.2f,%.2f,%.2f)",
+                  sectionX, sectionY, sectionZ, layer, quads, lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]);
+    }
+
     std::unique_ptr<MeshResult> meshCaptured(i32 sectionX, i32 sectionY, i32 sectionZ, u32 version,
                                              const u8 *const data[LAYERS], const u32 counts[LAYERS],
                                              const OpaqueMask &opaque, int opaqueCount,
@@ -1274,6 +1306,10 @@ namespace at::terrain {
         bool any = false;
         for (u32 layer = 0; layer < LAYERS; layer++) {
             u32 quads = counts[layer] / 4;
+            // [probe] ASTATINE_TERRAIN_BBOX=1：捕获的顶点必须落在 section 本地坐标 [-1, 17] 内。
+            // 越界说明 Java 侧的捕获把世界坐标写进了 sink（Tessellator 的 translation 丢了），
+            // 表现就是"玻璃/水出现在半空的巨大三角面"。默认关闭，不影响运行时。
+            if (capturedBboxProbe && quads > 0) probeCapturedBounds(sectionX, sectionY, sectionZ, layer, data[layer], quads);
             for (u32 quad = 0; quad < quads; quad++) {
                 appendCapturedQuad(scratch, layer, data[layer] + static_cast<u64>(quad) * 4 * 32, extendedTables);
             }
