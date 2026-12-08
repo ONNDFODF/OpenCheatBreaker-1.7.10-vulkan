@@ -1102,15 +1102,42 @@ public class Config {
         return displayModes;
     }
 
+    /**
+     * desktopDisplayMode 的兜底访问器。
+     *
+     * <p>Vulkan/pylon 下 {@code Display.getDesktopDisplayMode()} 在 Config 静态初始化时可能返回 null
+     * （窗口还没建、或者 pylon 没有实现桌面模式查询），于是 {@link #desktopDisplayMode} 一直是 null。
+     * 改 GUI Scale、切分辨率、全屏开关这些走 OptiFine 分辨率的路径都会解引用它 —— 直接 NPE 崩游戏
+     * （实测：GuiVideoSettings → GameSettings.setOptionValue → getLargestDisplayMode）。
+     *
+     * <p>这里按需补上：先用当前窗口大小（pylon 的 Display.getDisplayMode()），再兜 1920x1080。
+     * 只在第一次用到时算一次，之后就是普通字段。
+     */
+    private static DisplayMode desktopDisplayModeSafe() {
+        if (desktopDisplayMode != null) {
+            return desktopDisplayMode;
+        }
+        try {
+            DisplayMode displayMode = Display.getDisplayMode();
+            if (displayMode != null) {
+                return desktopDisplayMode = displayMode;
+            }
+        } catch (Throwable ignored) {
+            // 窗口还没建：落到下面的兜底
+        }
+        return desktopDisplayMode = new DisplayMode(1920, 1080);
+    }
+
     public static DisplayMode getLargestDisplayMode() {
+        DisplayMode desktop = desktopDisplayModeSafe();
         DisplayMode[] displayModes = getDisplayModes();
         if (displayModes != null && displayModes.length >= 1) {
             DisplayMode displayMode = displayModes[displayModes.length - 1];
-            return desktopDisplayMode.getWidth() > displayMode.getWidth()
-                ? desktopDisplayMode
-                : (desktopDisplayMode.getWidth() == displayMode.getWidth() && desktopDisplayMode.getHeight() > displayMode.getHeight() ? desktopDisplayMode : displayMode);
+            return desktop.getWidth() > displayMode.getWidth()
+                ? desktop
+                : (desktop.getWidth() == displayMode.getWidth() && desktop.getHeight() > displayMode.getHeight() ? desktop : displayMode);
         } else {
-            return desktopDisplayMode;
+            return desktop;
         }
     }
 
