@@ -418,9 +418,36 @@ public final class GLCompat {
 	private static Fbo boundFbo;
 	private static long mainFramebuffer;
 
+	/**
+	 * 热路径上的诊断打印开关。{@code glTexImage2D} / {@code glRenderbufferStorage} / {@code glCheckFramebufferStatus}
+	 * 每次资源重载都是成百上千次调用，无条件 println 会在游戏线程上同步刷盘，把"从菜单回来要等多久"这类
+	 * 时间量歪。要排障时加 {@code -Dastatine.trace=true}。
+	 */
+	private static final boolean TRACE = Boolean.getBoolean("astatine.trace");
+
+	/**
+	 * native 渲染器重建之后（{@code Renderer::initialize} 第二次被调用，OptiFine 的抗锯齿会 Display.destroy()+create()）
+	 * 它手里的所有 Texture / GpuImage 都已经析构，而这里的 name → Texture* 映射还是旧的句柄 ——
+	 * 下一次 textureAllocate 就是 reinterpret_cast 一个悬垂指针，上传会落进已释放的内存，
+	 * 表现是某几张贴图采样到垃圾、其余正常（草方块最容易看出来），且结果取决于堆复用顺序。
+	 * 所以 native shutdown 之后必须把这几张表清空。
+	 */
+	public static void resetRendererHandles() {
+		TextureNames.clear();
+		TEXTURES.clear();
+		FRAMEBUFFERS.clear();
+		FRAMEBUFFER_IDS.clear();
+		RENDERBUFFERS.clear();
+		boundFbo = null;
+		readFbo = null;
+		boundRenderbuffer = 0;
+		mainFramebuffer = 0L;
+		nextFramebuffer = 1;
+		nextRenderbuffer = 1;
+	}
+
 	/** Gives a renderer framebuffer an OpenGL-style id so mods can save and restore it. */
-	public static int registerFramebuffer(long handle) {
-		Integer known = FRAMEBUFFER_IDS.get(handle);
+	public static int registerFramebuffer(long handle) {		Integer known = FRAMEBUFFER_IDS.get(handle);
 		if (known != null) return known;
 		if (mainFramebuffer == 0L) mainFramebuffer = handle; // the game creates its main render target first
 		int id = nextFramebuffer++;
@@ -471,6 +498,12 @@ public final class GLCompat {
 		tex.height = height;
 		tex.floating = internalFormat == 0x881A; // GL_RGBA16F: storage comes with its framebuffer
 		if (tex.floating) return;
+		// 热路径诊断（-Dastatine.trace=true）：否则每次资源重载上千行 println 会在游戏线程上同步刷盘，
+		// 把"从菜单回来鼠标要等多久"这类时间量歪。
+		if (TRACE) {
+			System.out.println("[trace] texImage2D name=" + name + " " + width + "x" + height + " internal=0x"
+				+ Integer.toHexString(internalFormat) + " pixels=" + (pixels == null ? "null" : "yes"));
+		}
 		if (!TextureNames.has(name)) create(name, tex);
 		long handle = TextureNames.handle(name);
 		Native.textureAllocate(handle, width, height);
@@ -614,6 +647,9 @@ public final class GLCompat {
 	}
 
 	public static void glRenderbufferStorage(int target, int format, int width, int height) {
+		if (TRACE) {
+			System.out.println("[trace] renderbufferStorage " + width + "x" + height + " format=0x" + Integer.toHexString(format));
+		}
 		if (boundRenderbuffer != 0) RENDERBUFFERS.put(boundRenderbuffer, new Renderbuffer(width, height, format));
 	}
 
@@ -623,6 +659,9 @@ public final class GLCompat {
 	}
 
 	public static int glCheckFramebufferStatus(int target) {
+		if (TRACE) {
+			System.out.println("[trace] checkFramebufferStatus (this triggers the renderer framebuffer)");
+		}
 		Fbo fbo = target == READ_FRAMEBUFFER ? readFbo : boundFbo;
 		if (fbo != null) {
 			materialize(fbo);

@@ -268,6 +268,9 @@ val releasePackage = tasks.register("releasePackage") {
         )
 
         File(root, "start.bat").writeText(releaseSource.file("start.bat").asFile.readText().replace("\r\n", "\n").replace("\n", "\r\n"))
+        // Same launch, but everything the game prints is teed into log.txt: the [astatine] / [swapchain] / [input] /
+        // [viewport] lines are what a remote rendering report needs, and the plain console window is lost on close.
+        File(root, "start-log.bat").writeText(releaseSource.file("start-log.bat").asFile.readText().replace("\r\n", "\n").replace("\n", "\r\n"))
         releaseSource.file("README.txt").asFile.copyTo(File(root, "README.txt"), overwrite = true)
         File(root, "tools").mkdirs()
         releaseSource.file("tools/download-assets.ps1").asFile.copyTo(File(root, "tools/download-assets.ps1"), overwrite = true)

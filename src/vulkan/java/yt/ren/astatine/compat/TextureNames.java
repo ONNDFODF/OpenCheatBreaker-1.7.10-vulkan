@@ -44,4 +44,14 @@ public final class TextureNames {
 		return texture == null ? 0L : texture;
 	}
 
+	/**
+	 * Drops every mapping. The renderer's texture objects are gone (it was shut down and built again), so every handle
+	 * in here points at freed memory; the names are handed out again from the start by {@link #allocate}.
+	 */
+	public static void clear() {
+		NAMES.clear();
+		current = 0;
+		nextName = 1 << 24;
+	}
+
 }

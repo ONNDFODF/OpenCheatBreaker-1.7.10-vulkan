@@ -262,6 +262,7 @@ public class Minecraft implements IPlayerUsage {
     public String serverName;
     public int serverPort;
     public boolean inGameHasFocus;
+    private int focusLogs;
     public long prevFrameTime = -1L;
     public int joinPlayerCounter;
     public String debugProfilerName = "root";
@@ -504,7 +505,11 @@ public class Minecraft implements IPlayerUsage {
         // 由 native 的 Vulkan 渲染器画到同一个窗口（surface 用这个窗口的 HWND 自建）。
 
         OpenGlHelper.initializeTextures();
+        // [boot] breadcrumbs: the last one printed is the step that kills the process on a driver we cannot test on.
+        // They are one-time startup lines, so they stay in the normal log.
+        System.out.println("[boot] initializeTextures done; creating the main framebuffer " + this.displayWidth + "x" + this.displayHeight);
         this.framebufferMc = new Framebuffer(this.displayWidth, this.displayHeight, true);
+        System.out.println("[boot] main framebuffer ready");
         this.framebufferMc.setFramebufferColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.guiAchievement = new GuiAchievement(this);
         this.metadataSerializer_.registerMetadataSectionType(new TextureMetadataSectionSerializer(), TextureMetadataSection.class);
@@ -519,8 +524,11 @@ public class Minecraft implements IPlayerUsage {
         this.mcResourceManager = new SimpleReloadableResourceManager(this.metadataSerializer_);
         this.mcLanguageManager = new LanguageManager(this.metadataSerializer_, this.gameSettings.language);
         this.mcResourceManager.registerReloadListener(this.mcLanguageManager);
+        System.out.println("[boot] creating ResourcePackSync");
         new ResourcePackSync();
+        System.out.println("[boot] refreshing resources");
         this.refreshResources();
+        System.out.println("[boot] resources refreshed");
         this.renderEngine = new TextureManager(this.mcResourceManager);
         this.mcResourceManager.registerReloadListener(this.renderEngine);
         this.skinManager = new SkinManager(this.renderEngine, new File(this.fileAssets, "skins"), this.sessionService);
@@ -960,7 +968,7 @@ public class Minecraft implements IPlayerUsage {
         // 原来这里有一个 GLCompat.glFlush()。双缓冲下 SwapBuffers 会隐式提交，
         // 每帧额外 flush 一次只是白白多一次驱动往返。
         this.mcProfiler.endSection();
-        if (!Display.isActive() && this.fullscreen && (Boolean)CheatBreaker.getInstance().getKeybindSettings().exitFullscreenWhenUnfocused.getValue()) {
+        if (!yt.ren.astatine.input.WindowFocus.isActive() && this.fullscreen && (Boolean)CheatBreaker.getInstance().getKeybindSettings().exitFullscreenWhenUnfocused.getValue()) {
             this.toggleFullscreen();
         }
 
@@ -1018,7 +1026,7 @@ public class Minecraft implements IPlayerUsage {
         this.mcProfiler.endSection();
         if (this.isFramerateLimitBelowMax()
             || CheatBreaker.getInstance().getKeybindSettings().useCustomFpsLimiter.getBooleanValue()
-            || !Display.isActive() && CheatBreaker.getInstance().getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()
+            || !yt.ren.astatine.input.WindowFocus.isActive() && CheatBreaker.getInstance().getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()
             || this.theWorld == null && this.currentScreen != null) {
             Display.sync(this.getLimitFramerate());
         }
@@ -1028,29 +1036,35 @@ public class Minecraft implements IPlayerUsage {
         // LWJGL2 的 update() 处理窗口消息并 SwapBuffers 一次（GL 那边没画东西），
         // 真正的画面由 Vulkan 在它之后呈现，所以 Vulkan 的写入是最后一步、不会被覆盖。
         Display.update();
-        if (!this.fullscreen && Display.wasResized()) {
-            int displayWidth = this.displayWidth;
-            int displayHeight = this.displayHeight;
-            this.displayWidth = Display.getWidth();
-            this.displayHeight = Display.getHeight();
-            if (this.displayWidth != displayWidth || this.displayHeight != displayHeight) {
-                if (this.displayWidth <= 0) {
-                    this.displayWidth = 1;
-                }
-
-                if (this.displayHeight <= 0) {
-                    this.displayHeight = 1;
-                }
-
-                this.resize(this.displayWidth, this.displayHeight);
+        // 全屏也要刷新：原来这里是 if (!this.fullscreen && ...)，于是全屏下 displayWidth/Height 永远停在
+        // toggleFullscreen() 里算的那一对数字上，而那一对是 AWT 的 Java2D 用户空间（受 DPI 缩放影响），
+        // 和 Vulkan swapchain 的物理像素 extent 不是一个坐标系 —— glViewport 因此比画面矮一截，
+        // 顶部留下从未写过的行，多张 image 交替显示各自的旧内容，就是那条在闪的长方形。
+        // 现在窗口尺寸统一从 SDL 的物理像素取（WindowFocus.width/height），和 currentExtent 同源。
+        int sdlWidth = this.fullscreen || Display.wasResized() ? yt.ren.astatine.input.WindowFocus.width() : 0;
+        int sdlHeight = this.fullscreen || Display.wasResized() ? yt.ren.astatine.input.WindowFocus.height() : 0;
+        if (sdlWidth <= 0 || sdlHeight <= 0) {
+            if (!this.fullscreen && !Display.wasResized()) return;
+            sdlWidth = Display.getWidth();
+            sdlHeight = Display.getHeight();
+        }
+        if (sdlWidth != this.displayWidth || sdlHeight != this.displayHeight) {
+            if (sdlWidth <= 0) {
+                sdlWidth = 1;
             }
+
+            if (sdlHeight <= 0) {
+                sdlHeight = 1;
+            }
+
+            this.resize(sdlWidth, sdlHeight);
         }
     }
 
     public int getLimitFramerate() {
         if (this.theWorld == null && this.currentScreen != null) {
             return CheatBreaker.getInstance().getKeybindSettings().mainMenuFps.getIntValue();
-        } else if (!Display.isActive() && CheatBreaker.getInstance().getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()) {
+        } else if (!yt.ren.astatine.input.WindowFocus.isActive() && CheatBreaker.getInstance().getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()) {
             return CheatBreaker.getInstance().getKeybindSettings().unfocusedFps.getIntValue();
         } else if (this.currentScreen instanceof ClientHomeScreen && CheatBreaker.getInstance().getKeybindSettings().limitInPauseMenu.getBooleanValue()) {
             return CheatBreaker.getInstance().getKeybindSettings().pauseMenuFps.getIntValue();
@@ -1219,7 +1233,10 @@ public class Minecraft implements IPlayerUsage {
     }
 
     public void setIngameFocus() throws IOException {
-        if (Display.isActive() && !this.inGameHasFocus) {
+        if (!yt.ren.astatine.input.WindowFocus.isActive() && !this.inGameHasFocus && this.focusLogs++ < 5) {
+            System.out.println("[input] a click wanted the game focused, but the window reports no input focus");
+        }
+        if (yt.ren.astatine.input.WindowFocus.isActive() && !this.inGameHasFocus) {
             this.inGameHasFocus = true;
             this.mouseHelper.grabMouseCursor();
             this.displayGuiScreen(null);
@@ -1382,10 +1399,16 @@ public class Minecraft implements IPlayerUsage {
                 if ((Boolean)CheatBreaker.getInstance().getKeybindSettings().borderlessFullscreen.getValue()) {
                     this.flag = true;
                     System.setProperty("org.lwjgl.opengl.Window.undecorated", "true");
-                    GraphicsEnvironment localGraphicsEnvironment = GraphicsEnvironment.getLocalGraphicsEnvironment();
-                    Rectangle bounds = localGraphicsEnvironment.getDefaultScreenDevice().getDefaultConfiguration().getBounds();
-                    this.displayWidth = (int)bounds.getWidth();
-                    this.displayHeight = (int)bounds.getHeight();
+                    // AWT 的 getDefaultConfiguration().getBounds() 是 Java2D 用户空间（受 DPI 缩放影响），
+                    // 和 Vulkan swapchain 的物理像素 extent 不是一个坐标系；两者不一致时 glViewport 会比
+                    // 画面矮一截，顶部留下从未写过的行 —— 就是那条在闪的长方形。
+                    // 用 SDL 的物理像素尺寸（和 currentExtent 同源），拿不到才退回 DisplayMode。
+                    int physicalWidth = yt.ren.astatine.input.WindowFocus.width();
+                    int physicalHeight = yt.ren.astatine.input.WindowFocus.height();
+                    if (physicalWidth > 0 && physicalHeight > 0) {
+                        this.displayWidth = physicalWidth;
+                        this.displayHeight = physicalHeight;
+                    }
                     Display.setResizable(false);
                     Display.setDisplayMode(new DisplayMode(this.displayWidth, this.displayHeight));
                 } else {
@@ -1603,6 +1626,15 @@ public class Minecraft implements IPlayerUsage {
                         this.currentScreen.handleMouseInput();
                     }
                 }
+            }
+
+            // 目标态重试：inGameHasFocus 只由两个 edge 触发，而关菜单那一下的左键是 GUI 吃掉的 —— 同一次
+            // Mouse.next() 循环里紧接着的是抬起事件（getEventButtonState() == false），进不了上面那个分支。
+            // 于是只要 setIngameFocus() 被调用的那一瞬间窗口没报焦点（SDL3 的 INPUT_FOCUS 要等事件泵周期），
+            // 就没有任何东西会重试，鼠标会一直死到玩家再按一次左键。
+            // 这里每 tick 补一次：想在世界里、屏幕是空的、窗口有焦点，就保持 inGameHasFocus。
+            if (this.currentScreen == null && !this.inGameHasFocus && yt.ren.astatine.input.WindowFocus.isActive()) {
+                this.setIngameFocus();
             }
 
             if (this.leftClickCounter > 0) {

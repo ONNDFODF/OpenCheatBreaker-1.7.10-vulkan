@@ -53,6 +53,14 @@ namespace at {
         return Allocation{};
     }
 
+    Allocation MemoryAllocator::allocateDedicated(const VkMemoryRequirements &requirements, VkMemoryPropertyFlags required,
+                                                 VkMemoryPropertyFlags preferred, const void *dedicatedInfo) {
+        u32 type = device.memoryType(requirements.memoryTypeBits, required, preferred);
+        VkDeviceMemory memory = VK_NULL_HANDLE;
+        VkResult result = allocateMemory(type, requirements.size, memory, dedicatedInfo);
+        if (result != VK_SUCCESS) fail("dedicated vkAllocateMemory failed with " + std::to_string(static_cast<int>(result)));
+        return Allocation{.block = nullptr, .memory = memory, .offset = 0, .size = requirements.size, .mapped = map(memory, type)};
+    }
     void MemoryAllocator::release(const Allocation &allocation) {
         MemoryBlock *block = allocation.block;
         if (!block) {
@@ -71,12 +79,13 @@ namespace at {
         }
     }
 
-    VkResult MemoryAllocator::allocateMemory(u32 type, u64 size, VkDeviceMemory &memory) {
+    VkResult MemoryAllocator::allocateMemory(u32 type, u64 size, VkDeviceMemory &memory, const void *next) {
         auto now = std::chrono::steady_clock::now();
         if (now < fullUntil[type]) return VK_ERROR_OUT_OF_DEVICE_MEMORY;
         VkMemoryAllocateInfo info{.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
         info.allocationSize = size;
         info.memoryTypeIndex = type;
+        info.pNext = next;
         VkResult result = vkAllocateMemory(device.handle, &info, nullptr, &memory);
         if (result == VK_ERROR_OUT_OF_DEVICE_MEMORY || result == VK_ERROR_OUT_OF_HOST_MEMORY) fullUntil[type] = now + std::chrono::seconds(2);
         return result;
@@ -104,8 +113,27 @@ namespace at {
         }
         check(vkCreateBuffer(device.handle, &info, nullptr, &handle), "vkCreateBuffer");
         VkMemoryRequirements requirements;
-        vkGetBufferMemoryRequirements(device.handle, handle, &requirements);
-        allocation = allocator.allocate(requirements, required, preferred, true);
+        VkMemoryDedicatedRequirements dedicated{.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS};
+        VkBufferMemoryRequirementsInfo2 info2{.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2};
+        VkMemoryRequirements2 requirements2{.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2};
+        info2.buffer = handle;
+        requirements2.pNext = &dedicated;
+        const auto getBufferRequirements2 =
+            reinterpret_cast<PFN_vkGetBufferMemoryRequirements2>(vkGetDeviceProcAddr(device.handle, "vkGetBufferMemoryRequirements2"));
+        if (getBufferRequirements2) {
+            getBufferRequirements2(device.handle, &info2, &requirements2);
+            requirements = requirements2.memoryRequirements;
+        } else {
+            // Vulkan 1.0 without VK_KHR_get_memory_requirements2: no dedicated query, suballocation is all we know
+            vkGetBufferMemoryRequirements(device.handle, handle, &requirements);
+        }
+        if (dedicated.requiresDedicatedAllocation) {
+            VkMemoryDedicatedAllocateInfo dedicatedInfo{.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO};
+            dedicatedInfo.buffer = handle;
+            allocation = allocator.allocateDedicated(requirements, required, preferred, &dedicatedInfo);
+        } else {
+            allocation = allocator.allocate(requirements, required, preferred, true);
+        }
         check(vkBindBufferMemory(device.handle, handle, allocation.memory, allocation.offset), "vkBindBufferMemory");
     }
 
@@ -143,8 +171,32 @@ namespace at {
         info.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
         check(vkCreateImage(device.handle, &info, nullptr, &handle), "vkCreateImage");
         VkMemoryRequirements requirements;
-        vkGetImageMemoryRequirements(device.handle, handle, &requirements);
-        allocation = allocator.allocate(requirements, 0, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, false);
+        // AMD requires a dedicated allocation for many depth/stencil images (VkMemoryDedicatedRequirements::
+        // requiresDedicatedAllocation). Ignoring that flag is undefined usage: the driver answer is a fail-fast
+        // (0xC0000409), with no exception and no dump, which is exactly the black window the AMD reporter saw.
+        VkMemoryDedicatedRequirements dedicated{.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS};
+        VkImageMemoryRequirementsInfo2 info2{.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2};
+        VkMemoryRequirements2 requirements2{.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2};
+        info2.image = handle;
+        requirements2.pNext = &dedicated;
+        const auto getImageRequirements2 =
+            reinterpret_cast<PFN_vkGetImageMemoryRequirements2>(vkGetDeviceProcAddr(device.handle, "vkGetImageMemoryRequirements2"));
+        if (getImageRequirements2) {
+            getImageRequirements2(device.handle, &info2, &requirements2);
+            requirements = requirements2.memoryRequirements;
+        } else {
+            vkGetImageMemoryRequirements(device.handle, handle, &requirements);
+        }
+        if (dedicated.requiresDedicatedAllocation) {
+            std::fprintf(stdout, "[boot] image %ux%u format %d asks for a dedicated allocation\n", width, height,
+                         static_cast<int>(format));
+            std::fflush(stdout);
+            VkMemoryDedicatedAllocateInfo dedicatedInfo{.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO};
+            dedicatedInfo.image = handle;
+            allocation = allocator.allocateDedicated(requirements, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0, &dedicatedInfo);
+        } else {
+            allocation = allocator.allocate(requirements, 0, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, false);
+        }
         check(vkBindImageMemory(device.handle, handle, allocation.memory, allocation.offset), "vkBindImageMemory");
         view = createView(levels);
     }

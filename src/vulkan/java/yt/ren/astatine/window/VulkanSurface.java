@@ -42,14 +42,33 @@ public final class VulkanSurface implements GpuSurface {
 		long hwnd = SDLProperties.SDL_GetPointerProperty(SDLVideo.SDL_GetWindowProperties(window),
 			SDLVideo.SDL_PROP_WINDOW_WIN32_HWND_POINTER, 0L);		String cache = Paths.get(System.getProperty("astatine.pipelines", "astatine/pipelines.bin"))
 			.toAbsolutePath().toString();
-		// createSurface / getInstanceProcAddr 传 0：native 检测到 createSurface==0 且有 HWND 时自己加载
-		// vulkan-1.dll 并建 VK_KHR_win32_surface；windowSize 传 0 时 native 用 GetClientRect。
-		// 第一个参数（WindowSystem.window）也必须是 HWND 而不是 SDL 的 SDL_Window* —— 它只被
-		// windowSize（GetClientRect）使用，传 SDL 指针会让宽高查成 0，SurfaceTarget 就不再 recreate。
-		Native.initialize(hwnd, 0L, 0L, 0L, 0L, 0L, hwnd, Boolean.getBoolean("astatine.validation"), cache);
+		// 让 SDL 自己建 surface（和 luka 的做法一致），而不是把 HWND 丢给 native 手搓
+		// vkCreateWin32SurfaceKHR：
+		//   1) 实例扩展列表由 SDL 给，不用自己拼；
+		//   2) surface 由 SDL 创建/销毁，销毁回调天然存在（native 那边就不用自己 vkDestroySurfaceKHR）；
+		//   3) 窗口尺寸走 SDL_GetWindowSizeInPixels（物理像素），避免 GetClientRect 的逻辑像素在
+		//      125%/150% 缩放下与 swapchain extent 不一致；
+		//   4) 不再需要改窗口类的 CS_OWNDC（那是手搓 surface 的副作用）。
+		// 任何一个 SDL 入口缺失就退回旧的手搓路径（createSurface=0 + HWND），保证老环境仍能起。
+		org.lwjgl.system.SharedLibrary sdl = org.lwjgl.sdl.SDL.getLibrary();
+		long getInstanceExtensions = sdl.getFunctionAddress("SDL_Vulkan_GetInstanceExtensions");
+		long createSurface = sdl.getFunctionAddress("SDL_Vulkan_CreateSurface");
+		long destroySurface = sdl.getFunctionAddress("SDL_Vulkan_DestroySurface");
+		long getInstanceProcAddr = sdl.getFunctionAddress("SDL_Vulkan_GetVkGetInstanceProcAddr");
+		long windowSize = sdl.getFunctionAddress("SDL_GetWindowSizeInPixels");
+		boolean sdlSurface = window != 0L && getInstanceExtensions != 0L && createSurface != 0L
+			&& destroySurface != 0L && getInstanceProcAddr != 0L;
+		// native 的 Renderer::initialize 第二次被调用时（OptiFine 的抗锯齿会 Display.destroy()+create()）会先把
+		// 上一个渲染器 shutdown 掉，它手里的 Texture / GpuImage 全部析构。GLCompat 的 name → Texture* 映射还是
+		// 旧句柄，下一次 textureAllocate 就是 reinterpret_cast 一个悬垂指针 —— 上传落进已释放的内存，表现是
+		// 某几张贴图采样到垃圾（草方块最容易看出来），且结果取决于堆复用顺序。所以重建之前先把表清空。
+		yt.ren.astatine.compat.GLCompat.resetRendererHandles();
+		Native.initialize(sdlSurface ? window : hwnd, getInstanceExtensions, createSurface, destroySurface,
+			getInstanceProcAddr, windowSize, hwnd, Boolean.getBoolean("astatine.validation"), cache);
 		GL.attach();
 		ready = true;
-		System.out.println("[astatine] Vulkan surface attached to the SDL window (hwnd=0x" + Long.toHexString(hwnd) + ")");
+		System.out.println("[astatine] Vulkan surface attached via " + (sdlSurface ? "SDL" : "our own vkCreateWin32SurfaceKHR") + " (hwnd=0x" + Long.toHexString(hwnd) + ")");
+		yt.ren.astatine.input.WindowFocus.attach(window);
 		return window;
 	}
 
@@ -67,6 +86,9 @@ public final class VulkanSurface implements GpuSurface {
 	@Override
 	public void swapBuffers() {
 		if (ready) {
+			if (presented == 0) {
+				System.out.println("[boot] first swapBuffers, asking native to present");
+			}
 			Native.present();
 			if (presented++ % 120 == 0) {
 				System.out.println("[astatine] present #" + presented);
@@ -90,6 +112,8 @@ public final class VulkanSurface implements GpuSurface {
 		if (window != 0L) {
 			long handle = window;
 			window = 0L;
+			// 先断开 WindowFocus：SDL_DestroyWindow 之后那个 SDL_Window* 就是野指针了，而 isActive() 每帧都被问。
+			yt.ren.astatine.input.WindowFocus.attach(0L);
 			MainThread.run(() -> SDLVideo.SDL_DestroyWindow(handle));
 		}
 	}

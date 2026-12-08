@@ -56,7 +56,21 @@ namespace at {
     Context::~Context() = default;
 
     void Renderer::initialize(const WindowSystem &system, bool validation, std::string cacheFile) {
-        if (instance) fail("Renderer is already initialized");
+        // A driver that fail-fasts (0xC0000409) kills the process without flushing stdout, so every breadcrumb below
+        // has to be on disk the moment it is written.
+        std::setvbuf(stdout, nullptr, _IONBF, 0);
+        std::fprintf(stdout, "[astatine] BUILD 2026-12-08T2230 surface-rebuild+backoff\n");
+        std::fflush(stdout);
+        std::fprintf(stdout, "[astatine] initialize: surface=%s nativeWindow=%p\n",
+                     system.createSurface ? "sdl" : "self", system.nativeWindow);
+        std::fflush(stdout);
+        // A window rebuild (OptiFine's antialiasing does Display.destroy() + create()) calls initialize again. Tearing the
+// old renderer down here instead of failing keeps that path alive: the previous behaviour was a hard failure on the
+// second initialize, which on a driver that had also leaked the surface looked like a black window and a dead process.
+        if (instance) {
+            log::warn("Renderer::initialize called twice (window rebuilt?); shutting the previous renderer down first");
+            shutdown();
+        }
         windowSystem = system;
 #ifdef _WIN32
         // OpenCheatBreaker：窗口是 LWJGL2 的 Display，没有 SDL 来提供 surface 函数，
@@ -150,6 +164,32 @@ namespace at {
         instance->startThread();
     }
 
+    VkSurfaceKHR Renderer::surfaceHandle() {
+        return windowSurface;
+    }
+
+    bool Renderer::rebuildSurface() {
+        // Only a surface made from a window can be made again. Offscreen/GDI/DXGI paths never ask.
+        if (!vulkanInstance || !windowSystem.createSurface || !windowSystem.window) return false;
+        if (windowSurface) {
+            if (windowSystem.destroySurface) {
+                windowSystem.destroySurface(vulkanInstance->handle, windowSurface, nullptr);
+            } else if (auto destroy = reinterpret_cast<PFN_vkDestroySurfaceKHR>(
+                           vulkanInstance->getInstanceProcAddr(vulkanInstance->handle, "vkDestroySurfaceKHR"))) {
+                destroy(vulkanInstance->handle, windowSurface, nullptr);
+            }
+            windowSurface = VK_NULL_HANDLE;
+        }
+        if (!windowSystem.createSurface(windowSystem.window, vulkanInstance->handle, nullptr, &windowSurface)) {
+            windowSurface = VK_NULL_HANDLE;
+            log::error("[surface] the window would not take a new surface; the frame stays skipped until it does");
+            return false;
+        }
+        log::info("[surface] a new surface was made for the window (%p, instance %p)",
+                  reinterpret_cast<void *>(windowSurface), reinterpret_cast<void *>(vulkanInstance->handle));
+        return true;
+    }
+
     void Renderer::shutdown() {
         if (instance) {
             instance->stopThread();
@@ -158,8 +198,23 @@ namespace at {
         }
         if (vulkanInstance) {
             // OpenCheatBreaker：自建的 win32 surface 没有 destroySurface 回调，进程退出前留在驱动里由操作系统回收
-            if (windowSurface && windowSystem.destroySurface) {
-                windowSystem.destroySurface(vulkanInstance->handle, windowSurface, nullptr);
+            if (windowSurface) {
+                if (windowSystem.destroySurface) {
+                    windowSystem.destroySurface(vulkanInstance->handle, windowSurface, nullptr);
+                } else {
+                    // We built this VkWin32SurfaceKHR ourselves from the HWND (destroySurface is null on that path), so
+                    // nobody else can destroy it. Dropping the handle is undefined usage once the window is gone:
+                    // OptiFine rebuilds the window for antialiasing (Config: Display.destroy() + create()), the old
+                    // surface then outlives its HWND and stays registered in the driver. NVIDIA tolerates that, AMD
+                    // answers the next submit/acquire with VK_ERROR_DEVICE_LOST, the render thread throws and
+                    // commands.cpp turns it into _Exit(1) -- a black window that silently ends the process.
+                    // vkDestroySurfaceKHR 在 renderer.cpp 里没有静态声明（surface 是走 vkGetInstanceProcAddr 动态建的），
+                // 所以这里同样按函数指针取，取不到就只丢句柄（不比现在更差）。
+                    if (auto destroy = reinterpret_cast<PFN_vkDestroySurfaceKHR>(
+                                vulkanInstance->getInstanceProcAddr(vulkanInstance->handle, "vkDestroySurfaceKHR"))) {
+                        destroy(vulkanInstance->handle, windowSurface, nullptr);
+                    }
+                }
             }
             windowSurface = VK_NULL_HANDLE;
             vulkanInstance.reset();
@@ -172,7 +227,9 @@ namespace at {
         // 所以用离屏 image + GDI 贴图呈现。
         if (const char *choice = std::getenv("ASTATINE_PRESENTER"); choice && std::strcmp(choice, "gdi") == 0) {
             log::info("Presenting through GDI (offscreen render + StretchDIBits)");
-            return std::make_unique<GdiPresenter>(device, allocator, system.window);
+            // The window handle for GDI is the HWND, not the windowing library's window object: with SDL creating the surface
+        // system.window is an SDL_Window*, and StretchDIBits would be handed a pointer that is not an HWND.
+        return std::make_unique<GdiPresenter>(device, allocator, system.nativeWindow ? system.nativeWindow : system.window);
         }
         if (surface == VK_NULL_HANDLE) return std::make_unique<OffscreenPresenter>(device, allocator); // luka: headless
 #ifdef _WIN32
@@ -799,8 +856,20 @@ namespace at {
 
     void Renderer::allocateTexture(Texture *texture, u32 levels, u32 width, u32 height) {
         Context &context = *contextValue;
-        auto *image = new GpuImage(*context.device, *context.allocator, std::max(width, 1u), std::max(height, 1u),
-                                   std::max(levels, 1u),
+        const u32 w = std::max(width, 1u);
+        const u32 h = std::max(height, 1u);
+        // mipLevels must be <= floor(log2(max(w, h))) + 1 (VUID-VkImageCreateInfo-mipLevels-00958). Texture::maxLevel
+        // defaults to 1000 and is clamped to 17 in commands.cpp, so a 854x480 texture used to be created with 17 levels:
+        // undefined usage. NVIDIA accepts it, AMD answers with a fail-fast (0xC0000409, no exception, no dump) on the
+        // very first texture the process creates -- the main framebuffer colour image.
+        u32 allowed = 1;
+        for (u32 extent = std::max(w, h); extent > 1; extent >>= 1) allowed++;
+        u32 used = std::clamp(std::max(levels, 1u), 1u, allowed);
+        if (used != levels)
+            std::fprintf(stdout, "[astatine] texture %ux%u: %u mip levels clamped to %u\n", w, h, levels, used);
+        std::fflush(stdout);
+        auto *image = new GpuImage(*context.device, *context.allocator, w, h,
+                                   used,
                                    VK_FORMAT_B8G8R8A8_UNORM, VK_IMAGE_ASPECT_COLOR_BIT,
                                    VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
                                    VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
@@ -811,6 +880,19 @@ namespace at {
     void Renderer::uploadTexture(Texture *texture, u32 level, i32 x, i32 y, u32 width, u32 height, const u8 *source,
                                  u32) {
         if (!texture->image || width == 0 || height == 0) return;
+        // The Java side may believe in more mip levels than the image really has (Texture::maxLevel defaults to 1000
+        // and the image is clamped to the legal count). Uploading into a level that does not exist is
+        // VUID-vkCmdCopyBufferToImage-imageSubresource-07971 territory; drop it instead of handing the driver a bad range.
+        if (level >= texture->image->levels) {
+            static bool warned = false;
+            if (!warned) {
+                warned = true;
+                std::fprintf(stdout, "[astatine] dropped an upload to mip level %u of a %u level texture\n", level,
+                             texture->image->levels);
+                std::fflush(stdout);
+            }
+            return;
+        }
         u64 bytes = u64(width) * height * 4;
         VkBuffer buffer;
         u64 offset;
@@ -1288,6 +1370,29 @@ namespace at {
             height *= scaleY;
         }
         if (target->pass.flipY()) y = static_cast<float>(target->height()) - (y + height);
+        // The game's numbers come from Java's window size, which is not always the same coordinate space as the image
+        // being drawn into (a fullscreen size taken from AWT is Java2D user space, the swapchain is physical pixels).
+        // A viewport that does not reach the edge leaves geometry un-drawn there, and with one image per frame in flight
+        // that band alternates between frames -- a strip that flickers at the top of the screen.
+        // The mapping (x/width -> NDC) must NOT be clamped to fix it: shrinking the viewport changes where the geometry
+        // lands, so the clamp would distort the picture instead. The size is fixed at its source (Minecraft's window
+        // size); here it is only reported once, and kept legal: Vulkan requires width and height > 0.
+        if (width < 1.0f || height < 1.0f) {
+            width = std::max(width, 1.0f);
+            height = std::max(height, 1.0f);
+        }
+        if (target == surface.get()) {
+            static bool reported = false;
+            const float targetWidth = static_cast<float>(target->width());
+            const float targetHeight = static_cast<float>(target->height());
+            if (!reported && (std::abs(x) > 0.5f || std::abs(y) > 0.5f ||
+                              std::abs(width - targetWidth) > 0.5f || std::abs(height - targetHeight) > 0.5f)) {
+                reported = true;
+                log::warn("[viewport] the window is %ux%u but the game asked for %.0f,%.0f %.0fx%.0f: the rows outside "
+                          "it are never written. The window size the game uses is not the swapchain's", target->width(),
+                          target->height(), x, y, width, height);
+            }
+        }
         return {x, y, width, height, 0.0f, 1.0f};
     }
 
@@ -1300,6 +1405,10 @@ namespace at {
     }
 
     void Renderer::present() {
+        {
+            static unsigned presents = 0;
+            if (presents < 3) std::fprintf(stdout, "[astatine] present() enter #%u target=%p\n", ++presents, static_cast<void *>(target));
+        }
         renderScaleEnd(); // luka: a world pass that never finished (it threw)
         ensureRecording();
         if (externalPass && std::getenv("ASTATINE_PASS_DEBUG")) log::warn("present while a shader pack pass is open");

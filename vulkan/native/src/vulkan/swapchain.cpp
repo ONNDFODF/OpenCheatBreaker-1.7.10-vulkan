@@ -45,6 +45,26 @@ namespace at {
             throw VulkanError(capabilitiesResult, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR");
         }
         VkExtent2D current = capabilities.currentExtent;
+        // A live surface always offers a range of image sizes: minImageExtent is at least 1x1 and maxImageExtent is the
+        // limit the clamp() below needs. maxImageExtent 0x0 is therefore not "the application chooses" and not "the
+        // window is 0x0 for a moment" (a minimised window reports currentExtent 0x0 but keeps maxImageExtent at, say,
+        // 16384x16384): the surface has stopped presenting to the window altogether -- the window it was made from is
+        // gone, or it outlived its HWND. No requested size can fix it, and vkCreateSwapchainKHR would only fail, so the
+        // swapchain stops here and the renderer makes the surface again (Presenter::replaceSurface).
+        // Logged once per dead surface, not once per frame: this path used to print two ERROR lines every frame for
+        // thousands of frames (#3060 in the AMD report) and spent a vkDeviceWaitIdle on each attempt.
+        if (capabilities.maxImageExtent.width == 0 || capabilities.maxImageExtent.height == 0) {
+            if (!lostSurface) {
+                lostSurface = true;
+                log::error("[swapchain] the surface offers no image sizes at all (currentExtent %ux%u, minImageExtent "
+                           "%ux%u, maxImageExtent %ux%u, surface %p): it stopped presenting to the window. Rebuilding the "
+                           "surface, not the swapchain; %ux%u was asked for", current.width, current.height,
+                           capabilities.minImageExtent.width, capabilities.minImageExtent.height,
+                           capabilities.maxImageExtent.width, capabilities.maxImageExtent.height,
+                           reinterpret_cast<void *>(surface), requestedWidth, requestedHeight);
+            }
+            return false;
+        }
         // A window surface reports 0xFFFFFFFF in currentExtent while the platform lets the application choose; every
         // other value is the size the compositor wants and has to be used as it is (clamp() would fight the window).
         const bool sizeIsOurs = current.width == 0xFFFFFFFFu || current.height == 0xFFFFFFFFu;
@@ -100,6 +120,13 @@ namespace at {
         info.preTransform = capabilities.currentTransform;
         info.compositeAlpha = compositeAlpha;
         info.presentMode = choosePresentMode(vsync);
+        // one line so a 60 fps lock can be attributed: FIFO means vsync was asked for (or the driver offers neither
+        // IMMEDIATE nor MAILBOX); IMMEDIATE/MAILBOX means the cap is not the swapchain.
+        std::fprintf(stdout, "[swapchain] present mode %s (vsync %s)\n",
+                     info.presentMode == VK_PRESENT_MODE_FIFO_KHR ? "FIFO (display sync)"
+                     : info.presentMode == VK_PRESENT_MODE_MAILBOX_KHR ? "MAILBOX" : "IMMEDIATE",
+                     vsync ? "on" : "off");
+        std::fflush(stdout);
         fifo = info.presentMode == VK_PRESENT_MODE_FIFO_KHR;
         // luka: VkSurfaceFullScreenExclusiveInfoEXT with DISALLOWED (declared here: the Win32 Vulkan header is not used)
         struct FullScreenExclusiveInfo {
@@ -161,6 +188,21 @@ namespace at {
                 throw VulkanError(viewResult, "vkCreateImageView");
             }
         }
+        return true;
+    }
+
+    bool Swapchain::replaceSurface(VkSurfaceKHR replacement) {
+        if (replacement == VK_NULL_HANDLE) return false;
+        // Everything below belongs to the surface that just died: an image kept from it is never given back, the
+        // semaphores were signalled by it, and the old swapchain must not be passed as `oldSwapchain` to
+        // vkCreateSwapchainKHR for a different surface.
+        held = -1;
+        available = VK_NULL_HANDLE;
+        destroyViews();
+        if (handle) vkDestroySwapchainKHR(device.handle, handle, nullptr);
+        handle = VK_NULL_HANDLE;
+        surface = replacement;
+        lostSurface = false;
         return true;
     }
 

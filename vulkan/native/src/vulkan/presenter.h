@@ -55,6 +55,14 @@ namespace at {
 
         virtual bool setVsync(bool enabled) = 0;
 
+        // A driver reports 0x0 for maxImageExtent: the surface no longer presents to the window. No requested size can
+        // fix that (it is not a size), so the caller makes the surface again instead of retrying the swapchain.
+        // Presenters that have no surface at all (offscreen, GDI, DXGI) say false.
+        [[nodiscard]] virtual bool surfaceLost() const { return false; }
+
+        // Hand this presenter a surface that was made again (called after surfaceLost() said true).
+        virtual bool replaceSurface(VkSurfaceKHR) { return false; }
+
         VkFormat format = VK_FORMAT_B8G8R8A8_UNORM;
         VkImageLayout layout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
         std::atomic<bool> blitTarget{false};

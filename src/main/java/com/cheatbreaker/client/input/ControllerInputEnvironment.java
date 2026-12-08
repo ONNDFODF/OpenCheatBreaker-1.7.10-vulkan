@@ -31,7 +31,11 @@ public class ControllerInputEnvironment extends ControllerEnvironment {
             } else if (trim.equalsIgnoreCase("Mac OS X")) {
                 list.add("net.java.games.input.OSXEnvironmentPlugin");
             } else if (trim.contains("Windows")) {
-                if (CheatBreaker.getInstance().getKeybindSettings().inputMode.getStringValue().equals("Direct & Raw")) {
+                // DirectAndRawInputEnvironmentPlugin 会 RegisterRawInputDevices 抢走 WM_INPUT：
+                // 在 pylon(SDL3) 后端下窗口的鼠标消息就没了，世界里挖不动、放不了方块。
+                // pylon 自己已经把一帧内所有 SDL_EVENT_MOUSE_MOTION 的位移累积好了，raw 那层是多余的。
+                if (!yt.ren.astatine.input.WindowFocus.isSdlBackend()
+                    && CheatBreaker.getInstance().getKeybindSettings().inputMode.getStringValue().equals("Direct & Raw")) {
                     list.add("net.java.games.input.DirectAndRawInputEnvironmentPlugin");
                 } else {
                     list.add("net.java.games.input.DirectInputEnvironmentPlugin");

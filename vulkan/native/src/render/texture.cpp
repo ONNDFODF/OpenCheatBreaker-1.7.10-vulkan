@@ -164,6 +164,9 @@ namespace at {
 
     VkImageView Texture::view(u32 levels) {
         if (levels == image->levels) return image->view;
+        // views[] holds one slot per possible level count and is indexed by `levels`: sampledLevels() can reach
+        // lastLevel()+1, which is 17 for a 65536-wide texture. Clamp so the index stays inside the array.
+        levels = std::min(levels, 16u);
         if (!views[levels]) views[levels] = image->createView(levels);
         return views[levels];
     }

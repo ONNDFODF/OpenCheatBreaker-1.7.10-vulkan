@@ -1,5 +1,6 @@
 #include "render/commands.h"
 
+#include "core/device_lost.h"
 #include "core/error.h"
 #include "core/prof.h"
 #include "render/geometry.h"
@@ -37,6 +38,10 @@ namespace {
         std::filesystem::create_directories("crash-reports", ignored);
         if (FILE *file = std::fopen(name, "w")) {
             std::fprintf(file, "---- luka Vulkan renderer crash ----\nRender thread failed: %s\n", what ? what : "?");
+            // The first VK_ERROR_DEVICE_LOST is closer to the scene than the message above: the throw usually happens
+            // in a *later* call, so error.what() names the victim instead of the cause. Same reasoning as the resize
+            // checkpoints. Prints "none reported" when the failure was not a lost device at all.
+            std::fprintf(file, "First device-lost call: %s\n", at::lost::seen() ? at::lost::where() : "none reported");
             std::fclose(file);
         }
     }

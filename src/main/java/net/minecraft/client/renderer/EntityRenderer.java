@@ -1016,7 +1016,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         }
 
         this.mc.mcProfiler.endSection();
-        boolean isActive = Display.isActive();
+        boolean isActive = yt.ren.astatine.input.WindowFocus.isActive();
         if (!isActive && this.mc.gameSettings.pauseOnLostFocus && (!this.mc.gameSettings.touchscreen || !Mouse.isButtonDown(1))) {
             if (Minecraft.getSystemTime() - this.prevFrameTime > 500L) {
                 this.mc.displayInGameMenu();
@@ -1026,7 +1026,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         }
 
         this.mc.mcProfiler.startSection("mouse");
-        if (this.mc.inGameHasFocus && isActive) {
+        // 相机只看 inGameHasFocus（"鼠标被抓住、在世界里"）。以前这里还要求 isActive，而 isActive 是窗口的
+        // 焦点位：任何一帧它为 false 相机就冻住，玩家看到的就是"从菜单回来鼠标要等一会儿才动"。
+        // 窗口真的失焦时 inGameHasFocus 由暂停菜单那条路清掉（上面 500ms 规则），这里不需要第二道闸门。
+        if (this.mc.inGameHasFocus) {
             this.mc.mouseHelper.mouseXYChange();
             double floatValue = CheatBreaker.getInstance().getKeybindSettings().cm360Value.getFloatValue();
             double d = CheatBreaker.getInstance().getKeybindSettings().useCm360Calculation.getBooleanValue()

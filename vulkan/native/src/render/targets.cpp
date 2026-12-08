@@ -13,6 +13,25 @@
 #include "vulkan/render_pass.h"
 
 namespace at {
+    namespace {
+        // Frames between two attempts at making the surface again: 2, 4, 8, 16, 32, then 60 (once a second at 60 fps).
+        u32 surfaceBackoff(u32 failures) {
+            return std::min(1u << std::min(failures, 6u), 60u);
+        }
+
+        // A rebuild that cannot succeed is retried on every frame, and thousands of identical ERROR lines bury everything
+        // else: report the 1st, 2nd, 3rd, 5th, 10th, 100th and then every 600th failure.
+        bool shouldReportResizeFailure(u32 failures) {
+            return failures <= 3 || failures == 5 || failures == 10 || failures == 100 || failures % 600 == 0;
+        }
+
+        void reportResizeFailure(const char *reason, int width, int height, u32 &failures) {
+            if (shouldReportResizeFailure(++failures))
+                log::error("[resize] %s (%dx%d requested, #%u); the frame is skipped and the rebuild is tried again on "
+                           "a later frame", reason, width, height, failures);
+        }
+    }
+
     VkRenderPass DrawTarget::renderPass(VkAttachmentLoadOp colorLoad, VkAttachmentLoadOp depthLoad) {
         return pass.handle(colorLoad, depthLoad);
     }
@@ -24,12 +43,21 @@ namespace at {
     Framebuffer::Framebuffer(const Device &device, MemoryAllocator &allocator, RenderPassType &pass, u32 width,
                              u32 height)
         : DrawTarget(pass), device(device), widthValue(width), heightValue(height) {
+        // [boot] breadcrumbs: this constructor is the first place the process creates real Vulkan images, and a
+        // driver that fail-fasts gives no exception and no dump. Unbuffered stdout in Renderer::initialize means the
+        // last one of these lines is on disk before the process dies.
+        std::fprintf(stdout, "[boot] framebuffer %ux%u: colour image (format %d)\n", width, height,
+                     static_cast<int>(pass.colorFormat));
+        std::fflush(stdout);
         color = std::make_unique<GpuImage>(device, allocator, width, height, 1, pass.colorFormat,
                                            VK_IMAGE_ASPECT_COLOR_BIT,
                                            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
                                            VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                                            VK_IMAGE_USAGE_TRANSFER_DST_BIT);
         if (pass.hasDepth()) {
+            std::fprintf(stdout, "[boot] framebuffer %ux%u: depth image (format %d)\n", width, height,
+                         static_cast<int>(pass.depthFormat));
+            std::fflush(stdout);
             depth = std::make_unique<GpuImage>(device, allocator, width, height, 1, pass.depthFormat,
                                                device.depthAspect,
                                                VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
@@ -42,7 +70,12 @@ namespace at {
         info.width = width;
         info.height = height;
         info.layers = 1;
+        std::fprintf(stdout, "[boot] framebuffer %ux%u: vkCreateFramebuffer (renderPass=%p, attachments=%u)\n", width, height,
+                     reinterpret_cast<void *>(info.renderPass), info.attachmentCount);
+        std::fflush(stdout);
         check(vkCreateFramebuffer(device.handle, &info, nullptr, &handle), "vkCreateFramebuffer");
+        std::fprintf(stdout, "[boot] framebuffer %ux%u: ready\n", width, height);
+        std::fflush(stdout);
         texture.attach(color.get(), true);
         if (depth) Renderer::get().trackDepth(depth.get());
     }
@@ -133,6 +166,25 @@ namespace at {
         int width = 0, height = 0;
         windowSize(window, &width, &height);
         if (width <= 0 || height <= 0) return false;
+        // A surface that stopped presenting cannot be fixed by asking for another size, and every attempt below costs a
+        // vkDeviceWaitIdle plus a capability query on the render thread. Make the surface again instead, and while that
+        // keeps failing only try once every few frames -- the AMD report had this path retried on all 3,060 frames of a
+        // run, losing the picture entirely and spending a device idle on each one.
+        if (presenter.surfaceLost()) {
+            if (resizeFailures != 0 && frameCounter % surfaceBackoff(resizeFailures) != 0) {
+                valid = false;
+                return false;
+            }
+            if (Renderer::rebuildSurface() && presenter.replaceSurface(Renderer::surfaceHandle())) {
+                log::info("[resize] the surface was made again after %u failed rebuild(s) (%dx%d); building the "
+                          "swapchain on it now", resizeFailures, width, height);
+                resizeFailures = 0;
+            } else {
+                reportResizeFailure("the surface cannot be made again", width, height, resizeFailures);
+                valid = false;
+                return false;
+            }
+        }
         // A lost device cannot be brought back by rebuilding what it owns: everything below would fail as well, and the
         // first failure would hide the real one. Stop before touching anything and keep saying so, once in a while.
         if (deviceLost) {
@@ -187,10 +239,9 @@ namespace at {
         }
         if (!presenter.create(static_cast<u32>(width), static_cast<u32>(height), vsync)) {
             // Swapchain::create logs the exact step and the surface limits it ran into; this only says the frame is
-            // skipped so the log does not end in the middle of the story.
-            if (++resizeFailures <= 3 || resizeFailures % 300 == 0)
-                log::error("[resize] no window to draw into (%dx%d requested, #%u failure); the frame is skipped and "
-                           "the rebuild is tried again on the next one", width, height, resizeFailures);
+            // skipped so the log does not end in the middle of the story. Throttled: this used to be one ERROR line per
+            // frame for the whole run.
+            reportResizeFailure("no window to draw into", width, height, resizeFailures);
             valid = false;
             return false;
         }

@@ -27,6 +27,10 @@ namespace at {
 
         bool setVsync(bool) override { return true; }
 
+        [[nodiscard]] bool surfaceLost() const override { return lostSurface; }
+
+        bool replaceSurface(VkSurfaceKHR replacement) override;
+
         VkSwapchainKHR handle = VK_NULL_HANDLE;
 
     private:
@@ -46,5 +50,7 @@ namespace at {
         VkFence acquireFence = VK_NULL_HANDLE;
         int held = -1;
         bool fifo = true;
+        // the surface stopped presenting to the window (maxImageExtent 0x0); rebuilt in replaceSurface
+        bool lostSurface = false;
     };
 } // namespace at

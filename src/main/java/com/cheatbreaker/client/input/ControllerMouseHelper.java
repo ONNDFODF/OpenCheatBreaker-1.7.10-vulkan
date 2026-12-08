@@ -89,6 +89,16 @@ public class ControllerMouseHelper extends MouseHelper {
     }
 
     public void startPolling() {
+        // pylon 后端下不要起 JInput 轮询线程。
+        // pylon 的 MouseSdl.pollMouse 已经把一帧内每个 SDL_EVENT_MOUSE_MOTION 的 xrel/yrel 累加进
+        // accumDx/accumDy，Mouse.getDX() 拿到的是完整位移、不丢事件，天然是事件驱动的最高频率 ——
+        // 比这里 Runtime.availableProcessors() 个线程按 mousePollingRate 轮询更准，也不浪费 CPU。
+        // 而 JInput 的 DirectAndRawInputEnvironmentPlugin 会 RegisterRawInputDevices 抢走 WM_INPUT，
+        // SDL 就收不到鼠标按键状态了。
+        if (yt.ren.astatine.input.WindowFocus.isSdlBackend()) {
+            yt.ren.astatine.input.WindowFocus.noteRawInputBypassed("startPolling");
+            return;
+        }
         if (CheatBreaker.getInstance().getKeybindSettings().rawMouseInput.getBooleanValue()) {
             this.stopPolling();
             this.pollingExecutor = Executors.newScheduledThreadPool(Runtime.getRuntime().availableProcessors());
@@ -114,7 +124,16 @@ public class ControllerMouseHelper extends MouseHelper {
 
     @Override
     public void mouseXYChange() {
-        if (CheatBreaker.getInstance().getKeybindSettings().rawMouseInput.getBooleanValue()) {
+        // 位移一律走 pylon（SDL 的相对位移）。
+        // pylon 的 MouseSdl.pollMouse 把一帧内所有 SDL_EVENT_MOUSE_MOTION 的 xrel/yrel 累积进 accumDx/accumDy，
+        // getDX()/getDY() 拿到的就是完整位移、不丢事件 —— raw mouse 的精度 pylon 本来就给了。
+        // 原来这里走 JInput 的 DirectAndRawInputEnvironmentPlugin，它会 RegisterRawInputDevices 抢走 WM_INPUT，
+        // SDL 就收不到鼠标按键状态：Mouse.isButtonDown() 恒 false，世界里点不了（但 Mouse.next() 的事件流还在，
+        // 所以 GUI 能点）。开关留着，语义变成"用 pylon 的累积位移"。
+        if (yt.ren.astatine.input.WindowFocus.isSdlBackend()) {
+            yt.ren.astatine.input.WindowFocus.noteRawInputBypassed("mouseXYChange");
+            super.mouseXYChange();
+        } else if (CheatBreaker.getInstance().getKeybindSettings().rawMouseInput.getBooleanValue()) {
             this.deltaX = (int)this.pendingDeltaX.getAndSet(0.0);
             this.deltaY = (int)(-this.pendingDeltaY.getAndSet(0.0));
         } else {
@@ -129,6 +148,13 @@ public class ControllerMouseHelper extends MouseHelper {
 
     public void loadMouseControllers() {
         if (!this.initialized) {
+            // pylon/SDL3 后端下绝不能让 JInput 的 raw input 起来：Windows 上它用 RegisterRawInputDevices 抢走
+            // WM_INPUT，正在用 SDL 事件队列的窗口就收不到鼠标消息了 —— 世界里挖不动、放不了方块。
+            // 这条路径是唯一会加载 DirectAndRawInputEnvironmentPlugin 的地方，堵在这里最省事。
+            if (yt.ren.astatine.input.WindowFocus.isSdlBackend()) {
+                yt.ren.astatine.input.WindowFocus.noteRawInputBypassed("loadMouseControllers");
+                return;
+            }
             this.initialized = true;
             this.controllerInputEnvironment = new ControllerInputEnvironment();
             this.controllerInputEnvironment.scanPluginPaths();

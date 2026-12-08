@@ -108,8 +108,20 @@ public final class VulkanBoot {
 	 * 需要 GL 上下文（我们已经释放了），所以垂直同步改由 Vulkan 的 present mode 决定。
 	 */
 	public static void setVSync(boolean enabled) {
+		// pylon 接管窗口之后 VulkanBoot.initialize() 就没有调用点了（全项目 grep 为零），initialized 恒为 false，
+		// 所以原来这条 if (initialized) Native.setVsync(...) 是死线：游戏里那个垂直同步开关点了没有任何效果，
+		// native 的 SurfaceTarget::vsync 一直停在构造时的默认值上。
+		// 现在转发给 pylon 的 Display：Display.setVSyncEnabled -> GpuSurface.setVSyncEnabled
+		// -> VulkanSurface.setVSyncEnabled -> Native.setVsync -> SurfaceTarget::setVsync
+		// -> presenter 以新的 present mode 重建 swapchain（日志里会重新打一行 [swapchain] present mode）。
 		if (initialized) {
 			Native.setVsync(enabled);
+			return;
+		}
+		try {
+			org.lwjgl.opengl.Display.setVSyncEnabled(enabled);
+		} catch (Throwable ignored) {
+			// 窗口还没建好（或者 pylon 没有接这条路）：保持现状，下一次设置变化会再试一次
 		}
 	}
 

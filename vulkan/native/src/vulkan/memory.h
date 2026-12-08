@@ -44,10 +44,21 @@ namespace at {
 
         void release(const Allocation &allocation);
 
+        /**
+         * A dedicated allocation (block == nullptr, so release() frees the whole memory).
+         *
+         * Vulkan requires one whenever a driver reports VkMemoryDedicatedRequirements::requiresDedicatedAllocation —
+         * depth/stencil images are the common case on AMD, and binding them into a shared block is undefined usage
+         * that a strict driver answers with a fail-fast instead of an error code (0xC0000409, no dump, no exception).
+         * NVIDIA almost never sets the flag, which is why this only showed up on one vendor.
+         */
+        Allocation allocateDedicated(const VkMemoryRequirements &requirements, VkMemoryPropertyFlags required,
+                                     VkMemoryPropertyFlags preferred, const void *dedicatedInfo);
+
     private:
         static constexpr u64 BLOCK_SIZE = 64ull << 20;
 
-        [[nodiscard]] VkResult allocateMemory(u32 type, u64 size, VkDeviceMemory &memory);
+        [[nodiscard]] VkResult allocateMemory(u32 type, u64 size, VkDeviceMemory &memory, const void *next = nullptr);
 
         u8 *map(VkDeviceMemory memory, u32 type) const;
 

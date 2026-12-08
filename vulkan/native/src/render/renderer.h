@@ -113,6 +113,13 @@ namespace at {
 
         static void shutdown();
 
+        // The window's surface stopped presenting (a driver answered 0x0 for its image sizes): destroy it and make a new
+        // one from the same window. False when there is no window to make it from or the attempt failed -- the caller
+        // then keeps skipping frames instead of asking for another swapchain size.
+        static bool rebuildSurface();
+
+        [[nodiscard]] static VkSurfaceKHR surfaceHandle();
+
         Renderer(VkSurfaceKHR surfaceHandle, const WindowSystem &system, std::string cacheFile);
 
         ~Renderer();
