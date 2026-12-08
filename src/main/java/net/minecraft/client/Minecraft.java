@@ -263,6 +263,13 @@ public class Minecraft implements IPlayerUsage {
     public int serverPort;
     public boolean inGameHasFocus;
     private int focusLogs;
+    // [fps] 诊断：记住上一次打出来的取值，只在变化时再打一行
+    private int fpsLogLimit = -1;
+    private int fpsLogMaxFps = -1;
+    private boolean fpsLogActive;
+    private boolean fpsLogVsync;
+    private int fpsLogActual;
+    private Object fpsLogWorld;
     public long prevFrameTime = -1L;
     public int joinPlayerCounter;
     public String debugProfilerName = "root";
@@ -1026,10 +1033,14 @@ public class Minecraft implements IPlayerUsage {
         this.mcProfiler.endSection();
         if (this.isFramerateLimitBelowMax()
             || CheatBreaker.getInstance().getKeybindSettings().useCustomFpsLimiter.getBooleanValue()
-            || !yt.ren.astatine.input.WindowFocus.isActive() && CheatBreaker.getInstance().getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()
+            || !yt.ren.astatine.input.WindowFocus.isActive()
+                && this.fpsLimitingEnabled()
+                && CheatBreaker.getInstance().getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()
             || this.theWorld == null && this.currentScreen != null) {
             Display.sync(this.getLimitFramerate());
         }
+
+        this.logFramerateSource();
     }
 
     public void resetSize() throws IOException {
@@ -1061,9 +1072,25 @@ public class Minecraft implements IPlayerUsage {
         }
     }
 
+    /**
+     * 「FPS Limiting Settings」这个组开关到底有没有关。
+     *
+     * <p>{@code Setting.getBooleanValue()} 只返回它自己的值，{@code hierarchyParents} 纯粹是 UI 嵌套、不参与取值
+     * （{@code Setting.java:654}），所以组开关默认是 false 的时候，组里的叶子项照样在生效 ——
+     * 玩家把整套限帧关掉、还是在世界里被 {@code unfocusedFps}(默认 60) 限着，就是这么来的。
+     * 这里按组的语义显式问一次。注意只能在这里问：把这条规则做进 {@code getBooleanValue()} 会让
+     * {@code borderlessFullscreen} 这类父组默认 false 的叶子项一起失效，影响面太大。
+     */
+    private boolean fpsLimitingEnabled() {
+        return CheatBreaker.getInstance().getKeybindSettings().fpsLimitingSettings.getBooleanValue();
+    }
+
     public int getLimitFramerate() {
         if (this.theWorld == null && this.currentScreen != null) {
             return CheatBreaker.getInstance().getKeybindSettings().mainMenuFps.getIntValue();
+        } else if (!this.fpsLimitingEnabled()) {
+            // 整套限帧被关掉：上限只由原版那一项决定（下面 isFramerateLimitBelowMax 会拿它跟 260 比）
+            return this.gameSettings.limitFramerate;
         } else if (!yt.ren.astatine.input.WindowFocus.isActive() && CheatBreaker.getInstance().getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()) {
             return CheatBreaker.getInstance().getKeybindSettings().unfocusedFps.getIntValue();
         } else if (this.currentScreen instanceof ClientHomeScreen && CheatBreaker.getInstance().getKeybindSettings().limitInPauseMenu.getBooleanValue()) {
@@ -1078,6 +1105,48 @@ public class Minecraft implements IPlayerUsage {
                 : this.gameSettings.limitFramerate;
         }
     }
+
+    /**
+     * 一行说明"这一帧的帧率上限是谁给的"。60 帧有四个可能来源：未聚焦限制(unfocusedFps=60)、
+     * options.txt 的 maxFps、自定义限制器、swapchain 的 FIFO。光看体感分不出来，所以判定用的每个输入都打出来。
+     * 只在取值变化时打一行，另外进世界时强制打一行 —— 那是玩家报症状的场景。
+     *
+     * <p>{@code actual} 是对照：{@code limit=60} 且 {@code actual} 稳定 60 = 限帧真的生效；
+     * {@code limit=60} 而 {@code actual} 跑到 200 = 这个 60 不是我们限的（往驱动侧找，Radeon Chill / FRTC）。
+     */
+    private void logFramerateSource() {
+        int limit = this.getLimitFramerate();
+        boolean active = yt.ren.astatine.input.WindowFocus.isActive();
+        int maxFps = this.gameSettings.limitFramerate;
+        boolean vsync = this.gameSettings.enableVsync;
+        boolean enteredWorld = this.theWorld != this.fpsLogWorld;
+        if (enteredWorld) {
+            this.fpsLogWorld = this.theWorld;
+        }
+        if (!enteredWorld && limit == this.fpsLogLimit && active == this.fpsLogActive
+            && maxFps == this.fpsLogMaxFps && vsync == this.fpsLogVsync
+            && Math.abs(debugFPS - this.fpsLogActual) <= 15) {
+            return;
+        }
+
+        this.fpsLogLimit = limit;
+        this.fpsLogActive = active;
+        this.fpsLogMaxFps = maxFps;
+        this.fpsLogVsync = vsync;
+        this.fpsLogActual = debugFPS;
+        com.cheatbreaker.client.CheatBreaker cheatBreaker = CheatBreaker.getInstance();
+        System.out.println("[fps] limit=" + limit
+            + " actual=" + debugFPS
+            + " active=" + active
+            + " maxFps=" + maxFps
+            + " vsync=" + vsync
+            + " fpsLimiting=" + this.fpsLimitingEnabled()
+            + " custom=" + cheatBreaker.getKeybindSettings().useCustomFpsLimiter.getBooleanValue()
+            + " unfocusedCap=" + cheatBreaker.getKeybindSettings().limitWhenGameIsUnfocused.getBooleanValue()
+            + " unfocusedFps=" + cheatBreaker.getKeybindSettings().unfocusedFps.getIntValue()
+            + (enteredWorld ? " (just entered a world)" : ""));
+    }
+
 
     public boolean isFramerateLimitBelowMax() {
         return this.getLimitFramerate() < Options.FRAMERATE_LIMIT.getValueMax();
