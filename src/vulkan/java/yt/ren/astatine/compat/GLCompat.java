@@ -27,7 +27,10 @@ import yt.ren.astatine.render.GLState;
  * <p>Everything here runs on the game thread, the same thread that writes the renderer's command stream.
  */
 public final class GLCompat {
+	/** position + uv + colour + normal。 */
 	private static final int STRIDE = 28;
+	/** position + uv + normal：供"顶点自己不带颜色"的绘制使用。 */
+	private static final int STRIDE_NO_COLOUR = 24;
 
 	private GLCompat() {
 	}
@@ -1178,6 +1181,9 @@ public final class GLCompat {
 	private static float currentT;
 	private static ByteBuffer immediate = ByteBuffer.allocateDirect(1 << 16).order(ByteOrder.nativeOrder());
 	private static int layout = -1;
+	private static int noColourLayout = -1;
+	/** 正在收集的这一批顶点要不要写颜色（Tessellator 没有顶点色数组时关掉，见 layoutNoColour）。 */
+	private static boolean omitColour;
 
 	private static int layout() {
 		if (layout < 0) {
@@ -1192,6 +1198,30 @@ public final class GLCompat {
 		return layout;
 	}
 
+	/**
+	 * 顶点格式里**没有**颜色属性的那一套：position, uv, normal。
+	 *
+	 * <p>为什么要两套：顶点格式里有没有 COLOR 决定 native 侧 {@code vertexColour}，而它决定这一笔用
+	 * 实时 {@code glColor} 还是用顶点里烘死的颜色（见 renderer.cpp 的 tint 判据）。以前 Tessellator 这条路
+	 * 不管有没有顶点色数组都把 {@code GL.currentColor} 塞进每个顶点，于是**所有**带纹理的网格都被判成
+	 * "顶点自带颜色"，实时 {@code glColor} 被丢掉 —— 盔甲（leather_layer_1.png 是灰白贴图，颜色全靠
+	 * glColor）就只能显示显示列表编译那一刻烘进去的颜色：未染色时恰好是默认棕 0xA06540 所以看着对，
+	 * 染过色就一直是烘死的那个值（实测白色）。
+	 *
+	 * <p>现在按 Tessellator 的 {@code hasColor} 如实选格式：没有顶点色数组就不写 COLOR，颜色由 glColor 提供。
+	 */
+	private static int layoutNoColour() {
+		if (noColourLayout < 0) {
+			ByteBuffer scratch = ByteBuffer.allocateDirect(4 * 15).order(ByteOrder.nativeOrder());
+			// usage, type, count, index, offset: position, uv, normal
+			scratch.putInt(0).putInt(0).putInt(3).putInt(0).putInt(0);
+			scratch.putInt(2).putInt(0).putInt(2).putInt(0).putInt(12);
+			scratch.putInt(3).putInt(2).putInt(3).putInt(0).putInt(20);
+			noColourLayout = Native.registerLayout(Memory.address(scratch), 3, STRIDE_NO_COLOUR);
+		}
+		return noColourLayout;
+	}
+
 	public static void glBegin(int mode) {
 		inBegin = true;
 		beginMode = mode;
@@ -1201,16 +1231,19 @@ public final class GLCompat {
 
 	public static void glEnd() {
 		inBegin = false;
+		boolean noColour = omitColour;
+		omitColour = false;
 		if (vertices == 0) {
 			return;
 		}
 		long source = Memory.address(immediate);
-		if (!captureDraw(layout(), beginMode, source, vertices)) {
+		int used = noColour ? layoutNoColour() : layout();
+		if (!captureDraw(used, beginMode, source, vertices)) {
 			// luka: inside a shader pack's world pass the draw binds the pack's program
 			if (Shaderpacks.isWorldActive()) {
-				WorldDraws.draw(layout(), beginMode, source, vertices);
+				WorldDraws.draw(used, beginMode, source, vertices);
 			} else {
-				Native.draw(layout(), beginMode, source, vertices);
+				Native.draw(used, beginMode, source, vertices);
 			}
 		}
 		vertices = 0;
@@ -1218,16 +1251,19 @@ public final class GLCompat {
 
 	private static void vertex(float x, float y, float z) {
 		if (!inBegin) return;
-		if (immediate.remaining() < STRIDE) {
+		int stride = omitColour ? STRIDE_NO_COLOUR : STRIDE;
+		if (immediate.remaining() < stride) {
 			ByteBuffer larger = ByteBuffer.allocateDirect(immediate.capacity() * 2).order(ByteOrder.nativeOrder());
 			immediate.flip();
 			larger.put(immediate);
 			immediate = larger;
 		}
-		float[] color = GL.currentColor;
 		float[] normal = GL.currentNormal;
 		immediate.putFloat(x).putFloat(y).putFloat(z).putFloat(currentS).putFloat(currentT);
-		immediate.put(unit(color[0])).put(unit(color[1])).put(unit(color[2])).put(unit(color[3]));
+		if (!omitColour) {
+			float[] color = GL.currentColor;
+			immediate.put(unit(color[0])).put(unit(color[1])).put(unit(color[2])).put(unit(color[3]));
+		}
 		immediate.put((byte) (normal[0] * 127f)).put((byte) (normal[1] * 127f)).put((byte) (normal[2] * 127f)).put((byte) 0);
 		vertices++;
 	}
@@ -1705,6 +1741,8 @@ public final class GLCompat {
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076); // GL_COLOR_ARRAY
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075); // GL_NORMAL_ARRAY
 		long texCoords = texCoordArrayAddress[clientActiveTexture];
+		// 这一批顶点自己没有颜色（模型/皮肤/披风这类灰白贴图）：不写 COLOR，颜色交给实时 glColor。
+		omitColour = !colors;
 		glBegin(mode);
 		for (int i = 0; i < count; i++) {
 			int index = first + i;
@@ -1748,6 +1786,8 @@ public final class GLCompat {
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076);
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075);
 		long texCoords = texCoordArrayAddress[clientActiveTexture];
+		// 同上：没有顶点色数组就不写 COLOR。
+		omitColour = !colors;
 		glBegin(mode);
 		for (int i = 0; i < count; i++) {
 			long indexAt = indices + (long) i * indexSize;

@@ -410,6 +410,15 @@ namespace at {
 
         void writeEnvironment(EnvironmentBlock *block, bool flipY);
 
+        /**
+         * 这一笔的画色用实时 glColor，还是用顶点里烘好的颜色？
+         *
+         * <p>看顶点格式里有没有 COLOR：有 → 颜色已经在顶点里（chat/HUD 文字、地形、粒子、GUI 卡片），
+         * 再乘一遍实时 glColor 就是当初"chat 文字变黑"的原因；没有 → 颜色只能来自 glColor
+         * （模型/盔甲这类灰白贴图）。不带纹理的绘制一直是"用实时颜色画这个轮廓"（HitColor 红闪），同样吃 glColor。
+         */
+        bool tintedDraw();
+
         void writeRecord(DrawRecord *drawRecord, u32 flags, i32 texture0, i32 texture1);
 
         void execute(const u8 *cursor, const u8 *end);

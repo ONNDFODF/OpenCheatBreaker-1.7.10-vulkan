@@ -1870,13 +1870,26 @@ namespace at {
         }
     }
 
+    // [probe] 临时诊断：ASTATINE_TRACE_TINT=1 时打印"这一笔实际用的颜色"和"复用旧 record 时颜色不一致"。
+    static bool traceTint() {
+        static const bool on = std::getenv("ASTATINE_TRACE_TINT") != nullptr;
+        return on;
+    }
+
     u32 Renderer::record() {
         i32 blend[4] = {0, 0, 0, 0};
         if (state.blending() && externalPass) state.blendFactors(blend);
         bool fogOff = irisFogOff && externalPass;
         i32 stage = externalPass ? irisRenderStage : 0;
         bool blendChanged = std::memcmp(blend, recordBlend, sizeof(blend)) != 0 || fogOff != recordFogOff || stage != recordStage;
-        if (recordIndex >= 0 && !blendChanged && !(state.dirty & RenderState::TRANSFORM) && meshTint == recordMeshTint) return static_cast<u32>(recordIndex);
+        if (recordIndex >= 0 && !blendChanged && !(state.dirty & RenderState::TRANSFORM) && meshTint == recordMeshTint) {
+            // 颜色也是这一笔的一部分：顶点里没有颜色时画色来自实时 glColor，它变了就必须重记一笔，
+            // 否则会复用上一笔的旧颜色（盔甲染色、GUI 卡片换色都会撞上）。
+            static constexpr float kWhite[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+            const float *effective = tintedDraw() ? state.colorValue : kWhite;
+            const auto *cached = reinterpret_cast<const DrawRecord *>(records->address(u64(recordIndex) * sizeof(DrawRecord)));
+            if (std::memcmp(cached->color, effective, 16) == 0) return static_cast<u32>(recordIndex);
+        }
         std::memcpy(recordBlend, blend, sizeof(blend));
         recordFogOff = fogOff;
         recordStage = stage;
@@ -2343,6 +2356,19 @@ namespace at {
         }
     }
 
+    bool Renderer::tintedDraw() {
+        // 判据不是"有没有纹理"，也不是"是不是 display list"，而是**颜色在不在顶点里**。
+        //   · 顶点格式带 COLOR：颜色已经烘好了（chat/HUD 文字、地形、粒子、GUI 卡片/按钮……），用白乘，
+        //     否则会被调用方残留的 glColor 染掉；
+        //   · 顶点格式不带 COLOR：颜色只能来自 glColor（模型、盔甲 —— leather_layer_1.png 是灰白贴图，
+        //     颜色完全靠 glColor 乘上去，ItemArmor.getColor 默认 0xA06540），必须吃 glColor；
+        //   · 不带纹理：一直是"用实时颜色画这个轮廓"，那就是 HitColor 的红闪，同样吃 glColor。
+        // 以前这条判据里还挂着 `meshTint &&`（"只有 display list 才染色"），那是因为当时 Tessellator 这条路
+        // 不管有没有顶点色数组都往每个顶点里塞一份 GL.currentColor，顶点格式根本不可信；现在 GLCompat 按
+        // Tessellator 的 hasColor 如实选格式（没有色数组就不写 COLOR），顶点格式就是唯一的判据，meshTint 不再参与。
+        return !state.textureEnabled(0) || (drawShaderMask & VertexLayout::COLOR) == 0;
+    }
+
     void Renderer::writeRecord(DrawRecord *drawRecord, u32 flags, i32 texture0, i32 texture1) {
         static constexpr float kWhite[4] = {1.0f, 1.0f, 1.0f, 1.0f};
         const float *modelView = state.modelView.top();
@@ -2366,7 +2392,19 @@ namespace at {
         // 所以看顶点格式里有没有 COLOR：有 → 顶点自己带颜色，用白；没有 → 颜色只能来自 glColor，必须吃。
         const bool vertexColour = (drawShaderMask & VertexLayout::COLOR) != 0;
         const bool textured = state.textureEnabled(0);
-        const bool tint = meshTint && (!textured || !vertexColour);
+        const bool tint = tintedDraw();
+        if (traceTint() && meshTint) {
+            static float last[6] = {-1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f};
+            const float key[6] = {state.colorValue[0], state.colorValue[1], state.colorValue[2],
+                                  static_cast<float>(textured ? 1 : 0), static_cast<float>(vertexColour ? 1 : 0),
+                                  static_cast<float>(tint ? 1 : 0)};
+            if (std::memcmp(key, last, sizeof(key)) != 0) {
+                std::memcpy(last, key, sizeof(key));
+                log::warn("[tint] mesh draw colour=(%.3f,%.3f,%.3f) textured=%d vertexColour=%d tint=%d mask=0x%x",
+                          state.colorValue[0], state.colorValue[1], state.colorValue[2],
+                          textured ? 1 : 0, vertexColour ? 1 : 0, tint ? 1 : 0, drawShaderMask);
+            }
+        }
         std::memcpy(drawRecord->color, tint ? state.colorValue : kWhite, 16);
 
         drawRecord->normal[0] = state.normalValue[0];
