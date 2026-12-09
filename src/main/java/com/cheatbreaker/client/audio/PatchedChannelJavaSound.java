@@ -64,7 +64,7 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 
 		if (this.resampleByHand == null) {
 			// 第一次：line 还没建，判断不了有没有 SAMPLE_RATE，只能按原样装一次，装完记下结论。
-			boolean attached = attachRaw(buffer);
+			boolean attached = attachRaw(buffer, PitchResampler.enabled() ? this.pitch : 1.0f);
 			if (attached) {
 				this.resampleByHand = PitchResampler.enabled() && sampleRateControl() == null;
 			}
@@ -79,7 +79,7 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 			float wanted = pendingPitch();
 			if (wanted != 0.0f) {
 				SoundBuffer pitched = PitchResampler.at(buffer, wanted);
-				if (pitched != null && attachRaw(pitched)) {
+				if (pitched != null && attachRaw(pitched, wanted)) {
 					this.attachedPitch = wanted;
 					AudioTrace.onePassHit(true);
 					return true;
@@ -87,7 +87,7 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 				AudioTrace.onePassHit(false);
 			}
 		}
-		return attachRaw(buffer);
+		return attachRaw(buffer, this.pitch);
 	}
 
 	@Override
@@ -107,13 +107,15 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 
 	@Override
 	public void play() {
+		long gapNs = AudioTrace.enterPlay();
 		long traceStart = AudioTrace.on() ? System.nanoTime() : 0L;
 		boolean didResample = applyPitch();
 		long traceEnd = AudioTrace.on() ? System.nanoTime() : 0L;
 		super.play();
 		if (traceStart != 0L) {
 			long playNs = traceEnd - traceStart;
-			AudioTrace.record(this.lastResampleNs, playNs - this.lastResampleNs, playNs, didResample);
+			AudioTrace.record(this.lastResampleNs, playNs - this.lastResampleNs, playNs, gapNs, didResample);
+			AudioTrace.playLog(this, this.pitch, this.attachedPitch, gapNs, didResample);
 		}
 	}
 
@@ -149,7 +151,7 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 				}
 			}
 			if (want == null) return didResample;
-			if (attachRaw(want)) {
+			if (attachRaw(want, pitch)) {
 				attachedPitch = pitch;
 			}
 		} catch (Throwable ignored) {
@@ -179,9 +181,15 @@ public class PatchedChannelJavaSound extends ChannelJavaSound {
 	}
 
 	/** 真正去动 Java Sound line 的那一步（{@code Mixer.getLine} + {@code Clip.close/open}），顺带给探针计数。 */
-	private boolean attachRaw(SoundBuffer buffer) {
+	private boolean attachRaw(SoundBuffer buffer, float logPitch) {
+		if (!AudioTrace.on()) {
+			return super.attachBuffer(buffer);
+		}
+		long started = System.nanoTime();
 		AudioTrace.attachCall();
-		return super.attachBuffer(buffer);
+		boolean ok = super.attachBuffer(buffer);
+		AudioTrace.attachLog(this, logPitch, System.nanoTime() - started);
+		return ok;
 	}
 
 	private FloatControl sampleRateControl() {

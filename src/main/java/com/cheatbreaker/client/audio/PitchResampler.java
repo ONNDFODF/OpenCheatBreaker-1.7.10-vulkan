@@ -82,9 +82,11 @@ final class PitchResampler {
 			SoundBuffer cached = CACHE.get(key);
 			if (cached != null) {
 				hits++;
+				AudioTrace.noteCacheHit(true);
 				return cached;
 			}
 		}
+		AudioTrace.noteCacheHit(false);
 
 		SoundBuffer computed = compute(source, pitch);
 		if (computed != null && computed.audioData.length <= CACHE_ENTRY_BYTES) {
@@ -128,8 +130,14 @@ final class PitchResampler {
 		for (int i = 0; i < outFrames; i++) {
 			double position = i * (double) pitch;
 			int index = (int) position;
-			if (index >= frames - 1) index = frames - 2;
 			double fraction = position - index;
+			if (index >= frames - 1) {
+				// 尾巴上 position 会越过最后一个样本（pitch<1 时最后一帧尤其明显）。
+				// 夹到帧末并令 fraction=1，等价于"保持最后一个样本"；
+				// 直接夹 index 而不动 fraction 会让 fraction 大于 1 —— 那是外推，会削波。
+				index = frames - 2;
+				fraction = 1.0;
+			}
 			int from = index * frameBytes;
 			int to = from + frameBytes;
 			int at = i * frameBytes;
