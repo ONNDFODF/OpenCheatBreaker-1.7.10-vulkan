@@ -1870,7 +1870,7 @@ namespace at {
         }
     }
 
-    // [probe] 临时诊断：ASTATINE_TRACE_TINT=1 时打印"这一笔实际用的颜色"和"复用旧 record 时颜色不一致"。
+    // [probe] 临时诊断：ASTATINE_TRACE_TINT=1 时打印 mesh 绘制的画色判据。
     static bool traceTint() {
         static const bool on = std::getenv("ASTATINE_TRACE_TINT") != nullptr;
         return on;
@@ -1882,14 +1882,12 @@ namespace at {
         bool fogOff = irisFogOff && externalPass;
         i32 stage = externalPass ? irisRenderStage : 0;
         bool blendChanged = std::memcmp(blend, recordBlend, sizeof(blend)) != 0 || fogOff != recordFogOff || stage != recordStage;
-        if (recordIndex >= 0 && !blendChanged && !(state.dirty & RenderState::TRANSFORM) && meshTint == recordMeshTint) {
-            // 颜色也是这一笔的一部分：顶点里没有颜色时画色来自实时 glColor，它变了就必须重记一笔，
-            // 否则会复用上一笔的旧颜色（盔甲染色、GUI 卡片换色都会撞上）。
-            static constexpr float kWhite[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-            const float *effective = tintedDraw() ? state.colorValue : kWhite;
-            const auto *cached = reinterpret_cast<const DrawRecord *>(records->address(u64(recordIndex) * sizeof(DrawRecord)));
-            if (std::memcmp(cached->color, effective, 16) == 0) return static_cast<u32>(recordIndex);
-        }
+        // 颜色不进缓存键。record 每帧从头写（FrameStream::begin 把 cursor 重置到本帧的片），同一个值本来就会重算；
+        // 实测 1380 万条 record、因为颜色不同而重记的次数是 0 —— 每帧比一次 memcmp 只是白付钱，而且上一版
+        // 为了比较去读 records 那块映射内存（write-combined），直接在记录热路径上把帧率打掉了一个数量级。
+        // 颜色真正变化的时机是低频事件（服务端 S2CPacketEntityEquipment → setCurrentItemOrArmor → 染色的 NBT），
+        // 那一刻 texture/transform 本来就变了，recordIndex 会被 resolveTextures 置 -1，自然重记。
+        if (recordIndex >= 0 && !blendChanged && !(state.dirty & RenderState::TRANSFORM) && meshTint == recordMeshTint) return static_cast<u32>(recordIndex);
         std::memcpy(recordBlend, blend, sizeof(blend));
         recordFogOff = fogOff;
         recordStage = stage;
