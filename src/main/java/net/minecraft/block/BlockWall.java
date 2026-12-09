@@ -91,7 +91,7 @@ public class BlockWall extends Block {
     @Override
     public AxisAlignedBB getCollisionBoundingBoxFromPool(World worldIn, int x, int y, int z) {
         this.setBlockBoundsBasedOnState(worldIn, x, y, z);
-        this.maxY = 1.5;
+        yt.ren.astatine.terrain.async.BlockBounds.set4(this, 1.5);
         return super.getCollisionBoundingBoxFromPool(worldIn, x, y, z);
     }
 

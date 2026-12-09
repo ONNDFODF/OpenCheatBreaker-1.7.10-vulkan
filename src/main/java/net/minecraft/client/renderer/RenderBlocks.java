@@ -150,6 +150,17 @@ public class RenderBlocks {
     public boolean flipTexture;
     public Minecraft minecraftRB;
     public static RenderBlocks instance;
+    /**
+     * 这个 RenderBlocks 往哪个 Tessellator 里画。
+     * <p>
+     * 1.7.10 原来每个渲染方法里都写死 {@code Tessellator.instance}（全局单例），异步 meshing 时
+     * 两个线程会一起往同一个 rawBuffer 里加顶点。所以改成实例字段：
+     * 游戏线程的 RenderBlocks 默认就是那个全局单例（行为完全不变），
+     * 每个 meshing worker 在 {@code SectionCapture.run} 里把自己的 Tessellator 塞进来
+     * —— 等价于 luka 的 {@code BlockRendererAsyncMixin}（它把 {@code Tesselator.INSTANCE}
+     * 的 GETSTATIC 重定向到当前 worker 的实例），这里不用 Mixin，直接换成字段。
+     */
+    public Tessellator tessellator = net.minecraft.client.renderer.Tessellator.instance;
 
     public RenderBlocks(IBlockAccess blockAccess) {
         this.blockAccess = blockAccess;
@@ -416,7 +427,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockBed(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
         int direction = BlockBed.getDirection(blockMetadata);
         boolean isBlockHeadOfBed = BlockBed.isBlockHeadOfBed(blockMetadata);
@@ -572,7 +583,7 @@ public class RenderBlocks {
         this.renderStandardBlock(blockBrewingStand, n, n2, n3);
         this.renderAllFaces = false;
         this.clearOverrideBlockTexture();
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockBrewingStand.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = blockBrewingStand.colorMultiplier(this.blockAccess, n, n2, n3);
         float f = (colorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -629,7 +640,7 @@ public class RenderBlocks {
 
     public boolean renderBlockCauldron(BlockCauldron blockCauldron, int n, int n2, int n3) {
         this.renderStandardBlock(blockCauldron, n, n2, n3);
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockCauldron.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = blockCauldron.colorMultiplier(this.blockAccess, n, n2, n3);
         float f = (colorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -674,7 +685,7 @@ public class RenderBlocks {
         }
 
         this.renderStandardBlock(blockFlowerPot, n, n2, n3);
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockFlowerPot.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = blockFlowerPot.colorMultiplier(this.blockAccess, n, n2, n3);
         IIcon blockIconFromSide = this.getBlockIconFromSide(blockFlowerPot, 0);
@@ -758,7 +769,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockAnvilMetadata(BlockAnvil blockAnvil, int n, int n2, int n3, int n4) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockAnvil.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = blockAnvil.colorMultiplier(this.blockAccess, n, n2, n3);
         float f = (colorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -835,7 +846,7 @@ public class RenderBlocks {
         blockAnvil.anvilRenderSide = n4;
         this.setRenderBounds(0.5F - f2, f, 0.5F - f4, 0.5F + f2, f + f3, 0.5F + f4);
         if (flag2) {
-            Tessellator instance = Tessellator.instance;
+            Tessellator instance = this.tessellator;
             instance.startDrawingQuads();
             instance.setNormal(0.0F, -1.0F, 0.0F);
             this.renderFaceYNeg(blockAnvil, 0.0, 0.0, 0.0, this.getBlockIconFromSideAndMetadata(blockAnvil, 0, n5));
@@ -869,7 +880,7 @@ public class RenderBlocks {
 
     public boolean renderBlockTorch(Block block, int n, int n2, int n3) {
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(block.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         instance.setColorOpaque_F(1.0F, 1.0F, 1.0F);
         double d = 0.4F;
@@ -897,7 +908,7 @@ public class RenderBlocks {
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
         int n4 = blockMetadata & 3;
         int n5 = (blockMetadata & 12) >> 2;
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockRedstoneRepeater.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         instance.setColorOpaque_F(1.0F, 1.0F, 1.0F);
         double d = -0.1875;
@@ -968,7 +979,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockRedstoneComparator(BlockRedstoneComparator blockRedstoneComparator, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockRedstoneComparator.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         instance.setColorOpaque_F(1.0F, 1.0F, 1.0F);
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
@@ -1014,14 +1025,14 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockRedstoneDiode(BlockRedstoneDiode blockRedstoneDiode, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         this.renderBlockRedstoneDiodeMetadata(blockRedstoneDiode, n, n2, n3, this.blockAccess.getBlockMetadata(n, n2, n3) & 3);
         return true;
     }
 
     public void renderBlockRedstoneDiodeMetadata(BlockRedstoneDiode blockRedstoneDiode, int n, int n2, int n3, int n4) {
         this.renderStandardBlock(blockRedstoneDiode, n, n2, n3);
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockRedstoneDiode.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         instance.setColorOpaque_F(1.0F, 1.0F, 1.0F);
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
@@ -1180,7 +1191,7 @@ public class RenderBlocks {
             pistonBaseIcon = this.overrideBlockTexture;
         }
 
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         double minU = pistonBaseIcon.getMinU();
         double minV = pistonBaseIcon.getMinV();
         double interpolatedU = pistonBaseIcon.getInterpolatedU(d7);
@@ -1198,7 +1209,7 @@ public class RenderBlocks {
             pistonBaseIcon = this.overrideBlockTexture;
         }
 
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         double minU = pistonBaseIcon.getMinU();
         double minV = pistonBaseIcon.getMinV();
         double interpolatedU = pistonBaseIcon.getInterpolatedU(d7);
@@ -1216,7 +1227,7 @@ public class RenderBlocks {
             pistonBaseIcon = this.overrideBlockTexture;
         }
 
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         double minU = pistonBaseIcon.getMinU();
         double minV = pistonBaseIcon.getMinV();
         double interpolatedU = pistonBaseIcon.getInterpolatedU(d7);
@@ -1344,7 +1355,7 @@ public class RenderBlocks {
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
         int n4 = blockMetadata & 7;
         boolean flag = (blockMetadata & 8) > 0;
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         boolean hasOverrideBlockTexture = this.hasOverrideBlockTexture();
         if (!hasOverrideBlockTexture) {
             this.setOverrideBlockTexture(this.getBlockIcon(Blocks.cobblestone));
@@ -1514,7 +1525,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockTripWireSource(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
         int n4 = blockMetadata & 3;
         boolean flag = (blockMetadata & 4) == 4;
@@ -1813,7 +1824,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockTripWire(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon blockIconFromSide = this.getBlockIconFromSide(block, 0);
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
         boolean flag = (blockMetadata & 4) == 4;
@@ -1944,7 +1955,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockFire(BlockFire blockFire, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon fireIcon = blockFire.getFireIcon(0);
         IIcon fireIcon2 = blockFire.getFireIcon(1);
         IIcon icon = fireIcon;
@@ -2127,7 +2138,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockRedstoneWire(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
         IIcon redstoneWireIcon = BlockRedstoneWire.getRedstoneWireIcon("cross");
         IIcon redstoneWireIcon2 = BlockRedstoneWire.getRedstoneWireIcon("line");
@@ -2350,7 +2361,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockMinecartTrack(BlockRailBase blockRailBase, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
         IIcon blockIconFromSideAndMetadata = this.getBlockIconFromSideAndMetadata(blockRailBase, 0, blockMetadata);
         if (this.hasOverrideBlockTexture()) {
@@ -2425,7 +2436,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockLadder(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon blockIconFromSide = this.getBlockIconFromSide(block, 0);
         if (this.hasOverrideBlockTexture()) {
             blockIconFromSide = this.overrideBlockTexture;
@@ -2476,7 +2487,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockVine(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon blockIconFromSide = this.getBlockIconFromSide(block, 0);
         if (this.hasOverrideBlockTexture()) {
             blockIconFromSide = this.overrideBlockTexture;
@@ -2565,7 +2576,7 @@ public class RenderBlocks {
 
     public boolean renderBlockStainedGlassPane(Block block, int n, int n2, int n3) {
         int height = this.blockAccess.getHeight();
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(block.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = block.colorMultiplier(this.blockAccess, n, n2, n3);
         float f = (colorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -2976,7 +2987,7 @@ public class RenderBlocks {
 
     public boolean renderBlockPane(BlockPane blockPane, int n, int n2, int n3) {
         int height = this.blockAccess.getHeight();
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockPane.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = blockPane.colorMultiplier(this.blockAccess, n, n2, n3);
         float f = (colorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -3384,7 +3395,7 @@ public class RenderBlocks {
     }
 
     public boolean renderCrossedSquares(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(block.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = CustomColorizer.getColorMultiplier(block, this.blockAccess, n, n2, n3);
         float f = (colorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -3430,7 +3441,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockDoublePlant(BlockDoublePlant blockDoublePlant, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockDoublePlant.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = CustomColorizer.getColorMultiplier(blockDoublePlant, this.blockAccess, n, n2, n3);
         float f = (colorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -3512,7 +3523,7 @@ public class RenderBlocks {
 
     public boolean renderBlockStem(Block block, int n, int n2, int n3) {
         BlockStem blockStem = (BlockStem)block;
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockStem.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int stemColorMultiplier = CustomColorizer.getStemColorMultiplier(blockStem, this.blockAccess, n, n2, n3);
         float f = (stemColorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -3541,7 +3552,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockCrops(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(block.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         instance.setColorOpaque_F(1.0F, 1.0F, 1.0F);
         this.renderBlockCropsImpl(block, this.blockAccess.getBlockMetadata(n, n2, n3), n, n2 - 0.0625F, n3);
@@ -3549,7 +3560,7 @@ public class RenderBlocks {
     }
 
     public void renderTorchAtAngle(Block block, double d, double d2, double d3, double d4, double d5, int n) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon blockIconFromSideAndMetadata = this.getBlockIconFromSideAndMetadata(block, 0, n);
         if (this.hasOverrideBlockTexture()) {
             blockIconFromSideAndMetadata = this.overrideBlockTexture;
@@ -3602,7 +3613,7 @@ public class RenderBlocks {
     }
 
     public void drawCrossedSquares(IIcon icon, double d, double d2, double d3, float f) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         if (this.hasOverrideBlockTexture()) {
             icon = this.overrideBlockTexture;
         }
@@ -3635,7 +3646,7 @@ public class RenderBlocks {
     }
 
     public void renderBlockStemSmall(Block block, int n, double d, double d2, double d3, double d4) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon blockIconFromSideAndMetadata = this.getBlockIconFromSideAndMetadata(block, 0, n);
         if (this.hasOverrideBlockTexture()) {
             blockIconFromSideAndMetadata = this.overrideBlockTexture;
@@ -3668,7 +3679,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockLilyPad(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon blockIconFromSide = this.getBlockIconFromSide(block, 1);
         if (this.hasOverrideBlockTexture()) {
             blockIconFromSide = this.overrideBlockTexture;
@@ -3706,7 +3717,7 @@ public class RenderBlocks {
     }
 
     public void renderBlockStemBig(BlockStem blockStem, int n, int n2, double d, double d2, double d3, double d4) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon stemIcon = blockStem.getStemIcon();
         if (this.hasOverrideBlockTexture()) {
             stemIcon = this.overrideBlockTexture;
@@ -3750,7 +3761,7 @@ public class RenderBlocks {
     }
 
     public void renderBlockCropsImpl(Block block, int n, double d, double d2, double d3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         IIcon blockIconFromSideAndMetadata = this.getBlockIconFromSideAndMetadata(block, 0, n);
         if (this.hasOverrideBlockTexture()) {
             blockIconFromSideAndMetadata = this.overrideBlockTexture;
@@ -3803,7 +3814,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockLiquid(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         int fluidColor = CustomColorizer.getFluidColor(block, this.blockAccess, n, n2, n3);
         float f = (fluidColor >> 16 & 0xFF) / 255.0F;
         float f2 = (fluidColor >> 8 & 0xFF) / 255.0F;
@@ -4027,7 +4038,7 @@ public class RenderBlocks {
             f4 = this.lightLevel06;
         }
 
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.startDrawingQuads();
         instance.setBrightness(block.getMixedBrightnessForBlock(world, n, n2, n3));
         instance.setColorOpaque_F(f, f, f);
@@ -4119,7 +4130,7 @@ public class RenderBlocks {
 
     public boolean renderStandardBlockWithAmbientOcclusion(Block block, int n, int n2, int n3, float f, float f2, float f3) {
         this.enableAO = true;
-        boolean defaultTexture = Tessellator.instance.defaultTexture;
+        boolean defaultTexture = this.tessellator.defaultTexture;
         boolean flag = Config.isBetterGrass() && defaultTexture;
         boolean flag2 = block == Blocks.glass;
         boolean flag3 = false;
@@ -4129,7 +4140,7 @@ public class RenderBlocks {
         float f7 = 0.0F;
         boolean flag4 = true;
         int n4 = -1;
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(983055);
         if (block == Blocks.grass) {
             flag4 = false;
@@ -4857,7 +4868,7 @@ public class RenderBlocks {
         float f7 = 0.0F;
         boolean flag2 = true;
         int mixedBrightnessForBlock = block.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3);
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(983055);
         if (block == Blocks.grass) {
             flag2 = false;
@@ -5768,9 +5779,9 @@ public class RenderBlocks {
 
     public boolean renderStandardBlockWithColorMultiplier(Block block, int n, int n2, int n3, float f, float f2, float f3) {
         this.enableAO = false;
-        boolean defaultTexture = Tessellator.instance.defaultTexture;
+        boolean defaultTexture = this.tessellator.defaultTexture;
         boolean flag = Config.isBetterGrass() && defaultTexture;
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         boolean flag2 = false;
         int n4 = -1;
         if (this.renderAllFaces || block.shouldSideBeRendered(this.blockAccess, n, n2 - 1, n3, 0)) {
@@ -5973,7 +5984,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockCocoa(BlockCocoa blockCocoa, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockCocoa.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         instance.setColorOpaque_F(1.0F, 1.0F, 1.0F);
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
@@ -6148,7 +6159,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockCactusImpl(Block block, int n, int n2, int n3, float f, float f2, float f3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         boolean flag = false;
         float f4 = 0.5F;
         float f5 = 1.0F;
@@ -6575,7 +6586,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockHopper(BlockHopper blockHopper, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         instance.setBrightness(blockHopper.getMixedBrightnessForBlock(this.blockAccess, n, n2, n3));
         int colorMultiplier = blockHopper.colorMultiplier(this.blockAccess, n, n2, n3);
         float f = (colorMultiplier >> 16 & 0xFF) / 255.0F;
@@ -6595,7 +6606,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockHopperMetadata(BlockHopper blockHopper, int n, int n2, int n3, int n4, boolean flag) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         int directionFromMetadata = BlockHopper.getDirectionFromMetadata(n4);
         double d = 0.625;
         this.setRenderBounds(0.0, d, 0.0, 1.0, 1.0, 1.0);
@@ -6763,7 +6774,7 @@ public class RenderBlocks {
     }
 
     public boolean renderBlockDoor(Block block, int n, int n2, int n3) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         int blockMetadata = this.blockAccess.getBlockMetadata(n, n2, n3);
         if ((blockMetadata & 8) != 0) {
             if (this.blockAccess.getBlock(n, n2 - 1, n3) != block) {
@@ -6821,7 +6832,7 @@ public class RenderBlocks {
     }
 
     public void renderFaceYNeg(Block block, double d, double d2, double d3, IIcon icon) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         if (this.hasOverrideBlockTexture()) {
             icon = this.overrideBlockTexture;
         }
@@ -6963,7 +6974,7 @@ public class RenderBlocks {
     }
 
     public void renderFaceYPos(Block block, double d, double d2, double d3, IIcon icon) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         if (this.hasOverrideBlockTexture()) {
             icon = this.overrideBlockTexture;
         }
@@ -7105,7 +7116,7 @@ public class RenderBlocks {
     }
 
     public void renderFaceZNeg(Block block, double d, double d2, double d3, IIcon icon) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         if (this.hasOverrideBlockTexture()) {
             icon = this.overrideBlockTexture;
         }
@@ -7252,7 +7263,7 @@ public class RenderBlocks {
     }
 
     public void renderFaceZPos(Block block, double d, double d2, double d3, IIcon icon) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         if (this.hasOverrideBlockTexture()) {
             icon = this.overrideBlockTexture;
         }
@@ -7394,7 +7405,7 @@ public class RenderBlocks {
     }
 
     public void renderFaceXNeg(Block block, double d, double d2, double d3, IIcon icon) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         if (this.hasOverrideBlockTexture()) {
             icon = this.overrideBlockTexture;
         }
@@ -7536,7 +7547,7 @@ public class RenderBlocks {
     }
 
     public void renderFaceXPos(Block block, double d, double d2, double d3, IIcon icon) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         if (this.hasOverrideBlockTexture()) {
             icon = this.overrideBlockTexture;
         }
@@ -7683,7 +7694,7 @@ public class RenderBlocks {
     }
 
     public void renderBlockAsItem(Block block, int n, float f) {
-        Tessellator instance = Tessellator.instance;
+        Tessellator instance = this.tessellator;
         boolean flag = block == Blocks.grass;
         if (block == Blocks.dispenser || block == Blocks.dropper || block == Blocks.furnace) {
             n = 3;

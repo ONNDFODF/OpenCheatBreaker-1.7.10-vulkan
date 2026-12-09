@@ -129,12 +129,13 @@ public class BlockPistonMoving extends BlockContainer {
             }
 
             int pistonOrientation = tileEntity.getPistonOrientation();
-            this.minX = storedBlockID.getBlockBoundsMinX() - Facing.offsetsXForSide[pistonOrientation] * amountExtended;
-            this.minY = storedBlockID.getBlockBoundsMinY() - Facing.offsetsYForSide[pistonOrientation] * amountExtended;
-            this.minZ = storedBlockID.getBlockBoundsMinZ() - Facing.offsetsZForSide[pistonOrientation] * amountExtended;
-            this.maxX = storedBlockID.getBlockBoundsMaxX() - Facing.offsetsXForSide[pistonOrientation] * amountExtended;
-            this.maxY = storedBlockID.getBlockBoundsMaxY() - Facing.offsetsYForSide[pistonOrientation] * amountExtended;
-            this.maxZ = storedBlockID.getBlockBoundsMaxZ() - Facing.offsetsZForSide[pistonOrientation] * amountExtended;
+            // 按线程写 bounds（见 BlockBounds）：meshing worker 写自己那份副本，不碰共享字段
+            yt.ren.astatine.terrain.async.BlockBounds.set0(this, storedBlockID.getBlockBoundsMinX() - Facing.offsetsXForSide[pistonOrientation] * amountExtended);
+            yt.ren.astatine.terrain.async.BlockBounds.set1(this, storedBlockID.getBlockBoundsMinY() - Facing.offsetsYForSide[pistonOrientation] * amountExtended);
+            yt.ren.astatine.terrain.async.BlockBounds.set2(this, storedBlockID.getBlockBoundsMinZ() - Facing.offsetsZForSide[pistonOrientation] * amountExtended);
+            yt.ren.astatine.terrain.async.BlockBounds.set3(this, storedBlockID.getBlockBoundsMaxX() - Facing.offsetsXForSide[pistonOrientation] * amountExtended);
+            yt.ren.astatine.terrain.async.BlockBounds.set4(this, storedBlockID.getBlockBoundsMaxY() - Facing.offsetsYForSide[pistonOrientation] * amountExtended);
+            yt.ren.astatine.terrain.async.BlockBounds.set5(this, storedBlockID.getBlockBoundsMaxZ() - Facing.offsetsZForSide[pistonOrientation] * amountExtended);
         }
     }
 

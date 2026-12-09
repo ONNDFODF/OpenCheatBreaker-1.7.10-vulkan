@@ -92,6 +92,45 @@ public class Block {
     public double maxX;
     public double maxY;
     public double maxZ;
+    /**
+     * 每个 meshing worker 一份的 bounds 副本（6 个 bounds + 1 个有效标记），见
+     * {@link yt.ren.astatine.terrain.async.BlockBounds}。
+     * <p>
+     * 1.7.10 的方块形状存在上面那六个 public 字段里，画方块是「先写形状再读回来」，
+     * 而 worker 和游戏线程会同时画同一个方块类的不同位置 —— 所以 worker 必须读写自己那一份。
+     * 游戏线程永远走 {@link #astatine$rawGet}/{@link #astatine$rawSet}，行为和改造前一模一样。
+     */
+    private final double[] astatine$boundSlots = new double[yt.ren.astatine.terrain.async.BlockBounds.SLOTS * 7];
+
+    /** 第 index 个 bounds 字段的真值（0 minX … 5 maxZ），绕过按线程的副本。 */
+    public double astatine$rawGet(int index) {
+        switch (index) {
+            case 0: return this.minX;
+            case 1: return this.minY;
+            case 2: return this.minZ;
+            case 3: return this.maxX;
+            case 4: return this.maxY;
+            default: return this.maxZ;
+        }
+    }
+
+    /** 写第 index 个 bounds 字段的真值，绕过按线程的副本。 */
+    public void astatine$rawSet(int index, double value) {
+        switch (index) {
+            case 0: this.minX = value; break;
+            case 1: this.minY = value; break;
+            case 2: this.minZ = value; break;
+            case 3: this.maxX = value; break;
+            case 4: this.maxY = value; break;
+            default: this.maxZ = value; break;
+        }
+    }
+
+    /** {@code SLOTS} 段 7 个 double：六个 bounds + 「这套副本有效」标记。 */
+    public double[] astatine$slots() {
+        return this.astatine$boundSlots;
+    }
+
     public Material blockMaterial;
     public boolean fullBlock;
     public int lightOpacity;
@@ -989,12 +1028,13 @@ public class Block {
     }
 
     public void setBlockBounds(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-        this.minX = minX;
-        this.minY = minY;
-        this.minZ = minZ;
-        this.maxX = maxX;
-        this.maxY = maxY;
-        this.maxZ = maxZ;
+        // 按线程：游戏线程写共享字段，meshing worker 写自己那份副本（见 BlockBounds）
+        yt.ren.astatine.terrain.async.BlockBounds.set0(this, minX);
+        yt.ren.astatine.terrain.async.BlockBounds.set1(this, minY);
+        yt.ren.astatine.terrain.async.BlockBounds.set2(this, minZ);
+        yt.ren.astatine.terrain.async.BlockBounds.set3(this, maxX);
+        yt.ren.astatine.terrain.async.BlockBounds.set4(this, maxY);
+        yt.ren.astatine.terrain.async.BlockBounds.set5(this, maxZ);
     }
 
     public int getMixedBrightnessForBlock(IBlockAccess worldIn, int x, int y, int z) {
@@ -1009,12 +1049,12 @@ public class Block {
     }
 
     public boolean shouldSideBeRendered(IBlockAccess worldIn, int x, int y, int z, int side) {
-        return side == 0 && this.minY > 0.0
-            || side == 1 && this.maxY < 1.0
-            || side == 2 && this.minZ > 0.0
-            || side == 3 && this.maxZ < 1.0
-            || side == 4 && this.minX > 0.0
-            || side == 5 && this.maxX < 1.0
+        return side == 0 && this.getBlockBoundsMinY() > 0.0
+            || side == 1 && this.getBlockBoundsMaxY() < 1.0
+            || side == 2 && this.getBlockBoundsMinZ() > 0.0
+            || side == 3 && this.getBlockBoundsMaxZ() < 1.0
+            || side == 4 && this.getBlockBoundsMinX() > 0.0
+            || side == 5 && this.getBlockBoundsMaxX() < 1.0
             || !worldIn.getBlock(x, y, z).isOpaqueCube();
     }
 
@@ -1294,27 +1334,27 @@ public class Block {
     }
 
     public double getBlockBoundsMinX() {
-        return this.minX;
+        return yt.ren.astatine.terrain.async.BlockBounds.get0(this);
     }
 
     public double getBlockBoundsMaxX() {
-        return this.maxX;
+        return yt.ren.astatine.terrain.async.BlockBounds.get3(this);
     }
 
     public double getBlockBoundsMinY() {
-        return this.minY;
+        return yt.ren.astatine.terrain.async.BlockBounds.get1(this);
     }
 
     public double getBlockBoundsMaxY() {
-        return this.maxY;
+        return yt.ren.astatine.terrain.async.BlockBounds.get4(this);
     }
 
     public double getBlockBoundsMinZ() {
-        return this.minZ;
+        return yt.ren.astatine.terrain.async.BlockBounds.get2(this);
     }
 
     public double getBlockBoundsMaxZ() {
-        return this.maxZ;
+        return yt.ren.astatine.terrain.async.BlockBounds.get5(this);
     }
 
     public int getBlockColor() {

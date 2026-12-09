@@ -9,6 +9,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import yt.ren.astatine.Native;
 import yt.ren.astatine.memory.Memory;
+import yt.ren.astatine.terrain.async.TerrainWorkers;
 
 /**
  * 1.7.10 地形渲染的 Java 侧调度器 —— 照 luka-vulkan 的 {@code TerrainRenderer.kt} 移植，本分支先做同步版本：
@@ -70,6 +71,19 @@ public final class TerrainRenderer {
 	/** 上一帧派发/跳过的 section 数（[stall] 用）。 */
 	private static int lastScheduled;
 	private static int lastSkipped;
+	/** 上一帧交给 worker 的 section 数（[stall] 用）。 */
+	private static int lastAsync;
+	/**
+	 * worker 建挂了的 section 回游戏线程重建。
+	 * <p>
+	 * 做成静态常量而不是每帧 new 一个匿名类：{@code scheduleAsync} 每帧都调 {@code retryFailed}。
+	 */
+	private static final TerrainWorkers.Retry RETRY = new TerrainWorkers.Retry() {
+		@Override
+		public void build(int x, int y, int z, int version) {
+			buildSection(x, y, z, version, false);
+		}
+	};
 	/** 相机所在 section（派发阶段判「近」用，避免在 capture 里重复算）。 */
 	private static int cameraSectionX;
 	private static int cameraSectionY;
@@ -97,6 +111,9 @@ public final class TerrainRenderer {
 			sendTables();
 			tablesReady = true;
 		}
+		// 先把 worker 停下来（等正在跑的那几个建完、丢掉队列），再让 native 清地形：
+		// 否则 worker 可能一边往一个已经 resize 过的 sections 数组里送结果。
+		TerrainWorkers.reset();
 		Native.terrainConfigure(viewDistance);
 	}
 
@@ -125,6 +142,7 @@ public final class TerrainRenderer {
 	}
 
 	public static void clear() {
+		TerrainWorkers.reset();
 		Native.terrainClear();
 		world = null;
 	}
@@ -159,6 +177,7 @@ public final class TerrainRenderer {
 		// 少了它：compiled 永远是 0 → culling BFS 里 `if (smartCull && !compiled) continue` 卡在起点，
 		// visibleSlots 只剩相机自己那一个；派发出去的区块 building 永远是 1 → pending 归零 → schedule 派发 0 个。
 		upload();
+		TerrainWorkers.probe(frame);
 		// [stall] 诊断：一帧超过 STALL_NANOS 就把地形侧的数字打出来。
 		// "fps 突然变 0" 的定义是「这 1 秒内没有一个完整帧跑完」（Minecraft.debugFPS 每秒清零重计），
 		// 所以真正要找的是「单帧超长」的来源：整段 setup 多久、其中 schedule（捕获+建网格）多久、
@@ -168,12 +187,21 @@ public final class TerrainRenderer {
 		long setupNanos = System.nanoTime() - frameStart;
 		if (setupNanos > STALL_NANOS) {
 			System.out.println("[stall] setup=" + (setupNanos / 1000L) + "us dispatched=" + lastScheduled
-				+ " skipped=" + lastSkipped + " frameNanos=" + (long) frameNanos
+				+ " skipped=" + lastSkipped + " async=" + lastAsync + " frameNanos=" + (long) frameNanos
 				+ " buildNanos=" + (long) buildNanos + " debug=" + Native.terrainDebug());
 		}
 	}
 
 	private static void schedule() {
+		if (TerrainWorkers.active()) {
+			scheduleAsync();
+			return;
+		}
+		scheduleSync();
+	}
+
+	/** 改造前的同步路径：每个 section 都在游戏线程上建。{@code -Dastatine.terrain.async=false} 时走这条。 */
+	private static void scheduleSync() {
 		long budget = budgetNanos();
 		// 派发配额不再由 affordable 决定：空气走独立的快路径，不占预算，
 		// 真正建几何的那些由下面的 deadline 逐条卡。affordable 仍然只用来记日志/给探针看。
@@ -223,6 +251,95 @@ public final class TerrainRenderer {
 	}
 
 	/**
+	 * 异步路径 —— 照着 luka-vulkan 的 {@code TerrainRenderer.scheduleAsync()} 移植。
+	 *
+	 * <p>和同步路径的差别只在「谁来建」：
+	 * <ul>
+	 *   <li>空气 section 仍然走 {@code Native.terrainSkipEmpty}（快照 + 队列比直接跳过贵，不进 worker）；</li>
+	 *   <li>urgent section 仍然在游戏线程上建（玩家脚下方块改了，要立刻看到）；</li>
+	 *   <li>其余：游戏线程只做一次 {@code SectionSnapshot} 拷贝，然后入队；</li>
+	 *   <li>队列满了就 {@code Native.terrainAbort}，下一帧再派发 —— 绝不退化成「在游戏线程上建」，
+	 *       否则队列一满主线程就被打回原形；</li>
+	 *   <li>worker 建挂了的（快照读越界、极端方块）在 {@code retryFailed} 里回游戏线程重建，
+	 *       保证 native 派发出去的每个 section 都有结果。</li>
+	 * </ul>
+	 */
+	private static void scheduleAsync() {
+		TerrainWorkers.retryFailed(RETRY);
+		long budget = budgetNanos();
+		// 快照拷贝也吃主线程：不设上限的话，进入世界的第一帧会一口气拷几十个 section
+		// （冷 JIT 下每个 1.5ms → 单帧 58ms 的卡顿）。这里给它和建几何同一份预算，
+		// 但抬到 2ms —— worker 有 4 条线，拷贝预算太小会让队列长期空着，反而让 worker 闲着。
+		long submitBudget = Math.max(budget, 2_000_000L);
+		long submitDeadline = System.nanoTime() + submitBudget;
+		int affordable = (int) Math.max(1L, (long) (budget / buildNanos));
+		int wanted = Math.min(affordable, SCHEDULE_ENTRIES);
+		int asked = frameNanos > 33_000_000.0 ? DISPATCH_ENTRIES_SLOW : DISPATCH_ENTRIES;
+		lastScheduled = 0;
+		lastSkipped = 0;
+		lastAsync = 0;
+		long schedStart = System.nanoTime();
+		int count = Native.terrainSchedule(scheduled, asked);
+		lastScheduled = count;
+		long schedNanos = System.nanoTime() - schedStart;
+		int visible = Native.terrainVisibleCount();
+		TerrainPerf.frame(budget, buildNanos, frameNanos, affordable, wanted, count, schedNanos, visible);
+		boolean urgent = false;
+		long deadline = System.nanoTime() + budget;
+		for (int i = 0; i < count; i++) {
+			long at = scheduled + (long) i * 20L;
+			int x = Memory.getInt(at);
+			int y = Memory.getInt(at + 4);
+			int z = Memory.getInt(at + 8);
+			int version = Memory.getInt(at + 12);
+			boolean now = Memory.getInt(at + 16) != 0;
+			TerrainPerf.urgent(now);
+
+			if (AIR_SKIP && !now && !nearPlayer(x, y, z) && sectionEmpty(world, x, y, z)) {
+				Native.terrainSkipEmpty(x, y, z, version, false);
+				lastSkipped++;
+				TerrainPerf.skipped();
+				continue;
+			}
+
+			long started = System.nanoTime();
+			if (!now) {
+				int room = TerrainWorkers.room();
+				if (room > 0 && started < submitDeadline) {
+					int outcome = TerrainWorkers.submit(world, x, y, z, version);
+					if (outcome == TerrainWorkers.SUBMITTED) {
+						lastAsync++;
+						continue;
+					}
+					if (outcome == TerrainWorkers.EMPTY) {
+						Native.terrainSkipEmpty(x, y, z, version, false);
+						lastSkipped++;
+						TerrainPerf.skipped();
+						continue;
+					}
+					// REFUSED 只剩「快照里出现了必须在游戏线程画的方块」或「拷贝抛异常」两种情况，
+					// 这种 section 确实得在游戏线程建 —— 落到下面。
+				} else {
+					// 队列满 / 这一帧的快照预算用完了：abort 掉，让 native 下一帧再派发。
+					// 这里绝不能退回游戏线程建 —— 队列一满主线程就被打回改造前的样子。
+					Native.terrainAbort(x, y, z, version);
+					continue;
+				}
+				if (i > 0 && started >= deadline) {
+					Native.terrainAbort(x, y, z, version);
+					continue;
+				}
+			}
+			buildSection(x, y, z, version, now);
+			buildNanos += ((System.nanoTime() - started) - buildNanos) * 0.1;
+			urgent |= now;
+		}
+		if (urgent) {
+			upload();
+		}
+	}
+
+	/**
 	 * 玩家周围 5 格内的 section —— 用 section 索引的切比雪夫距离判，不比欧氏距离差多少：
 	 * 16 格一个 section，半径 5 格最多落在相邻 2 个 section 内，{@code <= 1} 覆盖 3×3×3（48³ 格）已经偏保守。
 	 * 这几块不短路，照常走 4096 次 getBlock 的完整 capture。
@@ -257,7 +374,7 @@ public final class TerrainRenderer {
 	private static void buildSection(int x, int y, int z, int version, boolean urgent) {
 		try {
 			List<TileEntity> ignored = new ArrayList<TileEntity>();
-			SectionCapture.capture(world, x, y, z, version, urgent);
+			SectionCapture.MAIN.capture(world, x, y, z, version, urgent);
 			ignored.clear();
 			TerrainPerf.built(x, y, z);
 		} catch (Throwable error) {

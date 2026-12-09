@@ -154,9 +154,10 @@ public class BlockStem extends BlockBush implements IGrowable {
 
     @Override
     public void setBlockBoundsBasedOnState(IBlockAccess worldIn, int x, int y, int z) {
-        this.maxY = (worldIn.getBlockMetadata(x, y, z) * 2 + 2) / 16.0F;
+        // 按线程写 bounds（见 BlockBounds）：meshing worker 写自己那份副本，不碰共享字段
+        yt.ren.astatine.terrain.async.BlockBounds.set4(this, (worldIn.getBlockMetadata(x, y, z) * 2 + 2) / 16.0F);
         float f = 0.125F;
-        this.setBlockBounds(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, (float)this.maxY, 0.5F + f);
+        this.setBlockBounds(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, (float)this.getBlockBoundsMaxY(), 0.5F + f);
     }
 
     @Override

@@ -56,6 +56,14 @@ public class Tessellator {
     public ShortBuffer shortBuffer;
     public int[] rawBuffer;
     public ShadersTess shadersTess;
+    /**
+     * 非 null 时 {@link #draw()} 不画 GL，而是把顶点交给它（地形 meshing 的 sink）。
+     * <p>
+     * 每个 meshing worker 有自己的 Tessellator，这个字段在 worker 构造时指向它自己的
+     * {@code SectionCapture}，所以分流不再依赖任何静态标志 —— 两个线程各画各的，互不干扰。
+     * 游戏线程的 {@code Tessellator.instance} 这个字段永远是 null，走原来的逻辑。
+     */
+    public yt.ren.astatine.terrain.async.CaptureSink terrainSink;
 
     public Tessellator() {
         this(65536);
@@ -91,8 +99,15 @@ public class Tessellator {
         if (this.vertexCount > 0 && (!this.renderingChunk || !Config.isMultiTexture())) {
             // Vulkan 后端的地形捕获：SectionCapture 建区块时把顶点直接交给 native，
             // 不走 GL 的客户端数组（见 yt.ren.astatine.terrain.SectionCapture）。
-            if (yt.ren.astatine.terrain.SectionCapture.active) {
-                yt.ren.astatine.terrain.SectionCapture.append(this.rawBuffer, this.rawBufferIndex);
+            // 分流：每个 worker 的 Tessellator 挂着它自己的 sink（terrainSink，构造后不再变）；
+            // 游戏线程的 Tessellator.instance 这个字段是 null，于是问一句「游戏线程现在在捕获吗」。
+            // 两条路都不看静态的 active 布尔值跨线程，所以 worker 和游戏线程可以同时 draw。
+            yt.ren.astatine.terrain.async.CaptureSink sink = this.terrainSink;
+            if (sink == null) {
+                sink = yt.ren.astatine.terrain.SectionCapture.sink();
+            }
+            if (sink != null) {
+                sink.append(this.rawBuffer, this.rawBufferIndex);
             } else {
             ((Buffer)this.intBuffer).clear();
             this.intBuffer.put(this.rawBuffer, 0, this.rawBufferIndex);

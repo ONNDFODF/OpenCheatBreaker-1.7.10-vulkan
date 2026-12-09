@@ -120,6 +120,10 @@ public class TextureMap extends AbstractTexture implements IIconRegister, ITicka
     }
 
     public void loadTextureAtlas(IResourceManager resourceManager) {
+        // 图集要重织了：下面会 registerIcons() 换掉方块身上的 IIcon，
+        // 而 meshing worker 正在读它们 —— 先等 worker 停下来（写锁由游戏线程每帧在 retryFailed 里放开，
+        // 等价于 luka 的 TextureAtlasAsyncMixin）。
+        yt.ren.astatine.terrain.async.TerrainWorkers.pauseForStitch();
         ShadersTex.resManager = resourceManager;
         Config.dbg("Loading texture map: " + this.basePath);
         WrUpdates.finishCurrentUpdate();
