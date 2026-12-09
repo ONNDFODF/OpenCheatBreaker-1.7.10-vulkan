@@ -98,12 +98,13 @@ namespace at::op {
         i32 mode;
         u32 count;
         u32 bytes;
+        u32 vertexColour;
     };
 
     struct DrawMesh {
         u64 mesh;
         i32 mode;
-        u32 pad;
+        u32 vertexColour;
     };
 
     struct TextureCompanions {

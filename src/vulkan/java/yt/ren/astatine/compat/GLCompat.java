@@ -27,10 +27,7 @@ import yt.ren.astatine.render.GLState;
  * <p>Everything here runs on the game thread, the same thread that writes the renderer's command stream.
  */
 public final class GLCompat {
-	/** position + uv + colour + normal。 */
 	private static final int STRIDE = 28;
-	/** position + uv + normal：供"顶点自己不带颜色"的绘制使用。 */
-	private static final int STRIDE_NO_COLOUR = 24;
 
 	private GLCompat() {
 	}
@@ -1181,9 +1178,19 @@ public final class GLCompat {
 	private static float currentT;
 	private static ByteBuffer immediate = ByteBuffer.allocateDirect(1 << 16).order(ByteOrder.nativeOrder());
 	private static int layout = -1;
-	private static int noColourLayout = -1;
-	/** 正在收集的这一批顶点要不要写颜色（Tessellator 没有顶点色数组时关掉，见 layoutNoColour）。 */
-	private static boolean omitColour;
+	/**
+	 * 这一批顶点里有没有真实颜色（Tessellator.hasColor）。立即模式恒为 true。
+	 *
+	 * <p>native 用它决定画色用白还是吃实时 glColor：顶点带真实颜色时用白乘（否则会被残留的 glColor 染掉，
+	 * 那就是当初 chat 文字变黑的原因），不带颜色时只能吃 glColor（盔甲是灰白贴图，颜色全靠它）。
+	 * 以前这个判据是从"顶点格式里有没有 COLOR"反推的，那要求这里按绘制内容注册两种格式 —— 格式一变，
+	 * pipeline 和 record 的缓存就按格式分裂，同一帧里格式反复切换，命中率掉光、帧率砍半。现在格式恒为
+	 * POSITION_TEX_COLOR_NORMAL，判据走这个显式标志。
+	 */
+	private static boolean colourInVertices = true;
+	/** {@link #vertex} 在"这批顶点没有自己的颜色"时写进去的颜色：白。这样 shader 里 inColor × draw.color
+	 *  就等于 draw.color（实时 glColor），不会出现"顶点里烘了棕、又乘一遍棕"的双乘。 */
+	private static final float[] WHITE = {1f, 1f, 1f, 1f};
 
 	private static int layout() {
 		if (layout < 0) {
@@ -1198,30 +1205,6 @@ public final class GLCompat {
 		return layout;
 	}
 
-	/**
-	 * 顶点格式里**没有**颜色属性的那一套：position, uv, normal。
-	 *
-	 * <p>为什么要两套：顶点格式里有没有 COLOR 决定 native 侧 {@code vertexColour}，而它决定这一笔用
-	 * 实时 {@code glColor} 还是用顶点里烘死的颜色（见 renderer.cpp 的 tint 判据）。以前 Tessellator 这条路
-	 * 不管有没有顶点色数组都把 {@code GL.currentColor} 塞进每个顶点，于是**所有**带纹理的网格都被判成
-	 * "顶点自带颜色"，实时 {@code glColor} 被丢掉 —— 盔甲（leather_layer_1.png 是灰白贴图，颜色全靠
-	 * glColor）就只能显示显示列表编译那一刻烘进去的颜色：未染色时恰好是默认棕 0xA06540 所以看着对，
-	 * 染过色就一直是烘死的那个值（实测白色）。
-	 *
-	 * <p>现在按 Tessellator 的 {@code hasColor} 如实选格式：没有顶点色数组就不写 COLOR，颜色由 glColor 提供。
-	 */
-	private static int layoutNoColour() {
-		if (noColourLayout < 0) {
-			ByteBuffer scratch = ByteBuffer.allocateDirect(4 * 15).order(ByteOrder.nativeOrder());
-			// usage, type, count, index, offset: position, uv, normal
-			scratch.putInt(0).putInt(0).putInt(3).putInt(0).putInt(0);
-			scratch.putInt(2).putInt(0).putInt(2).putInt(0).putInt(12);
-			scratch.putInt(3).putInt(2).putInt(3).putInt(0).putInt(20);
-			noColourLayout = Native.registerLayout(Memory.address(scratch), 3, STRIDE_NO_COLOUR);
-		}
-		return noColourLayout;
-	}
-
 	public static void glBegin(int mode) {
 		inBegin = true;
 		beginMode = mode;
@@ -1231,19 +1214,18 @@ public final class GLCompat {
 
 	public static void glEnd() {
 		inBegin = false;
-		boolean noColour = omitColour;
-		omitColour = false;
+		boolean colour = colourInVertices;
+		colourInVertices = true;
 		if (vertices == 0) {
 			return;
 		}
 		long source = Memory.address(immediate);
-		int used = noColour ? layoutNoColour() : layout();
-		if (!captureDraw(used, beginMode, source, vertices)) {
+		if (!captureDraw(layout(), beginMode, source, vertices, colour)) {
 			// luka: inside a shader pack's world pass the draw binds the pack's program
 			if (Shaderpacks.isWorldActive()) {
-				WorldDraws.draw(used, beginMode, source, vertices);
+				WorldDraws.draw(layout(), beginMode, source, vertices, colour);
 			} else {
-				Native.draw(used, beginMode, source, vertices);
+				Native.draw(layout(), beginMode, source, vertices, colour);
 			}
 		}
 		vertices = 0;
@@ -1251,19 +1233,16 @@ public final class GLCompat {
 
 	private static void vertex(float x, float y, float z) {
 		if (!inBegin) return;
-		int stride = omitColour ? STRIDE_NO_COLOUR : STRIDE;
-		if (immediate.remaining() < stride) {
+		if (immediate.remaining() < STRIDE) {
 			ByteBuffer larger = ByteBuffer.allocateDirect(immediate.capacity() * 2).order(ByteOrder.nativeOrder());
 			immediate.flip();
 			larger.put(immediate);
 			immediate = larger;
 		}
+		float[] color = colourInVertices ? GL.currentColor : WHITE;
 		float[] normal = GL.currentNormal;
 		immediate.putFloat(x).putFloat(y).putFloat(z).putFloat(currentS).putFloat(currentT);
-		if (!omitColour) {
-			float[] color = GL.currentColor;
-			immediate.put(unit(color[0])).put(unit(color[1])).put(unit(color[2])).put(unit(color[3]));
-		}
+		immediate.put(unit(color[0])).put(unit(color[1])).put(unit(color[2])).put(unit(color[3]));
 		immediate.put((byte) (normal[0] * 127f)).put((byte) (normal[1] * 127f)).put((byte) (normal[2] * 127f)).put((byte) 0);
 		vertices++;
 	}
@@ -1363,9 +1342,9 @@ public final class GLCompat {
 			// HitAfterimage / HitColor 就是那种写法，无条件覆盖会把它们冲成纯白。
 			if (draw.hasColor) GL.color(draw.red, draw.green, draw.blue, draw.alpha);
 			if (pack) {
-				WorldDraws.drawMesh(draw.mesh, draw.mode); // luka: shader pack world pass
+				WorldDraws.drawMesh(draw.mesh, draw.mode, draw.vertexColour); // luka: shader pack world pass
 			} else {
-				Native.drawMesh(draw.mesh, draw.mode);
+				Native.drawMesh(draw.mesh, draw.mode, draw.vertexColour);
 			}
 		}
 	}
@@ -1391,15 +1370,18 @@ public final class GLCompat {
 	private static final class ListDraw {
 		final long mesh;
 		final int mode;
+		/** 这个列表的顶点里有没有真实颜色（录制时 Tessellator.hasColor）。false → 画色只能来自 glCallList 之前的 glColor。 */
+		final boolean vertexColour;
 		final boolean hasColor;
 		final float red;
 		final float green;
 		final float blue;
 		final float alpha;
 
-		ListDraw(long mesh, int mode, CompileFrame frame) {
+		ListDraw(long mesh, int mode, CompileFrame frame, boolean vertexColour) {
 			this.mesh = mesh;
 			this.mode = mode;
+			this.vertexColour = vertexColour;
 			// 只有这层列表**自己**改过颜色才记：录制期间调过 glColor，且颜色与列表开始时的不同。
 			// 这条判断就是盔甲/染色皮革的关键 —— RenderPlayer:73 在 glCallList 之前 glColor3f(染色)，
 			// 那个颜色属于调用方，列表重放时必须留着，不能被"录制时恰好是它"这个巧合盖回去。
@@ -1420,10 +1402,10 @@ public final class GLCompat {
 		return !COMPILING.isEmpty();
 	}
 
-	public static boolean captureDraw(int layout, int mode, long source, int count) {
+	public static boolean captureDraw(int layout, int mode, long source, int count, boolean vertexColour) {
 		CompileFrame frame = COMPILING.peek();
 		if (frame == null) return false;
-		frame.draws.add(new ListDraw(Native.uploadMesh(layout, source, count), mode, frame));
+		frame.draws.add(new ListDraw(Native.uploadMesh(layout, source, count), mode, frame, vertexColour));
 		return true;
 	}
 	// ---- 1.7.10: what vanilla calls directly, since it has no GlStateManager ----
@@ -1593,10 +1575,11 @@ public final class GLCompat {
 
 	/** luka (2026-12-02): a kept mesh (TextMeshes), through the shader pack's world pass when one draws the world. */
 	public static void drawKeptMesh(long mesh, int mode) {
+		// 文字网格（positionTex 格式）顶点里没有颜色，画色只能来自调用方的 glColor。
 		if (Shaderpacks.isWorldActive()) {
-			WorldDraws.drawMesh(mesh, mode);
+			WorldDraws.drawMesh(mesh, mode, false);
 		} else {
-			Native.drawMesh(mesh, mode);
+			Native.drawMesh(mesh, mode, false);
 		}
 	}
 
@@ -1604,11 +1587,11 @@ public final class GLCompat {
 	public static void drawPositionTex(ByteBuffer vertices, int count) {
 		positionTexLayout();
 		long source = Memory.address(vertices);
-		if (!captureDraw(positionTexLayout, 7, source, count)) {
+		if (!captureDraw(positionTexLayout, 7, source, count, false)) {
 			if (Shaderpacks.isWorldActive()) {
-				WorldDraws.draw(positionTexLayout, 7, source, count); // luka: shader pack world pass
+				WorldDraws.draw(positionTexLayout, 7, source, count, false); // luka: shader pack world pass
 			} else {
-				Native.draw(positionTexLayout, 7, source, count);
+				Native.draw(positionTexLayout, 7, source, count, false);
 			}
 		}
 	}
@@ -1741,8 +1724,9 @@ public final class GLCompat {
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076); // GL_COLOR_ARRAY
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075); // GL_NORMAL_ARRAY
 		long texCoords = texCoordArrayAddress[clientActiveTexture];
-		// 这一批顶点自己没有颜色（模型/皮肤/披风这类灰白贴图）：不写 COLOR，颜色交给实时 glColor。
-		omitColour = !colors;
+		// 顶点色数组只有 Tessellator.hasColor 时才挂上；没有它时顶点里的颜色只是"当前 glColor 的拷贝"，
+		// 不能当顶点自带颜色 —— 这个标志决定 native 用白还是用实时 glColor（盔甲/染色走的就是这条）。
+		colourInVertices = colors;
 		glBegin(mode);
 		for (int i = 0; i < count; i++) {
 			int index = first + i;
@@ -1786,8 +1770,7 @@ public final class GLCompat {
 		boolean colors = colorArrayAddress != 0L && CLIENT_STATES.contains(0x8076);
 		boolean normals = normalArrayAddress != 0L && CLIENT_STATES.contains(0x8075);
 		long texCoords = texCoordArrayAddress[clientActiveTexture];
-		// 同上：没有顶点色数组就不写 COLOR。
-		omitColour = !colors;
+		colourInVertices = colors;
 		glBegin(mode);
 		for (int i = 0; i < count; i++) {
 			long indexAt = indices + (long) i * indexSize;
