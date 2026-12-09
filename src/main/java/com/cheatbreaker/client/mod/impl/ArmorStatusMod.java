@@ -33,6 +33,8 @@ public class ArmorStatusMod extends AbstractHudMod {
     public static Setting showWhileTyping;
     public static List<ArmorStatusDamageComparable> armorStatusDamageComparableList = new ArrayList<>();
     public static List<ArmorStatusEntry> armorStatusEntryList = new ArrayList<>();
+    /** 这份列表属于哪个 HUD 采样窗口（见 HudThrottle）：窗口没变就继续用，不重建。 */
+    private long armorListWindow = Long.MIN_VALUE;
     public Setting damageDisplay;
     public Setting colorOptions;
     public static Setting showDamageAmount;
@@ -62,8 +64,10 @@ public class ArmorStatusMod extends AbstractHudMod {
                 && (!(this.mc.currentScreen instanceof GuiChat) || (Boolean)showWhileTyping.getValue())) {
                 // 装备列表每帧重建（new ArrayList + 4 个 ArmorStatusEntry）没有意义：装备只在穿脱/损坏时变。
                 // "HUD Update Tick" 允许按 N tick 重建一次，中间帧照旧用缓存列表绘制（不闪）。
-                if (com.cheatbreaker.client.util.HudThrottle.due(this.mc) || armorStatusEntryList.isEmpty()) {
+                long hudWindow = com.cheatbreaker.client.util.HudThrottle.window(this.mc);
+                if (hudWindow != this.armorListWindow || armorStatusEntryList.isEmpty()) {
                     this.collectArmorEntries(this.mc);
+                    this.armorListWindow = hudWindow;
                 }
                 if (!armorStatusEntryList.isEmpty()) {
                     GlStateManager.pushMatrix();

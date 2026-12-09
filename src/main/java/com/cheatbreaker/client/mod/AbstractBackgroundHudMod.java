@@ -44,6 +44,9 @@ public abstract class AbstractBackgroundHudMod extends AbstractHudMod {
     public Setting backgroundColor;
     public Setting borderColor;
     public Setting showBackgroundValue;
+    /** 上一次采样得到的动态文字，以及它属于哪个 HUD 采样窗口（见 HudThrottle）。 */
+    private String cachedText;
+    private long cachedTextWindow = Long.MIN_VALUE;
 
     public String getDefaultFormat() {
         return "%VALUE%";
@@ -325,7 +328,14 @@ public abstract class AbstractBackgroundHudMod extends AbstractHudMod {
     }
 
     public void onScaledResolutionEvent3(ScaledResolutionEvent3 scaledResolutionEvent3) { try { try { try { try { try { try { try { try { try {
-        String dynamicText = this.getDynamicText();
+        // 文字按 tick 采样：这些 HUD 的数值（FPS/坐标/耐久%/延迟）本来就是按 tick 变的，每帧重新拼字符串
+        // 只会让字体缓存每条都新建 display list（实测每秒几百次建了又删）。绘制仍然每帧照做。
+        long hudWindow = com.cheatbreaker.client.util.HudThrottle.window(this.mc);
+        if (hudWindow != this.cachedTextWindow || this.cachedText == null) {
+            this.cachedText = this.getDynamicText();
+            this.cachedTextWindow = hudWindow;
+        }
+        String dynamicText = this.cachedText;
         if (dynamicText != null && this.shouldRender() && this.isRenderHud()) {
             GlStateManager.pushMatrix();
             this.applyHudTransformForSize(scaledResolutionEvent3.getScaledResolution());
