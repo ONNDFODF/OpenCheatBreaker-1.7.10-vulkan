@@ -747,9 +747,8 @@ namespace at {
         return true;
     }
 
-    void Renderer::draw(u32 layoutId, i32 mode, const u8 *source, u32 count, bool vertexColour) {
+    void Renderer::draw(u32 layoutId, i32 mode, const u8 *source, u32 count) {
         const VertexLayout &layout = layouts[layoutId];
-        drawVertexColour = vertexColour;
         if (!plan.plan(mode, count, state.flatShading, contextValue->device->triangleFans)) return;
         if (!externalPass && plan.indexing == PrimitivePlan::QUADS && drawBatched(layout, source)) return;
         u32 vertices = plan.vertexCount;
@@ -773,9 +772,8 @@ namespace at {
         issue(drawRecord, 0, buffer, indices);
     }
 
-    void Renderer::drawMesh(const Mesh *mesh, i32 mode, bool vertexColour) {
+    void Renderer::drawMesh(const Mesh *mesh, i32 mode) {
         bool flat = state.flatShading;
-        drawVertexColour = vertexColour;
         if (!plan.plan(mode, mesh->count, flat, contextValue->device->triangleFans)) return;
         u64 indexBytes = plan.indexing == PrimitivePlan::GENERATED ? u64(plan.indexCount) * 4 : 0;
         if (plan.indexing != PrimitivePlan::QUADS) {
@@ -1884,13 +1882,16 @@ namespace at {
         bool fogOff = irisFogOff && externalPass;
         i32 stage = externalPass ? irisRenderStage : 0;
         bool blendChanged = std::memcmp(blend, recordBlend, sizeof(blend)) != 0 || fogOff != recordFogOff || stage != recordStage;
-        if (recordIndex >= 0 && !blendChanged && !(state.dirty & RenderState::TRANSFORM) && meshTint == recordMeshTint &&
-            drawVertexColour == recordVertexColour) return static_cast<u32>(recordIndex);
+        // 颜色不进缓存键。record 每帧从头写（FrameStream::begin 把 cursor 重置到本帧的片），同一个值本来就会重算；
+        // 实测 1380 万条 record、因为颜色不同而重记的次数是 0 —— 每帧比一次 memcmp 只是白付钱，而且上一版
+        // 为了比较去读 records 那块映射内存（write-combined），直接在记录热路径上把帧率打掉了一个数量级。
+        // 颜色真正变化的时机是低频事件（服务端 S2CPacketEntityEquipment → setCurrentItemOrArmor → 染色的 NBT），
+        // 那一刻 texture/transform 本来就变了，recordIndex 会被 resolveTextures 置 -1，自然重记。
+        if (recordIndex >= 0 && !blendChanged && !(state.dirty & RenderState::TRANSFORM) && meshTint == recordMeshTint) return static_cast<u32>(recordIndex);
         std::memcpy(recordBlend, blend, sizeof(blend));
         recordFogOff = fogOff;
         recordStage = stage;
         recordMeshTint = meshTint;
-        recordVertexColour = drawVertexColour;
         u64 offset = records->allocate(sizeof(DrawRecord), sizeof(DrawRecord));
         bool bindless = contextValue->textures->bindless();
         writeRecord(reinterpret_cast<DrawRecord *>(records->address(offset)), textureFlags | (fogOff ? FOG_OFF_FLAG : 0u),
@@ -2354,18 +2355,16 @@ namespace at {
     }
 
     bool Renderer::tintedDraw() {
-        // 判据不是"有没有纹理"，也不是"顶点格式里有没有 COLOR"，而是**这一笔的顶点里有没有真实颜色**：
-        //   · 顶点带真实颜色（chat/HUD 文字、地形、粒子、GUI 卡片……）→ 画色用白乘，否则会被调用方残留的
-        //     glColor 染掉（这就是当初"chat 文字变黑"的原因）；
-        //   · 顶点不带颜色（Tessellator 没有 setColor，模型/盔甲这类灰白贴图）→ 颜色只能来自 glColor，
-        //     必须吃：leather_layer_1.png 是灰白贴图，ItemArmor.getColor 默认 0xA06540 棕色；
-        //   · 不带纹理（HitColor 红闪）→ 一直是"用实时颜色画这个轮廓"，同样吃 glColor。
-        //
-        // 这个标志由 Java 侧按 Tessellator.hasColor 显式传来（GLCompat → Native.draw/drawMesh）。以前它是从
-        // "顶点格式里有没有 COLOR"反推的，那要求 GLCompat 按绘制内容选两种顶点格式 —— 格式一变，pipeline 和
-        // record 的缓存就按格式分裂，同一帧里格式反复切换，命中率掉光，帧率直接砍半。现在格式恒为
-        // POSITION_TEX_COLOR_NORMAL，判据走这个 bit。
-        return !state.textureEnabled(0) || !drawVertexColour;
+        // 判据不是"有没有纹理"，也不是"是不是 display list"，而是**颜色在不在顶点里**。
+        //   · 顶点格式带 COLOR：颜色已经烘好了（chat/HUD 文字、地形、粒子、GUI 卡片/按钮……），用白乘，
+        //     否则会被调用方残留的 glColor 染掉；
+        //   · 顶点格式不带 COLOR：颜色只能来自 glColor（模型、盔甲 —— leather_layer_1.png 是灰白贴图，
+        //     颜色完全靠 glColor 乘上去，ItemArmor.getColor 默认 0xA06540），必须吃 glColor；
+        //   · 不带纹理：一直是"用实时颜色画这个轮廓"，那就是 HitColor 的红闪，同样吃 glColor。
+        // 以前这条判据里还挂着 `meshTint &&`（"只有 display list 才染色"），那是因为当时 Tessellator 这条路
+        // 不管有没有顶点色数组都往每个顶点里塞一份 GL.currentColor，顶点格式根本不可信；现在 GLCompat 按
+        // Tessellator 的 hasColor 如实选格式（没有色数组就不写 COLOR），顶点格式就是唯一的判据，meshTint 不再参与。
+        return !state.textureEnabled(0) || (drawShaderMask & VertexLayout::COLOR) == 0;
     }
 
     void Renderer::writeRecord(DrawRecord *drawRecord, u32 flags, i32 texture0, i32 texture1) {
@@ -2389,18 +2388,19 @@ namespace at {
         //   - 真正该用白的是"颜色已经烘进顶点"的那些：chat/HUD 文字（CachedStringPart）和地形。
         //     它们顶点色里带着自己的颜色，再乘一遍残留的 glColor 就是当初"文字变黑"的原因。
         // 所以看顶点格式里有没有 COLOR：有 → 顶点自己带颜色，用白；没有 → 颜色只能来自 glColor，必须吃。
+        const bool vertexColour = (drawShaderMask & VertexLayout::COLOR) != 0;
         const bool textured = state.textureEnabled(0);
         const bool tint = tintedDraw();
         if (traceTint() && meshTint) {
             static float last[6] = {-1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f};
             const float key[6] = {state.colorValue[0], state.colorValue[1], state.colorValue[2],
-                                  static_cast<float>(textured ? 1 : 0), static_cast<float>(drawVertexColour ? 1 : 0),
+                                  static_cast<float>(textured ? 1 : 0), static_cast<float>(vertexColour ? 1 : 0),
                                   static_cast<float>(tint ? 1 : 0)};
             if (std::memcmp(key, last, sizeof(key)) != 0) {
                 std::memcpy(last, key, sizeof(key));
                 log::warn("[tint] mesh draw colour=(%.3f,%.3f,%.3f) textured=%d vertexColour=%d tint=%d mask=0x%x",
-                          state.colorValue[0], state.colorValue[1], state.colorValue[2], textured ? 1 : 0,
-                          drawVertexColour ? 1 : 0, tint ? 1 : 0, drawShaderMask);
+                          state.colorValue[0], state.colorValue[1], state.colorValue[2],
+                          textured ? 1 : 0, vertexColour ? 1 : 0, tint ? 1 : 0, drawShaderMask);
             }
         }
         std::memcpy(drawRecord->color, tint ? state.colorValue : kWhite, 16);

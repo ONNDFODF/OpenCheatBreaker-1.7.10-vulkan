@@ -273,20 +273,18 @@ AT_EXPORT(jint, registerLayout)(JNIEnv *env
     });
 }
 
-AT_EXPORT(void, draw)(JNIEnv *env, jclass, jint layout, jint mode, jlong source, jint count, jint vertexColour) {
+AT_EXPORT(void, draw)(JNIEnv *env, jclass, jint layout, jint mode, jlong source, jint count) {
     jvm::handled(env, [&] {
         Renderer &renderer = Renderer::get();
         u32 bytes = static_cast<u32>(count) * renderer.layouts[static_cast<u32>(layout)].stride;
-        renderer.command(op::DRAW, op::Draw{static_cast<u32>(layout), mode, static_cast<u32>(count), bytes,
-                                            static_cast<u32>(vertexColour != 0)},
+        renderer.command(op::DRAW, op::Draw{static_cast<u32>(layout), mode, static_cast<u32>(count), bytes},
                          pointer<const u8>(source), bytes);
     });
 }
 
-AT_EXPORT(void, drawMesh)(JNIEnv *env, jclass, jlong mesh, jint mode, jint vertexColour) {
+AT_EXPORT(void, drawMesh)(JNIEnv *env, jclass, jlong mesh, jint mode) {
     jvm::handled(env, [&] {
-        Renderer::get().command(op::DRAW_MESH,
-                                op::DrawMesh{static_cast<u64>(mesh), mode, static_cast<u32>(vertexColour != 0)});
+        Renderer::get().command(op::DRAW_MESH, op::DrawMesh{static_cast<u64>(mesh), mode, 0});
     });
 }
 
