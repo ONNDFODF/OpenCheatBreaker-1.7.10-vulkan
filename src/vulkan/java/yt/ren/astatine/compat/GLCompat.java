@@ -1214,6 +1214,7 @@ public final class GLCompat {
 
 	public static void glEnd() {
 		inBegin = false;
+		if (TRACE) traceMapSizes();
 		boolean colour = colourInVertices;
 		colourInVertices = true;
 		if (vertices == 0) {
@@ -1407,6 +1408,28 @@ public final class GLCompat {
 		if (frame == null) return false;
 		frame.draws.add(new ListDraw(Native.uploadMesh(layout, source, count), mode, frame, vertexColour));
 		return true;
+	}
+
+	// [probe] 静态表体积（-Dastatine.trace=true 打开，默认关）。只增不减的 map 就是"used memory 涨得飞快"的来源。
+	private static long lastMapTraceMillis;
+
+	private static void traceMapSizes() {
+		long now = System.currentTimeMillis();
+		if (now - lastMapTraceMillis < 10_000L) return;
+		lastMapTraceMillis = now;
+		System.out.println("[glmap] LISTS=" + LISTS.size()
+			+ " nextList=" + nextList
+			+ " TEXTURES=" + TEXTURES.size()
+			+ " FRAMEBUFFERS=" + FRAMEBUFFERS.size()
+			+ " RENDERBUFFERS=" + RENDERBUFFERS.size()
+			+ " PROGRAMS=" + CUSTOM_PROGRAMS.size()
+			+ " SHADERS=" + SHADER_SOURCES.size()
+			+ " PROGRAM_SHADERS=" + PROGRAM_SHADERS.size()
+			+ " PROGRAM_LOGS=" + PROGRAM_LOGS.size()
+			+ " QUERIES=" + QUERIES.size()
+			+ " PIXEL_BUFFERS=" + PIXEL_BUFFERS.size()
+			+ " PENDING_READS=" + PENDING_READS.size()
+			+ " COMPILING=" + COMPILING.size());
 	}
 	// ---- 1.7.10: what vanilla calls directly, since it has no GlStateManager ----
 

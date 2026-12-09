@@ -72,6 +72,8 @@ public class GuiIngame extends Gui {
     }
 
     public void renderGameOverlay(float f, boolean flag2, int n, int n2) {
+        long ___hudStart = HUD_TRACE ? System.nanoTime() : 0L;
+        long __t = ___hudStart;
         ScaledResolution scaledResolution = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
         int scaledWidth = scaledResolution.getScaledWidth();
         int scaledHeight = scaledResolution.getScaledHeight();
@@ -151,6 +153,7 @@ public class GuiIngame extends Gui {
             }
 
             GLCompat.glPopMatrix();
+            if (HUD_TRACE) { hudAdd(1, __t); __t = System.nanoTime(); }
             this.mc.mcProfiler.startSection("actionBar");
             GLCompat.glEnable(32826);
             RenderHelper.enableGUIStandardItemLighting();
@@ -168,6 +171,7 @@ public class GuiIngame extends Gui {
             GLCompat.glDisable(32826);
             this.mc.mcProfiler.endSection();
             GLCompat.glDisable(3042);
+            if (HUD_TRACE) { hudAdd(2, __t); __t = System.nanoTime(); }
         }
 
         if (this.mc.thePlayer.getSleepTimer() > 0) {
@@ -268,6 +272,7 @@ public class GuiIngame extends Gui {
 
             this.mc.mcProfiler.endSection();
             GLCompat.glPopMatrix();
+            if (HUD_TRACE) { hudAdd(3, __t); __t = System.nanoTime(); }
         }
 
         if (this.mc.gameSettings.showDebugInfo) {
@@ -337,6 +342,7 @@ public class GuiIngame extends Gui {
             CheatBreaker.getInstance().getEventBus().handleEvent(new RenderDebugOverlayEvent(scaledResolution));
             GLCompat.glPopMatrix();
             this.mc.mcProfiler.endSection();
+            if (HUD_TRACE) { hudAdd(4, __t); __t = System.nanoTime(); }
         }
 
         if (flag) {
@@ -354,6 +360,7 @@ public class GuiIngame extends Gui {
         }
 
         CheatBreaker.getInstance().getEventBus().handleEvent(new ScaledResolutionEvent3(scaledResolution));
+        if (HUD_TRACE) { hudAdd(5, __t); __t = System.nanoTime(); }
         if (this.mc.currentScreen == null) {
             FriendsScreen.getFriendsScreen().renderNotifications();
         }
@@ -384,6 +391,8 @@ public class GuiIngame extends Gui {
             this.mc.mcProfiler.endSection();
         }
 
+        if (HUD_TRACE) { hudAdd(7, __t); __t = System.nanoTime(); }
+
         this.mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(1);
         GLCompat.glEnable(3042);
         OpenGlHelper.glBlendFunc(770, 771, 1, 0);
@@ -395,6 +404,7 @@ public class GuiIngame extends Gui {
         CheatBreaker.getInstance().getEventBus().handleEvent(scaledResolutionEvent5);
         this.mc.mcProfiler.endSection();
         GLCompat.glPopMatrix();
+        if (HUD_TRACE) { hudAdd(6, __t); __t = System.nanoTime(); }
         ScoreObjective objectiveInDisplaySlot = this.mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(0);
         if (this.mc.gameSettings.keyBindPlayerList.getIsKeyPressed()
             && (!this.mc.isIntegratedServerRunning() || this.mc.thePlayer.sendQueue.playerInfoList.size() > 1 || objectiveInDisplaySlot != null)) {
@@ -421,6 +431,31 @@ public class GuiIngame extends Gui {
         GLCompat.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GLCompat.glDisable(2896);
         GLCompat.glEnable(3008);
+        if (HUD_TRACE) this.traceHudSections(System.nanoTime() - ___hudStart);
+    }
+
+    // ---- HUD 分段耗时探针（-Dastatine.trace=true 打开，默认关）----
+    //
+    // 用来判断 "HUD Update Tick" 这个优化项到底值不值得做：先量哪一段贵，再决定缓存什么。
+    private static final boolean HUD_TRACE = Boolean.getBoolean("astatine.trace");
+    private static final long[] __hudNanos = new long[8];
+    private static final String[] __hudNames = {"total", "icons(process)", "hotbar", "tooltip", "debug", "hudmods", "chat", "toast"};
+    private static int __hudFrames;
+
+    private void traceHudSections(long totalNanos) {
+        __hudNanos[0] += totalNanos;
+        if (++__hudFrames < 120) return;
+        StringBuilder sb = new StringBuilder("[hud] avg over ").append(__hudFrames).append(" frames:");
+        for (int i = 0; i < __hudNanos.length; i++) {
+            sb.append(' ').append(__hudNames[i]).append('=').append(__hudNanos[i] / __hudFrames / 1000).append("us");
+        }
+        System.out.println(sb);
+        java.util.Arrays.fill(__hudNanos, 0L);
+        __hudFrames = 0;
+    }
+
+    private void hudAdd(int section, long startNanos) {
+        if (HUD_TRACE) __hudNanos[section] += System.nanoTime() - startNanos;
     }
 
     public void renderBossHealth() {

@@ -60,7 +60,11 @@ public class ArmorStatusMod extends AbstractHudMod {
             if (!(this.mc.currentScreen instanceof ModsScreen)
                 && !(this.mc.currentScreen instanceof ModSettingsScreen)
                 && (!(this.mc.currentScreen instanceof GuiChat) || (Boolean)showWhileTyping.getValue())) {
-                this.collectArmorEntries(this.mc);
+                // 装备列表每帧重建（new ArrayList + 4 个 ArmorStatusEntry）没有意义：装备只在穿脱/损坏时变。
+                // "HUD Update Tick" 允许按 N tick 重建一次，中间帧照旧用缓存列表绘制（不闪）。
+                if (com.cheatbreaker.client.util.HudThrottle.due(this.mc) || armorStatusEntryList.isEmpty()) {
+                    this.collectArmorEntries(this.mc);
+                }
                 if (!armorStatusEntryList.isEmpty()) {
                     GlStateManager.pushMatrix();
                     GlStateManager.enableBlend();

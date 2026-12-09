@@ -24,12 +24,22 @@ import yt.ren.astatine.render.RenderScale;
  */
 public class OptimizationsMod extends AbstractNamedMod {
 
+    /**
+     * HUD 数据采样节拍（1 = 每 tick，等于关）。见 {@code com.cheatbreaker.client.util.HudThrottle}：
+     * HUD 仍每帧照常绘制，只有"读状态 / 建列表 / 拼字符串"按这个周期做一次，中间帧用上一次的结果。
+     *
+     * <p>实测（1280x720 农场场景）整块 HUD 约 38us/帧：HUD 组件包 24us、快捷栏 10us、血量饥饿图标 2us，
+     * 采样本身只有一两 us。所以这个开关省的是数据重建，不是绘制。
+     */
+    public static int HUD_UPDATE_TICKS = 1;
+
     public Setting renderScale;
     public Setting pixelated;
     public Setting terrainEarlyZ;
     public Setting staticBeaconBeam;
     public Setting staticEndPortal;
     public Setting tileDistance;
+    public Setting hudUpdateTicks;
 
     public OptimizationsMod() {
         super("Optimizations");
@@ -54,6 +64,11 @@ public class OptimizationsMod extends AbstractNamedMod {
         this.tileDistance = new Setting(this, "Block Entity Distance")
             .setDescription("Stops drawing signs past 24 blocks and chests / ender chests / skulls past 48. Their contents and ticking are untouched.")
             .changeValue(net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.TILE_DISTANCE);
+        this.hudUpdateTicks = new Setting(this, "HUD Update Tick")
+            .setDescription("HUD components resample their values once every N ticks. The HUD still draws every frame and keeps showing the last sampled value in between. 1 = sample every tick (off).")
+            .changeValue(1)
+            .setRange(1, 20)
+            .setUnit("t");
         this.addEventHandler(ClientTickEvent.class, event -> this.apply());
 
         this.apply();
@@ -66,5 +81,6 @@ public class OptimizationsMod extends AbstractNamedMod {
         TileEntityBeaconRenderer.BAKEPLUS_STATIC_BEAM = this.staticBeaconBeam.getBooleanValue();
         RenderEndPortal.BAKEPLUS_STATIC_PORTAL = this.staticEndPortal.getBooleanValue();
         net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.TILE_DISTANCE = this.tileDistance.getBooleanValue();
+        HUD_UPDATE_TICKS = Math.max(1, Math.min(20, this.hudUpdateTicks.getIntValue()));
     }
 }
