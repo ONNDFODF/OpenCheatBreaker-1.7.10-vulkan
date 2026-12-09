@@ -40,8 +40,8 @@ public final class Native {
     public static native boolean gpuTimestamps();
     public static native long gpuTime();
     public static native int registerLayout(long elements, int count, int vertexSize);
-    public static native void draw(int layout, int mode, long source, int count);
-    public static native void drawMesh(long mesh, int mode);
+    public static native void draw(int layout, int mode, long source, int count, boolean vertexColour);
+    public static native void drawMesh(long mesh, int mode, boolean vertexColour);
     public static native long uploadMesh(int layout, long source, int count);
     public static native long textureCreate();
     public static native void textureAllocate(long texture, int width, int height);

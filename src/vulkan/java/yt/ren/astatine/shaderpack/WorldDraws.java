@@ -11,11 +11,11 @@ public final class WorldDraws {
 	private WorldDraws() {
 	}
 
-	public static void draw(int layout, int mode, long source, int count) {
-		Native.draw(layout, mode, source, count);
+	public static void draw(int layout, int mode, long source, int count, boolean vertexColour) {
+		Native.draw(layout, mode, source, count, vertexColour);
 	}
 
-	public static void drawMesh(long mesh, int mode) {
-		Native.drawMesh(mesh, mode);
+	public static void drawMesh(long mesh, int mode, boolean vertexColour) {
+		Native.drawMesh(mesh, mode, vertexColour);
 	}
 }

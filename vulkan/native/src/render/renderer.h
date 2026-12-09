@@ -134,9 +134,9 @@ namespace at {
 
         void clear(i32 mask);
 
-        void draw(u32 layout, i32 mode, const u8 *source, u32 count);
+        void draw(u32 layout, i32 mode, const u8 *source, u32 count, bool vertexColour);
 
-        void drawMesh(const Mesh *mesh, i32 mode);
+        void drawMesh(const Mesh *mesh, i32 mode, bool vertexColour);
 
         Mesh *uploadMesh(u32 layout, const u8 *source, u32 count);
 
@@ -532,6 +532,10 @@ namespace at {
         // A mesh draw carries the colour it was recorded with; the live glColor still has to tint it (the hurt flash
         // redraws a model into red). True only while a mesh draw records, so immediate draws keep a white record colour.
         bool meshTint = false;
+        /** 这一笔的顶点里有没有真实颜色（Tessellator.hasColor / 立即模式恒为 true）。
+         *  判据由 Java 侧显式传来，不靠"顶点格式里有没有 COLOR"——格式随绘制内容变化会让 pipeline 和 record
+         *  按格式分裂，那是每帧几万次绘制级别的开销。 */
+        bool drawVertexColour = true;
         // Drawing the game's own full-window picture straight into the window (see updateDirect)
         Framebuffer *direct = nullptr;
         Framebuffer *directNext = nullptr;
@@ -567,6 +571,8 @@ namespace at {
         bool recordFogOff = false;
         i32 recordStage = 0;
         bool recordMeshTint = false;
+        /** 上一条 record 吃的"顶点自带颜色"标志，跟 record 的其余字段一样属于缓存键。 */
+        bool recordVertexColour = true;
         static constexpr u32 FOG_OFF_FLAG = 1u << 30;
         i32 currentEnvironment = 0;
         u32 textureFlags = 0;

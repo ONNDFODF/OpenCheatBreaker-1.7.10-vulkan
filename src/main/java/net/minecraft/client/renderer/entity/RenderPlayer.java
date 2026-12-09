@@ -70,15 +70,6 @@ public class RenderPlayer extends RendererLivingEntity {
                     float f2 = (color >> 16 & 0xFF) / 255.0F;
                     float f3 = (color >> 8 & 0xFF) / 255.0F;
                     float f4 = (color & 0xFF) / 255.0F;
-                    if (Boolean.getBoolean("astatine.trace")) {
-                        System.out.println("[armor] slot=" + n
-                            + " item=" + armorItemInSlot.getItem().getUnlocalizedName()
-                            + " hasColor=" + itemArmor.hasColor(armorItemInSlot)
-                            + " getColor=0x" + Integer.toHexString(color)
-                            + " rgb=(" + f2 + "," + f3 + "," + f4 + ")"
-                            + " tex=" + RenderBiped.findResourceLocation(itemArmor, n)
-                            + " model=" + (modelBiped == this.modelArmor ? "legs" : "chestplate"));
-                    }
                     GLCompat.glColor3f(f2, f3, f4);
                     if (armorItemInSlot.isItemEnchanted()) {
                         return 31;

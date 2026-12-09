@@ -270,12 +270,12 @@ namespace at {
         switch (code) {
             case op::DRAW: {
                 auto command = load<op::Draw>(data);
-                draw(command.layout, command.mode, data + sizeof(op::Draw), command.count);
+                draw(command.layout, command.mode, data + sizeof(op::Draw), command.count, command.vertexColour != 0);
                 break;
             }
             case op::DRAW_MESH: {
                 auto command = load<op::DrawMesh>(data);
-                drawMesh(reinterpret_cast<Mesh *>(command.mesh), command.mode);
+                drawMesh(reinterpret_cast<Mesh *>(command.mesh), command.mode, command.vertexColour != 0);
                 break;
             }
             case op::TEXTURE_ALLOCATE: {
