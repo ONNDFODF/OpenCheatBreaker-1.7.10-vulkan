@@ -2356,9 +2356,17 @@ namespace at {
         // the tint is applied to an *untextured* mesh only. Text is a display list too (CachedStringPart), and it must
         // keep the colours it was baked with: tinting it with whatever glColor is left over is what turned the chat and
         // HUD text black. `tex0` is the discriminator, and both sides of it are visible in the log ([tint] lines).
+        // 这一笔的 draw.color 用实时 glColor，还是用白？
+        //   - 判据不是"有没有纹理"。带纹理的模型（盔甲）颜色就是调用方刚设的 glColor：
+        //     RenderPlayer:73 给染色皮革 glColor3f(染色)，:81 给其余盔甲 glColor3f(1,1,1)。
+        //     一律用白会让未染色的皮革甲变纯白 —— 皮革甲的贴图是灰白的，颜色完全靠 glColor 乘上去
+        //     （ItemArmor.getColor 默认 0xA06540 棕色，所以它本该是棕色）。
+        //   - 真正该用白的是"颜色已经烘进顶点"的那些：chat/HUD 文字（CachedStringPart）和地形。
+        //     它们顶点色里带着自己的颜色，再乘一遍残留的 glColor 就是当初"文字变黑"的原因。
+        // 所以看顶点格式里有没有 COLOR：有 → 顶点自己带颜色，用白；没有 → 颜色只能来自 glColor，必须吃。
         const bool vertexColour = (drawShaderMask & VertexLayout::COLOR) != 0;
         const bool textured = state.textureEnabled(0);
-        const bool tint = meshTint && !textured;
+        const bool tint = meshTint && (!textured || !vertexColour);
         std::memcpy(drawRecord->color, tint ? state.colorValue : kWhite, 16);
 
         drawRecord->normal[0] = state.normalValue[0];

@@ -1264,9 +1264,33 @@ public final class GLCompat {
 
 	private static final Map<Integer, List<ListDraw>> LISTS = new HashMap<>();
 	private static int nextList = 1;
-	private static List<ListDraw> compiling;
-	private static int compilingId;
-	private static boolean compileAndExecute;
+
+	/**
+	 * 一层正在编译的列表。
+	 *
+	 * <p>**display list 在 1.7.10 里是嵌套的**：{@code RenderGlobal:670} 给实体建了一个列表，而实体渲染时
+	 * {@code ModelRenderer.compileDisplayList} 又会在它**内部**再 {@code glNewList} 一次。原来这里只有单个
+	 * {@code compiling} 字段，嵌套时外层已经捕获的几何直接被丢掉，外层 {@code glEndList} 又因为字段已被内层清空而
+	 * 什么都不做 —— 那个实体列表永远是空的，而内层模型列表的颜色簿记也被搅乱（盔甲/染色皮革颜色不对就是这么来的）。
+	 * 现在按栈处理。
+	 *
+	 * <p>{@code colorAtStart} 是这层列表开始时的当前颜色：{@code hasColor} 只在**列表内部真的改过颜色**时才成立，
+	 * 这样调用方在 {@code glCallList} 之前设的颜色（盔甲染色的 {@code glColor3f}）不会被列表重放时盖掉。
+	 */
+	private static final class CompileFrame {
+		final int id;
+		final boolean andExecute;
+		final List<ListDraw> draws = new ArrayList<>(2);
+		final boolean colorSetAtStart = GL.colorSet;
+		final float[] colorAtStart = GL.currentColor.clone();
+
+		CompileFrame(int id, boolean andExecute) {
+			this.id = id;
+			this.andExecute = andExecute;
+		}
+	}
+
+	private static final java.util.ArrayDeque<CompileFrame> COMPILING = new java.util.ArrayDeque<>();
 
 	public static int glGenLists(int range) {
 		int first = nextList;
@@ -1276,18 +1300,21 @@ public final class GLCompat {
 
 	public static void glNewList(int list, int mode) {
 		release(list);
-		compiling = new ArrayList<>(2);
-		compilingId = list;
-		compileAndExecute = mode == 0x1301; // GL_COMPILE_AND_EXECUTE
-		// 列表的状态从"没设过颜色"开始：只有列表内部调过 glColor，这个标志才会被 GL.color 置位。
+		CompileFrame frame = new CompileFrame(list, mode == 0x1301); // 0x1301 = GL_COMPILE_AND_EXECUTE
+		COMPILING.push(frame);
+		// 这层列表自己录的颜色从"没设过"开始；外层的状态在 frame 里存着，glEndList 会还原。
 		GL.colorSet = false;
 	}
 
 	public static void glEndList() {
-		if (compiling == null) return;
-		LISTS.put(compilingId, compiling);
-		compiling = null;
-		if (compileAndExecute) glCallList(compilingId);
+		if (COMPILING.isEmpty()) return;
+		CompileFrame frame = COMPILING.pop();
+		LISTS.put(frame.id, frame.draws);
+		if (!COMPILING.isEmpty()) {
+			// 回到外层：外层在嵌套编译期间的颜色记录不能丢（它可能自己设过颜色）
+			GL.colorSet = COMPILING.peek().colorSetAtStart;
+		}
+		if (frame.andExecute) glCallList(frame.id);
 	}
 
 	public static void glCallList(int list) {
@@ -1334,25 +1361,33 @@ public final class GLCompat {
 		final float blue;
 		final float alpha;
 
-		ListDraw(long mesh, int mode) {
+		ListDraw(long mesh, int mode, CompileFrame frame) {
 			this.mesh = mesh;
 			this.mode = mode;
-			this.hasColor = GL.colorSet;
+			// 只有这层列表**自己**改过颜色才记：录制期间调过 glColor，且颜色与列表开始时的不同。
+			// 这条判断就是盔甲/染色皮革的关键 —— RenderPlayer:73 在 glCallList 之前 glColor3f(染色)，
+			// 那个颜色属于调用方，列表重放时必须留着，不能被"录制时恰好是它"这个巧合盖回去。
+			this.hasColor = GL.colorSet && !sameColor(GL.currentColor, frame.colorAtStart);
 			this.red = GL.currentColor[0];
 			this.green = GL.currentColor[1];
 			this.blue = GL.currentColor[2];
 			this.alpha = GL.currentColor[3];
 		}
+
+		private static boolean sameColor(float[] a, float[] b) {
+			return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3];
+		}
 	}
 
 	/** While a display list is being compiled, stores the geometry in it and returns true. */
 	public static boolean isCompiling() {
-		return compiling != null;
+		return !COMPILING.isEmpty();
 	}
 
 	public static boolean captureDraw(int layout, int mode, long source, int count) {
-		if (compiling == null) return false;
-		compiling.add(new ListDraw(Native.uploadMesh(layout, source, count), mode));
+		CompileFrame frame = COMPILING.peek();
+		if (frame == null) return false;
+		frame.draws.add(new ListDraw(Native.uploadMesh(layout, source, count), mode, frame));
 		return true;
 	}
 	// ---- 1.7.10: what vanilla calls directly, since it has no GlStateManager ----
