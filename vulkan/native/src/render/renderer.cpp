@@ -59,7 +59,7 @@ namespace at {
         // A driver that fail-fasts (0xC0000409) kills the process without flushing stdout, so every breadcrumb below
         // has to be on disk the moment it is written.
         std::setvbuf(stdout, nullptr, _IONBF, 0);
-        std::fprintf(stdout, "[astatine] BUILD 2026-12-08T2230 surface-rebuild+backoff\n");
+        std::fprintf(stdout, "[astatine] BUILD 2026-12-09T1700 mipmap-levels\n");
         std::fflush(stdout);
         std::fprintf(stdout, "[astatine] initialize: surface=%s nativeWindow=%p\n",
                      system.createSurface ? "sdl" : "self", system.nativeWindow);
@@ -874,6 +874,21 @@ namespace at {
                                    VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
                                    VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
         texture->attach(image, false);
+        // The image owns exactly `used` levels: GL_TEXTURE_MAX_LEVEL (and with it lastLevel(), sampledLevels() and the
+        // sampler's maxLod) has to stop at the last one that exists. With the default 1000, a 1024x1024 atlas used to
+        // ask for level 10 while the image had 5, so complete() answered false and the renderer replaced the whole
+        // atlas with the fallback texture.
+        const i32 askedMaxLevel = texture->maxLevel;
+        texture->maxLevel = std::min<i32>(texture->maxLevel, static_cast<i32>(used) - 1);
+        static const bool trace = std::getenv("ASTATINE_TRACE") != nullptr;
+        if (trace) {
+            std::fprintf(stdout,
+                         "[tex] tex=%p %ux%u levels=%d mipLevels=%u levelCount=%u minFilter=0x%x maxLevel=%d (from %d)\n",
+                         static_cast<void *>(texture), w, h,
+                         static_cast<i32>(used), image->levels, image->viewLevels,
+                         static_cast<unsigned>(texture->minFilterValue()), texture->maxLevel, askedMaxLevel);
+            std::fflush(stdout);
+        }
         state.texturesChanged();
     }
 

@@ -195,6 +195,7 @@ namespace at {
             allocation = allocator.allocate(requirements, 0, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, false);
         }
         check(vkBindImageMemory(device.handle, handle, allocation.memory, allocation.offset), "vkBindImageMemory");
+        viewLevels = levels;
         view = createView(levels);
     }
 

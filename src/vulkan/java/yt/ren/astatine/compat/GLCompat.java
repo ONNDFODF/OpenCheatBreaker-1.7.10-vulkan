@@ -389,6 +389,8 @@ public final class GLCompat {
 
 	private static final class Tex {
 		int width, height;
+		/** mip levels the renderer image was created with (1 = no mipmap). */
+		int levels = 1;
 		boolean floating;
 		boolean ownedByFramebuffer;
 		final Map<Integer, Float> parameters = new HashMap<>();
@@ -486,35 +488,67 @@ public final class GLCompat {
 		TextureNames.remove(name);
 	}
 
+	/**
+	 * How many mip levels the renderer should create an image with. OpenGL derives that from
+	 * {@code GL_TEXTURE_MAX_LEVEL} (a texture without one has the whole chain), clamped to the chain the base
+	 * dimensions allow. Vanilla sets it right before it allocates the atlas ({@code GL_TEXTURE_MAX_LEVEL = 4}), so the
+	 * block atlas gets five levels instead of an unusable pyramid of undefined levels.
+	 */
+	private static int mipLevels(Tex tex, int width, int height) {
+		int chain = 1 + floorLog2(Math.max(width, height));
+		Float maxLevel = tex.parameters.get(0x813D); // GL_TEXTURE_MAX_LEVEL
+		if (maxLevel == null) return chain;
+		int levels = Math.max(0, (int) (float) maxLevel) + 1;
+		return Math.min(levels, chain);
+	}
+
+	private static int floorLog2(int value) {
+		return value <= 0 ? 0 : 31 - Integer.numberOfLeadingZeros(value);
+	}
+
+	/**
+	 * {@code level > 0} is a mip level: it only ever carries pixels for storage that level 0 already created, so it
+	 * never re-sizes the image. The old {@code if (level != 0) return} dropped those calls outright, and it also reset
+	 * {@code width}/{@code height} from a smaller mip.
+	 */
 	public static void glTexImage2D(int target, int level, int internalFormat, int width, int height, int border, int format, int type, ByteBuffer pixels) {
 		if (target == 0x8064) { // GL_PROXY_TEXTURE_2D: Minecraft.getMaxTextureSize probes this
 			if (level == 0) proxyWidth = width;
 			return;
 		}
-		if (level != 0) return;
+		if (level < 0) return;
 		int name = TextureNames.current();
 		Tex tex = TEXTURES.computeIfAbsent(name, key -> new Tex());
-		tex.width = width;
-		tex.height = height;
-		tex.floating = internalFormat == 0x881A; // GL_RGBA16F: storage comes with its framebuffer
+		if (level == 0) {
+			// only level 0 describes the image: a higher level is a smaller view of the same texture
+			tex.width = width;
+			tex.height = height;
+			tex.floating = internalFormat == 0x881A; // GL_RGBA16F: storage comes with its framebuffer
+			tex.levels = mipLevels(tex, width, height);
+		} else if (tex.width <= 0 || !TextureNames.has(name)) {
+			return; // a mip level without storage: nothing to write into
+		}
 		if (tex.floating) return;
 		// 热路径诊断（-Dastatine.trace=true）：否则每次资源重载上千行 println 会在游戏线程上同步刷盘，
 		// 把"从菜单回来鼠标要等多久"这类时间量歪。
 		if (TRACE) {
-			System.out.println("[trace] texImage2D name=" + name + " " + width + "x" + height + " internal=0x"
-				+ Integer.toHexString(internalFormat) + " pixels=" + (pixels == null ? "null" : "yes"));
+			System.out.println("[trace] texImage2D name=" + name + " level=" + level + " " + width + "x" + height
+				+ " internal=0x" + Integer.toHexString(internalFormat) + " levels=" + tex.levels
+				+ " pixels=" + (pixels == null ? "null" : "yes"));
 		}
-		if (!TextureNames.has(name)) create(name, tex);
+		if (level == 0) {
+			if (!TextureNames.has(name)) create(name, tex);
+			Native.textureAllocate(TextureNames.handle(name), width, height, tex.levels);
+		}
+		if (pixels == null) return; // "allocate only" is how vanilla sets up the atlas before it uploads each sprite
 		long handle = TextureNames.handle(name);
-		Native.textureAllocate(handle, width, height);
-		if (pixels == null) return;
 		ByteBuffer bgra = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.nativeOrder());
 		for (int i = 0, at = pixels.position(), n = width * height; i < n; i++, at += 4) {
 			byte a = pixels.get(at), b = pixels.get(at + 1), c = pixels.get(at + 2), d = pixels.get(at + 3);
 			if (format == 0x1908) bgra.put(c).put(b).put(a).put(d); // GL_RGBA
 			else bgra.put(a).put(b).put(c).put(d);
 		}
-		Native.textureUpload(handle, 0, 0, 0, width, height, Memory.address(bgra));
+		Native.textureUpload(handle, level, 0, 0, width, height, Memory.address(bgra));
 	}
 
 	/**
@@ -1509,18 +1543,33 @@ public final class GLCompat {
 
 	private static int proxyWidth;
 
+	/**
+	 * The overload vanilla's texture code uses: {@code TextureUtil.allocateTextureImpl} walks every level of the atlas
+	 * ({@code for (i = 0; i <= mipmapLevels; i++) glTexImage2D(..., i, ...)} with a null buffer), {@code uploadTextureSub}
+	 * fills them in through {@code glTexSubImage2D}. Only level 0 creates storage; the rest are mip levels of it.
+	 */
 	public static void glTexImage2D(int target, int level, int internalFormat, int width, int height, int border, int format, int type, IntBuffer pixels) {
 		if (target == 0x8064) { // GL_PROXY_TEXTURE_2D: Minecraft.getMaxTextureSize probes this
 			if (level == 0) proxyWidth = width;
 			return;
 		}
-		if (level != 0) return;
+		if (level < 0) return;
 		int name = TextureNames.current();
 		Tex tex = TEXTURES.computeIfAbsent(name, key -> new Tex());
-		if (!TextureNames.has(name)) create(name, tex);
-		Native.textureAllocate(TextureNames.handle(name), width, height);
-		tex.width = width;
-		tex.height = height;
+		if (level == 0) {
+			tex.levels = mipLevels(tex, width, height);
+			if (TRACE) {
+				System.out.println("[trace] texImage2D-I name=" + name + " " + width + "x" + height + " levels="
+					+ tex.levels + " maxLevel=" + tex.parameters.get(0x813D) + " minFilter=" + tex.parameters.get(0x2801)
+					+ " pixels=" + (pixels == null ? "null" : "yes"));
+			}
+			if (!TextureNames.has(name)) create(name, tex);
+			Native.textureAllocate(TextureNames.handle(name), width, height, tex.levels);
+			tex.width = width;
+			tex.height = height;
+		} else if (tex.width <= 0 || !TextureNames.has(name)) {
+			return; // a mip level without storage: nothing to write into
+		}
 		if (pixels != null) glTexSubImage2D(target, level, 0, 0, width, height, format, type, pixels);
 	}
 

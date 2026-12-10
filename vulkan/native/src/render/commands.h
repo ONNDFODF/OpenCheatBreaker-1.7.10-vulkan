@@ -117,6 +117,7 @@ namespace at::op {
         u64 texture;
         u32 width;
         u32 height;
+        u32 levels; // 0 = ask the texture (GL_TEXTURE_MAX_LEVEL), otherwise the count the caller asked for
     };
 
     struct TextureUpload {

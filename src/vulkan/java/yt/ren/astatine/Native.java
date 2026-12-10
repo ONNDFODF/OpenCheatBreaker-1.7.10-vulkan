@@ -44,7 +44,7 @@ public final class Native {
     public static native void drawMesh(long mesh, int mode, boolean vertexColour);
     public static native long uploadMesh(int layout, long source, int count);
     public static native long textureCreate();
-    public static native void textureAllocate(long texture, int width, int height);
+    public static native void textureAllocate(long texture, int width, int height, int levels);
     public static native void textureUpload(long texture, int level, int x, int y, int width, int height, long source);
     public static native void textureAllocateActive(int width, int height);
     public static native void textureUploadActive(int level, int x, int y, int width, int height, long source);

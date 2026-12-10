@@ -282,7 +282,10 @@ namespace at {
                 auto command = load<op::TextureAllocate>(data);
                 Texture *target = command.texture ? reinterpret_cast<Texture *>(command.texture) : state.activeBoundTexture();
                 if (!target) break;
-                u32 levels = static_cast<u32>(std::max(target->maxLevel, 0)) + 1;
+                // the caller knows the level count (it is the one that reads GL_TEXTURE_MAX_LEVEL and the base size);
+                // an allocation without one falls back to the texture's own MAX_LEVEL
+                u32 levels = command.levels;
+                if (levels == 0) levels = static_cast<u32>(std::max(target->maxLevel, 0)) + 1;
                 allocateTexture(target, std::min(levels, 17u), command.width, command.height);
                 break;
             }

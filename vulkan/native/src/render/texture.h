@@ -44,6 +44,9 @@ namespace at {
 
         [[nodiscard]] u32 height() const;
 
+        /** The GL enum in GL_TEXTURE_MIN_FILTER, for the mipmap probe. */
+        [[nodiscard]] i32 minFilterValue() const { return minFilter; }
+
         GpuImage *image = nullptr;
         Texture *normals = nullptr;
         Texture *specular = nullptr;

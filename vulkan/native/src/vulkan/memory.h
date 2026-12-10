@@ -123,6 +123,8 @@ namespace at {
         u32 depth = 1;
         u32 layers = 1;
         u32 levels;
+        /** levels the default view was created with: VkImageViewCreateInfo::subresourceRange.levelCount */
+        u32 viewLevels = 1;
         VkFormat format;
         VkImageAspectFlags aspect;
         VkImageViewType viewType = VK_IMAGE_VIEW_TYPE_2D;

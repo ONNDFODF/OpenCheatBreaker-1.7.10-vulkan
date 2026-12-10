@@ -308,11 +308,12 @@ AT_EXPORT(jlong, textureCreate)(JNIEnv *
     return handle(new Texture());
 }
 
-AT_EXPORT(void, textureAllocate)(JNIEnv *env, jclass, jlong texture, jint width, jint height) {
+AT_EXPORT(void, textureAllocate)(JNIEnv *env, jclass, jlong texture, jint width, jint height, jint levels) {
     jvm::handled(env, [&] {
         if (!texture) return;
         Renderer::get().command(op::TEXTURE_ALLOCATE, op::TextureAllocate{
-                                    static_cast<u64>(texture), static_cast<u32>(width), static_cast<u32>(height)
+                                    static_cast<u64>(texture), static_cast<u32>(width), static_cast<u32>(height),
+                                    static_cast<u32>(levels > 0 ? levels : 0)
                                 });
     });
 }
@@ -332,7 +333,7 @@ AT_EXPORT(void, textureUpload)(JNIEnv *env, jclass, jlong texture, jint level, j
 AT_EXPORT(void, textureAllocateActive)(JNIEnv *env, jclass, jint width, jint height) {
     jvm::handled(env, [&] {
         Renderer::get().command(op::TEXTURE_ALLOCATE, op::TextureAllocate{
-                                    0, static_cast<u32>(width), static_cast<u32>(height)
+                                    0, static_cast<u32>(width), static_cast<u32>(height), 0
                                 });
     });
 }
