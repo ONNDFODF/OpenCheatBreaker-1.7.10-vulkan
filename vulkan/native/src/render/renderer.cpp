@@ -442,13 +442,43 @@ namespace at {
             releaseFramebuffer(scaleTarget);
             scaleTarget = nullptr;
         }
-        if (off || (width == picture->width() && height == picture->height())) return;
+        // luka: a run's log has to say whether the world was really drawn smaller, and why not when it was not -- a
+        // silent no-op here is indistinguishable from "render scale does nothing" in a screenshot
+        if (off || (width == picture->width() && height == picture->height())) {
+            reportRenderScale("off", percent, off ? 0 : width, off ? 0 : height, picture);
+            return;
+        }
         // the world goes where the game bound before it: not the main picture (framebuffers switched off) = no scale
-        if (requested != picture) return;
+        if (requested != picture) {
+            reportRenderScale("the game is not drawing into that picture", percent, width, height, picture);
+            return;
+        }
         if (!scaleTarget) scaleTarget = createFramebuffer(width, height, true);
         scaleSource = picture;
         scaleNearest = nearest && percent < 100;
+        reportRenderScale("on", percent, width, height, picture);
         switchTarget(scaleTarget);
+    }
+
+    // Only when the answer changes: the numbers a screenshot cannot show (whether the world pass went into the small
+    // picture at all, and at which size) and the reason when it did not.
+    void Renderer::reportRenderScale(const char *state, u32 percent, u32 width, u32 height, const Framebuffer *picture) {
+        static const char *lastState = nullptr;
+        static u32 lastPercent = ~0u, lastWidth = ~0u, lastHeight = ~0u, lastPictureWidth = ~0u, lastPictureHeight = ~0u;
+        u32 pictureWidth = picture ? picture->width() : 0, pictureHeight = picture ? picture->height() : 0;
+        if (state == lastState && percent == lastPercent && width == lastWidth && height == lastHeight &&
+            pictureWidth == lastPictureWidth && pictureHeight == lastPictureHeight) return;
+        lastState = state;
+        lastPercent = percent;
+        lastWidth = width;
+        lastHeight = height;
+        lastPictureWidth = pictureWidth;
+        lastPictureHeight = pictureHeight;
+        if (width == 0) log::info("[render-scale] %s (%u%%): the world draws into the picture as is, %ux%u",
+                                  state, percent, pictureWidth, pictureHeight);
+        else
+            log::info("[render-scale] %s (%u%%): the world draws into %ux%u and is stretched over %ux%u", state,
+                      percent, width, height, pictureWidth, pictureHeight);
     }
 
     void Renderer::renderScaleEnd() {

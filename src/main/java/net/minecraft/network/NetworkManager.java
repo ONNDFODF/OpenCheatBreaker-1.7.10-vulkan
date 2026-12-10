@@ -40,7 +40,7 @@ import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.network.play.client.C17PacketCustomPayload;
 import net.minecraft.network.play.server.S01PacketJoinGame;
 import net.minecraft.network.play.server.S12PacketEntityVelocity;
-import net.minecraft.util.ChatComponentTranslation;                                                                        56
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.CryptManager;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MessageDeserializer;
