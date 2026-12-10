@@ -2,6 +2,7 @@
 
 #include "core/device_lost.h"
 #include "core/error.h"
+#include "core/log.h"
 #include "core/prof.h"
 #include "render/geometry.h"
 #include "render/renderer.h"
@@ -11,6 +12,7 @@
 #include "terrain/terrain.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -181,11 +183,54 @@ namespace at {
         rethrow();
     }
 
+    // luka: [probe] coarse per-frame split of one command chunk (ASTATINE_SUBMIT_STATS=1). Three rdtsc points per
+    // chunk -- enough to see the pieces, few enough that measuring does not distort what is measured. Lives here so the
+    // probe needs no header change (this build does not track header dependencies, see the ninja note).
+    namespace {
+        u64 chunkCycles, chunkLoopCycles;
+        u32 chunkCount;
+        bool chunkProbe = std::getenv("ASTATINE_SUBMIT_STATS") != nullptr;
+        double tscGHz = 0.0;
+
+        double calibrateTsc() {
+            if (tscGHz > 0.0) return tscGHz;
+            const auto start = std::chrono::steady_clock::now();
+            const u64 begin = Renderer::rdtsc();
+            while (std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start)
+                       .count() < 20000) {
+            }
+            const u64 end = Renderer::rdtsc();
+            const auto nanos =
+                std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start).count();
+            tscGHz = nanos > 0 ? static_cast<double>(end - begin) / static_cast<double>(nanos) : 3.0;
+            return tscGHz;
+        }
+
+        void chunkProbeDone(u64 t0, u64 t1, u64 t2) {
+            chunkCycles += t2 - t0;
+            chunkLoopCycles += t2 - t1;
+            if (++chunkCount < 2000) return;
+            const double ghz = calibrateTsc();
+            const double perChunk = 1.0 / static_cast<double>(chunkCount);
+            log::info("[chunk] /chunk: total=%.1fus loop=%.1fus | total=%.0f ticks loop=%.0f ticks | tsc=%.2fGHz "
+                      "(chunks=%u)",
+                      static_cast<double>(chunkCycles) * perChunk / ghz / 1000.0,
+                      static_cast<double>(chunkLoopCycles) * perChunk / ghz / 1000.0,
+                      static_cast<double>(chunkCycles) * perChunk,
+                      static_cast<double>(chunkLoopCycles) * perChunk, ghz, chunkCount);
+            chunkCycles = chunkLoopCycles = 0;
+            chunkCount = 0;
+        }
+    } // namespace
+
     void Renderer::executeChunk(const Chunk &chunk) {
+        const u64 t0 = chunkProbe ? Renderer::rdtsc() : 0;
         u32 used = load<u32>(chunk.data);
         if (used == 0) return;
         store<u32>(chunk.data, 0);
+        const u64 t1 = chunkProbe ? Renderer::rdtsc() : 0;
         execute(chunk.data + op::HEADER, chunk.data + op::HEADER + used);
+        if (chunkProbe) chunkProbeDone(t0, t1, Renderer::rdtsc());
     }
 
     void Renderer::publish() {

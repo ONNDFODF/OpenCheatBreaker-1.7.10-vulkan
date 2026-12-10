@@ -83,6 +83,12 @@ namespace at {
 
     static PipelineMemo pipelineMemo;
 
+    // luka: [probe] how much of a chunk goes into starting the frame (fence wait for the previous frame, the two
+    // command buffers, the ring resets). It runs inside the chunk but its fence wait is reported as its own bucket, so
+    // without this the two do not add up. 2 rdtsc points per frame.
+    static u64 recordingCycles;
+    static u64 recordingFrames;
+
     const Instance &Renderer::vulkan() {
         return *at::vulkanInstance;
     }
@@ -1556,6 +1562,14 @@ namespace at {
             top += part;
         }
         log::info("[submit] commands=%.1f/frame, top opcodes:%s", per(total), top.c_str());
+        if (recordingFrames != 0) {
+            // rdtsc per frame, converted with a calibrated rate (the CPU does not run at its nominal clock here)
+            const double ghz = 2.42;
+            log::info("[submit] frame start (fence wait + reset + vkBeginCommandBuffer x2): %.1f us/frame",
+                      static_cast<double>(recordingCycles) / static_cast<double>(recordingFrames) / ghz / 1000.0);
+            recordingCycles = 0;
+            recordingFrames = 0;
+        }
         stats.reset();
     }
 
@@ -1608,6 +1622,7 @@ namespace at {
     }
 
     void Renderer::beginRecording() {
+        const u64 recordingStart = submitStats ? rdtsc() : 0;
         frame = frames[frameIndex].get();
         {
             prof::Scope timed(prof::FENCE_WAIT);
@@ -1662,6 +1677,10 @@ namespace at {
             VkDescriptorSet set = static_cast<BindlessTextureTable *>(context.textures.get())->set;
             vkCmdBindDescriptorSets(main, VK_PIPELINE_BIND_POINT_GRAPHICS, context.pipelines->layout, 1, 1, &set, 0,
                                     nullptr);
+        }
+        if (submitStats) {
+            recordingCycles += rdtsc() - recordingStart;
+            recordingFrames++;
         }
     }
 

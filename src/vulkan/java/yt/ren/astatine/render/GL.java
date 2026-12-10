@@ -237,6 +237,7 @@ public final class GL {
         }
         text.append(')');
         System.out.println(text);
+        yt.ren.astatine.compat.GLCompat.reportListMerge(dedupeFrames);
         java.util.Arrays.fill(deduped, 0L);
         emitted = 0;
         dedupeFrames = 0;
