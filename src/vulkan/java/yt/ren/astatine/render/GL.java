@@ -183,6 +183,65 @@ public final class GL {
 
     public static final float[] currentNormal = new float[] { 0f, 0f, 1f };
 
+    // ---- luka: 状态去重（shadow state） ----
+    //
+    // 每一项在发命令之前先和这里的影子值比一次：一样就不发。native 侧每条命令都要走一遍
+    // switch + 状态置位，1200 条/帧里有 700 条是这样的小 state 命令，重复的占大头。
+    //
+    // 只对"赋值型"状态（= 而不是 +=）这么做。矩阵操作（translate/rotate/scale）、glPushMatrix/glPopMatrix、
+    // glBegin/glEnd、glClear、逐顶点数据（glVertex/glNormal/glTexCoord）一律不去重：它们不是赋值，
+    // 同样的参数连续出现两次是两次效果（translate(0,1,0) 两次就是升高两格）。
+    //
+    // 影子的一致性来源：pushAttributes/popAttributes 已经把 capabilities/boundTextures/blend/... 整套克隆并
+    // 在 pop 时还原（native 侧 POP_ATTRIB 也按同一个 mask 还原），所以去重不会和 native 走散。
+    private static int shadeModelValue = 0x1D01;   // GL_SMOOTH
+    private static float offsetFactorValue = 0f;
+    private static float offsetUnitsValue = 0f;
+    private static int colorMaterialValue = -1;    // -1 = 还不知道，第一次一定发
+    private static int logicOpValue = -1;
+
+    private static final int D_ENABLE = 0, D_DISABLE = 1, D_COLOR = 2, D_BIND_TEXTURE = 3, D_ALPHA_FUNC = 4,
+        D_BLEND_FUNC = 5, D_DEPTH_FUNC = 6, D_DEPTH_MASK = 7, D_COLOR_MASK = 8, D_CULL_FACE = 9, D_SHADE_MODEL = 10,
+        D_POLYGON_OFFSET = 11, D_COLOR_MATERIAL = 12, D_LOGIC_OP = 13, D_KINDS = 14;
+
+    private static final long[] deduped = new long[D_KINDS];
+    private static final String[] dedupedNames = {
+        "enable", "disable", "color", "bindTexture", "alphaFunc", "blendFunc", "depthFunc", "depthMask", "colorMask",
+        "cullFace", "shadeModel", "polygonOffset", "colorMaterial", "logicOp"
+    };
+    private static long emitted;
+    private static int dedupeFrames;
+
+    /** 一条命令真的发出去了：在唯一的出入口 begin() 里数。 */
+    private static void countEmitted() {
+        emitted++;
+    }
+
+    /**
+     * 每帧末尾调一次（{@code VulkanBoot.present}）。每 240 帧打一行，看得到"发了多少 / 省了多少"：
+     * {@code [glcompat] /frame: emitted=... deduped=... (enable=... disable=... ...)}。
+     */
+    public static void frameDone() {
+        if (++dedupeFrames < 240) return;
+        StringBuilder text = new StringBuilder(256);
+        text.append("[glcompat] /frame: emitted=").append(emitted / dedupeFrames).append(" deduped=");
+        long total = 0;
+        for (int kind = 0; kind < D_KINDS; kind++) total += deduped[kind];
+        text.append(total / dedupeFrames).append(" (");
+        boolean first = true;
+        for (int kind = 0; kind < D_KINDS; kind++) {
+            if (deduped[kind] == 0) continue;
+            if (!first) text.append(' ');
+            text.append(dedupedNames[kind]).append('=').append(deduped[kind] / dedupeFrames);
+            first = false;
+        }
+        text.append(')');
+        System.out.println(text);
+        java.util.Arrays.fill(deduped, 0L);
+        emitted = 0;
+        dedupeFrames = 0;
+    }
+
     private static int capabilityKey(int capability) {
         return capability == 0x0DE1 ? 0x9000 + unit : capability & 0x8FFF;
     }
@@ -251,6 +310,7 @@ public final class GL {
     }
 
     private static long begin(int code, int slots) {
+        countEmitted();
         int bytes = 4 + slots * 4;
         long base = Memory.getLong(cell);
         int used = Memory.getInt(base);
@@ -313,20 +373,36 @@ public final class GL {
     }
 
     public static void enable(int capability) {
-        DrawState.enable(capability, true);
         int key = capabilityKey(capability);
-        capabilities[key >>> 6] = capabilities[key >>> 6] | (1L << key);
+        int index = key >>> 6;
+        long bit = 1L << key;
+        if ((capabilities[index] & bit) != 0L) {
+            deduped[D_ENABLE]++;
+            return;
+        }
+        DrawState.enable(capability, true);
+        capabilities[index] = capabilities[index] | bit;
         op(ENABLE, capability);
     }
 
     public static void disable(int capability) {
-        DrawState.enable(capability, false);
         int key = capabilityKey(capability);
-        capabilities[key >>> 6] = capabilities[key >>> 6] & ~(1L << key);
+        int index = key >>> 6;
+        long bit = 1L << key;
+        if ((capabilities[index] & bit) == 0L) {
+            deduped[D_DISABLE]++;
+            return;
+        }
+        DrawState.enable(capability, false);
+        capabilities[index] = capabilities[index] & ~bit;
         op(DISABLE, capability);
     }
 
     public static void alphaFunc(int function, float reference) {
+        if (function == alphaFunctionValue && reference == alphaReferenceValue) {
+            deduped[D_ALPHA_FUNC]++;
+            return;
+        }
         DrawState.alphaFunc(function, reference);
         alphaFunctionValue = function;
         alphaReferenceValue = reference;
@@ -336,22 +412,40 @@ public final class GL {
     }
 
     public static void colorMaterial(int mode) {
+        if (mode == colorMaterialValue) {
+            deduped[D_COLOR_MATERIAL]++;
+            return;
+        }
+        colorMaterialValue = mode;
         op(COLOR_MATERIAL, mode);
     }
 
     public static void depthFunc(int function) {
+        if (function == depthFunctionValue) {
+            deduped[D_DEPTH_FUNC]++;
+            return;
+        }
         DrawState.depthFunc(function);
         depthFunctionValue = function;
         op(DEPTH_FUNC, function);
     }
 
     public static void depthMask(boolean mask) {
+        if (mask == currentDepthMask) {
+            deduped[D_DEPTH_MASK]++;
+            return;
+        }
         DrawState.depthMask(mask);
         currentDepthMask = mask;
         op(DEPTH_MASK, mask ? 1 : 0);
     }
 
     public static void blendFunc(int sourceColor, int destinationColor, int sourceAlpha, int destinationAlpha) {
+        if (sourceColor == blendValues[0] && destinationColor == blendValues[1] && sourceAlpha == blendValues[2] &&
+            destinationAlpha == blendValues[3]) {
+            deduped[D_BLEND_FUNC]++;
+            return;
+        }
         DrawState.blendFunc(sourceColor, destinationColor, sourceAlpha, destinationAlpha);
         blendValues[0] = sourceColor;
         blendValues[1] = destinationColor;
@@ -389,25 +483,44 @@ public final class GL {
     }
 
     public static void cullFace(int face) {
+        if (face == cullFaceValue) {
+            deduped[D_CULL_FACE]++;
+            return;
+        }
         DrawState.cullFace(face);
         cullFaceValue = face;
         op(CULL_FACE, face);
     }
 
     public static void polygonOffset(float factor, float units) {
+        if (factor == offsetFactorValue && units == offsetUnitsValue) {
+            deduped[D_POLYGON_OFFSET]++;
+            return;
+        }
         DrawState.polygonOffset(factor, units);
+        offsetFactorValue = factor;
+        offsetUnitsValue = units;
         long at = begin(POLYGON_OFFSET, 2);
         Memory.putFloat(at, factor);
         Memory.putFloat(at + 4, units);
     }
 
     public static void logicOp(int mode) {
+        if (mode == logicOpValue) {
+            deduped[D_LOGIC_OP]++;
+            return;
+        }
+        logicOpValue = mode;
         DrawState.logicOp(mode);
         op(LOGIC_OP, mode);
     }
 
     public static void colorMask(boolean r, boolean g, boolean b, boolean a) {
         int mask = (r ? 1 : 0) | (g ? 2 : 0) | (b ? 4 : 0) | (a ? 8 : 0);
+        if (mask == colorMaskValue) {
+            deduped[D_COLOR_MASK]++;
+            return;
+        }
         DrawState.colorMask(mask);
         colorMaskValue = mask;
         op(COLOR_MASK, mask);
@@ -429,12 +542,21 @@ public final class GL {
     }
 
     public static void bindTexture(long texture) {
+        if (boundTextures[unit] == texture) {
+            deduped[D_BIND_TEXTURE]++;
+            return;
+        }
         DrawState.bindTexture(texture);
         boundTextures[unit] = texture;
         op(BIND_TEXTURE, texture);
     }
 
     public static void shadeModel(int mode) {
+        if (mode == shadeModelValue) {
+            deduped[D_SHADE_MODEL]++;
+            return;
+        }
+        shadeModelValue = mode;
         DrawState.shadeModel(mode);
         op(SHADE_MODEL, mode);
     }
@@ -471,13 +593,19 @@ public final class GL {
     }
 
     public static void color(float r, float g, float b, float a) {
+        // colorSet 必须无条件置位：它是"这个 display list 自己设过颜色"的判据（见 colorSet 的注释），
+        // 即便这次和上次的颜色一样、命令被省掉，语义上列表也确实设过。
+        boolean same = colorSet && currentColor[0] == r && currentColor[1] == g && currentColor[2] == b &&
+                       currentColor[3] == a;
+        colorSet = true;
+        if (same) {
+            deduped[D_COLOR]++;
+            return;
+        }
         currentColor[0] = r;
         currentColor[1] = g;
         currentColor[2] = b;
         currentColor[3] = a;
-        // 所有颜色入口（glColor3f/4f/3d/4d/4ub、GlStateManager.color）最后都落到这里，
-        // 所以这一个置位就够 glCallList 判断"列表自己设过颜色没有"。
-        colorSet = true;
         op(COLOR, r, g, b, a);
     }
 

@@ -87,6 +87,7 @@ public final class VulkanSurface implements GpuSurface {
 	public void swapBuffers() {
 		if (ready) {
 			Native.present();
+			yt.ren.astatine.render.GL.frameDone(); // luka: 状态去重的每帧统计
 			if (presented++ % 120 == 0) {
 				System.out.println("[astatine] present #" + presented);
 			}
