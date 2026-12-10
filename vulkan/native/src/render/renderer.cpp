@@ -40,12 +40,48 @@
 
 namespace at {
     Renderer *Renderer::instance = nullptr;
+
+    // luka: [probe] frame submission counters, see renderer.h. rdtsc is exact enough for a per-call-site split and
+    // costs ~20 cycles, so a normal run (submitStats off) never calls it.
+    u64 Renderer::rdtsc() {
+#if defined(_MSC_VER)
+        return __rdtsc();
+#else
+        return static_cast<u64>(__builtin_ia32_rdtsc());
+#endif
+    }
+
+    void Renderer::SubmitStats::reset() {        meshCommands = drawCommands = terrainDraws = 0;
+        pipelineLookups = pipelineBinds = 0;
+        vertexBinds = indexBinds = descriptorBinds = 0;
+        batchedDraws = batchFlushes = indirectSubmits = indexedDraws = directDraws = 0;
+        passBegins = passEnds = barrierCalls = 0;
+        std::memset(cycles, 0, sizeof(cycles));
+        std::memset(calls, 0, sizeof(calls));
+        std::memset(opcodes, 0, sizeof(opcodes));
+        frames = 0;
+    }
+
     // [probe] 每个 environment 块是第几帧、用什么 flags 写进去的（诊断 LIGHTING 泄漏：陈旧块 vs 写入时就带位）
     static std::vector<u32> environmentProbeSerial;
     static std::vector<i32> environmentProbeFlags;
     static std::unique_ptr<Instance> vulkanInstance;
     static VkSurfaceKHR windowSurface = VK_NULL_HANDLE;
     static WindowSystem windowSystem;
+
+    // luka: what the last bindState() selected, so a run of draws whose state did not change skips the key mix and the
+    // pipeline map probe entirely (see bindState). The renderer is a singleton, so a file-local memo is enough.
+    struct PipelineMemo {
+        VkPipeline pipeline = VK_NULL_HANDLE;
+        const VertexLayout *layout = nullptr;
+        u32 topology = 0;
+        const DrawTarget *target = nullptr;
+        // not carried by RenderState::dirty but part of the key: the greedy flag (terrain) and flat shading
+        bool terrainGreedy = false;
+        bool flat = false;
+    };
+
+    static PipelineMemo pipelineMemo;
 
     const Instance &Renderer::vulkan() {
         return *at::vulkanInstance;
@@ -257,6 +293,7 @@ namespace at {
 
     Renderer::Renderer(VkSurfaceKHR surfaceHandle, const WindowSystem &system, std::string cacheFile) {
         instance = this;
+        submitStats = std::getenv("ASTATINE_SUBMIT_STATS") != nullptr;
         contextValue = std::make_unique<Context>();
         Context &context = *contextValue;
         context.device = std::make_unique<Device>(*vulkanInstance, surfaceHandle);
@@ -462,8 +499,7 @@ namespace at {
 
     // Only when the answer changes: the numbers a screenshot cannot show (whether the world pass went into the small
     // picture at all, and at which size) and the reason when it did not.
-    void Renderer::reportRenderScale(const char *state, u32 percent, u32 width, u32 height, const Framebuffer *picture) {
-        static const char *lastState = nullptr;
+    void Renderer::reportRenderScale(const char *state, u32 percent, u32 width, u32 height, const Framebuffer *picture) {        static const char *lastState = nullptr;
         static u32 lastPercent = ~0u, lastWidth = ~0u, lastHeight = ~0u, lastPictureWidth = ~0u, lastPictureHeight = ~0u;
         u32 pictureWidth = picture ? picture->width() : 0, pictureHeight = picture ? picture->height() : 0;
         if (state == lastState && percent == lastPercent && width == lastWidth && height == lastHeight &&
@@ -804,6 +840,7 @@ namespace at {
     }
 
     void Renderer::drawMesh(const Mesh *mesh, i32 mode, bool vertexColour) {
+        StatScope scope(*this, 6);
         bool flat = state.flatShading;
         drawVertexColour = vertexColour;
         if (!plan.plan(mode, mesh->count, flat, contextValue->device->triangleFans)) return;
@@ -1477,9 +1514,49 @@ namespace at {
         surface->endFrame();
         updateDirect();
         frameIndex = (frameIndex + 1) % FRAMES;
+        if (submitStats) reportSubmitStats();
         const u64 ended = prof::now();
         if (lastFrameEnd) frameNanos = (frameNanos * 7 + (ended - lastFrameEnd)) / 8;
         lastFrameEnd = ended;
+    }
+
+    // luka: [probe] one line every 240 frames: what arrived, what really changed a binding, and where the render
+    // thread's submission time went. Cycles are rdtsc, so they are converted with an assumed 3 GHz and only meant as a
+    // split of the total -- the absolute numbers come from [prof] (ASTATINE_PROFILE=1).
+    void Renderer::reportSubmitStats() {
+        stats.frames++;
+        if (stats.frames < 2000) return;
+        const double frames = static_cast<double>(stats.frames);
+        const double cyclesPerMicro = 3000.0; // 3 GHz
+        const double perFrame = 1.0 / frames;
+        auto cycles = [&](u32 slot) { return static_cast<double>(stats.cycles[slot]) * perFrame / cyclesPerMicro; };
+        auto per = [&](u64 value) { return static_cast<double>(value) * perFrame; };
+        log::info(
+            "[submit] /frame: meshCmds=%.1f drawCmds=%.1f terrainDraws=%.1f | pipeLookups=%.1f pipeBinds=%.1f "
+            "vtxBinds=%.1f idxBinds=%.1f descBinds=%.1f | batched=%.1f batchFlushes=%.1f indirect=%.1f idxDraws=%.1f "
+            "directDraws=%.1f | passes=%.1f/%.1f barriers=%.1f | us: drawMesh=%.1f bindState=%.1f pipeBind=%.1f "
+            "vtxBind=%.1f record=%.1f submitBatch=%.1f issue=%.1f texResolve=%.1f",
+            per(stats.meshCommands), per(stats.drawCommands), per(stats.terrainDraws),
+            per(stats.pipelineLookups), per(stats.pipelineBinds), per(stats.vertexBinds), per(stats.indexBinds),
+            per(stats.descriptorBinds), per(stats.batchedDraws), per(stats.batchFlushes), per(stats.indirectSubmits),
+            per(stats.indexedDraws), per(stats.directDraws), per(stats.passBegins), per(stats.passEnds),
+            per(stats.barrierCalls), cycles(6), cycles(0), cycles(1), cycles(2), cycles(3), cycles(4), cycles(5),
+            cycles(7));
+        // the top opcodes by count: a frame's execute() is mostly thousands of small commands, none of which the
+        // [prof] zone buckets cover
+        u32 order[256];
+        for (u32 i = 0; i < 256; i++) order[i] = i;
+        std::sort(order, order + 256, [&](u32 a, u32 b) { return stats.opcodes[a] > stats.opcodes[b]; });
+        std::string top;
+        char part[64];
+        u64 total = 0;
+        for (u32 i = 0; i < 256; i++) total += stats.opcodes[i];
+        for (u32 i = 0; i < 10 && stats.opcodes[order[i]] != 0; i++) {
+            std::snprintf(part, sizeof(part), " %u=%.1f", order[i], per(stats.opcodes[order[i]]));
+            top += part;
+        }
+        log::info("[submit] commands=%.1f/frame, top opcodes:%s", per(total), top.c_str());
+        stats.reset();
     }
 
     void Renderer::flush() {
@@ -1723,6 +1800,7 @@ namespace at {
         info.clearValueCount = depthIndex + 1;
         info.pClearValues = clearValues;
         vkCmdBeginRenderPass(main, &info, VK_SUBPASS_CONTENTS_INLINE);
+        if (submitStats) stats.passBegins++;
         target->passStarted();
         pendingClear = 0;
         passActive = true;
@@ -1741,6 +1819,7 @@ namespace at {
         if (!passActive) return;
         flushBatch();
         vkCmdEndRenderPass(main);
+        if (submitStats) stats.passEnds++;
         passActive = false;
     }
 
@@ -1841,6 +1920,7 @@ namespace at {
     }
 
     bool Renderer::bindState(const VertexLayout &layout, u32 topology) {
+        StatScope scope(*this, 0);
         Context &context = *contextValue;
         drawShaderMask = layout.shaderMask;
         if (state.dirty & RenderState::TEXTURES) resolveTextures();
@@ -1856,14 +1936,29 @@ namespace at {
             flushBatch();
             return true;
         }
+        // luka: submission cost. A draw whose pipeline state did not change since the previous one (the common case: a
+        // run of display lists that only set the colour or the model matrix, both TRANSFORM) would otherwise rebuild
+        // the state mask, mix the key and probe the pipeline map on every single call. The pipeline is still bound in
+        // that case, so nothing needs to be looked up at all. Keyed on what actually selects a pipeline: the dirty bit,
+        // the vertex layout, the topology and the target (boundPipeline alone is not enough -- forgetBindings() clears
+        // it, and a different layout picks a different pipeline without touching `dirty`).
+        if (pipelineMemo.pipeline != VK_NULL_HANDLE && pipelineMemo.pipeline == boundPipeline &&
+            pipelineMemo.layout == &layout && pipelineMemo.topology == topology && pipelineMemo.target == target &&
+            pipelineMemo.terrainGreedy == (layout.terrain && terrainGreedy) && pipelineMemo.flat == state.flatShading &&
+            !(state.dirty & RenderState::PIPELINE)) {
+            useFixedSets();
+            return true;
+        }
         u64 pipelineKey = key::draw(state.pipelineState(), topology, target->pass.id, layout.id);
         if (layout.terrain) {
             // terrain ignores custom programs; their bits carry the greedy flag instead (key::TERRAIN_GREEDY)
             pipelineKey &= ~(((1ull << key::CUSTOM_PROGRAM_BITS) - 1) << key::CUSTOM_PROGRAM_SHIFT);
             if (terrainGreedy) pipelineKey |= key::TERRAIN_GREEDY;
         }
-        bindPipeline(context.pipelines->get(pipelineKey, layout, target->pass));
-        useFixedSets();
+        VkPipeline pipeline = context.pipelines->get(pipelineKey, layout, target->pass);
+        bindPipeline(pipeline);
+        pipelineMemo = {pipeline, &layout, topology, target, layout.terrain && terrainGreedy, state.flatShading};
+        if (submitStats) stats.pipelineLookups++;        useFixedSets();
         if (state.dirty & RenderState::VIEWPORT) {
             flushBatch();
             VkViewport viewport = currentViewport();
@@ -1886,6 +1981,7 @@ namespace at {
     }
 
     void Renderer::resolveTextures() {
+        StatScope scope(*this, 7);
         Context &context = *contextValue;
         u32 flags = 0;
         // luka: a mod's GLSL program samples what is bound to a unit whether or not GL_TEXTURE_2D is enabled there
@@ -1914,6 +2010,7 @@ namespace at {
             };
             vkCmdBindDescriptorSets(main, VK_PIPELINE_BIND_POINT_GRAPHICS, context.pipelines->layout, 1, 2, sets, 0,
                                     nullptr);
+            if (submitStats) stats.descriptorBinds++;
         }
     }
 
@@ -1924,6 +2021,7 @@ namespace at {
     }
 
     u32 Renderer::record() {
+        StatScope scope(*this, 3);
         i32 blend[4] = {0, 0, 0, 0};
         if (state.blending() && externalPass) state.blendFactors(blend);
         bool fogOff = irisFogOff && externalPass;
@@ -1954,6 +2052,14 @@ namespace at {
 
     void Renderer::bindPipeline(VkPipeline pipeline) {
         if (pipeline == boundPipeline) return;
+        if (submitStats) {
+            StatScope scope(*this, 1);
+            stats.pipelineBinds++;
+            flushBatch();
+            vkCmdBindPipeline(main, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+            boundPipeline = pipeline;
+            return;
+        }
         flushBatch();
         vkCmdBindPipeline(main, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
         boundPipeline = pipeline;
@@ -1974,6 +2080,8 @@ namespace at {
             (count == 1 || (boundVertexBuffers[1] == second && boundVertexOffsets[1] == secondOffset))) {
             return;
         }
+        StatScope scope(*this, 2);
+        if (submitStats) stats.vertexBinds++;
         flushBatch();
         VkBuffer buffers[2] = {first, second};
         VkDeviceSize offsets[2] = {firstOffset, secondOffset};
@@ -1986,6 +2094,7 @@ namespace at {
 
     void Renderer::bindIndices(VkBuffer buffer, u64 offset) {
         if (boundIndexBuffer == buffer && boundIndexOffset == offset) return;
+        if (submitStats) stats.indexBinds++;
         vkCmdBindIndexBuffer(main, buffer, offset, VK_INDEX_TYPE_UINT32);
         boundIndexBuffer = buffer;
         boundIndexOffset = offset;
@@ -1996,6 +2105,11 @@ namespace at {
     }
 
     void Renderer::issue(u32 drawRecord, u32 firstVertex, VkBuffer indexBuffer, u64 indexOffset) {
+        StatScope scope(*this, 5);
+        if (submitStats) {
+            if (plan.indexing == PrimitivePlan::DIRECT) stats.directDraws++;
+            else stats.indexedDraws++;
+        }
         switch (plan.indexing) {
             case PrimitivePlan::DIRECT:
                 vkCmdDraw(main, plan.vertexCount, 1, firstVertex, drawRecord);
@@ -2158,6 +2272,11 @@ namespace at {
     void Renderer::submitBatch() {
         u32 count = batchCount;
         if (count == 0) return;
+        StatScope scope(*this, 4);
+        if (submitStats) {
+            stats.batchFlushes++;
+            stats.batchedDraws += count;
+        }
         batchCount = 0;
         bindQuadIndices(batchFlat);
         Device &device = *contextValue->device;
@@ -2166,6 +2285,7 @@ namespace at {
                          : FrameStream::FAILED;
         if (offset == FrameStream::FAILED) {
             for (u32 i = 0; i < count; i++) {
+                if (submitStats) stats.indexedDraws++;
                 vkCmdDrawIndexed(main, batchIndexCounts[i], 1, 0, static_cast<i32>(batchVertexOffsets[i]),
                                  batchRecords[i]);
             }
@@ -2177,6 +2297,7 @@ namespace at {
         }
         for (u32 first = 0; first < count;) {
             u32 draws = std::min(count - first, device.maxDrawIndirectCount);
+            if (submitStats) stats.indirectSubmits++;
             vkCmdDrawIndexedIndirect(main, stream->handle(), offset + static_cast<u64>(first) * INDIRECT_STRIDE, draws,
                                      INDIRECT_STRIDE);
             first += draws;
@@ -2289,6 +2410,8 @@ namespace at {
         };
         vkCmdPipelineBarrier(commands, pipelineStage(oldLayout), pipelineStage(newLayout), 0, 0, nullptr, 0, nullptr, 1,
                              &barrier);
+        // imageBarrier is static, so the counters go through the singleton
+        if (Renderer *r = instance; r && r->submitStats) r->stats.barrierCalls++;
     }
 
     static i32 colorMaterialMode(i32 mode) {

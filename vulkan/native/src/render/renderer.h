@@ -301,6 +301,48 @@ namespace at {
                                  VkImageLayout oldLayout,
                                  VkImageLayout newLayout);
 
+        // luka: [probe] what the frame's submission actually costs -- how many commands arrive per frame, how many of
+        // them really change a binding, and where the render thread's time goes. ASTATINE_SUBMIT_STATS=1 prints it once
+        // a second (see renderer.cpp). Counters only; the cycle sums are rdtsc deltas per call site.
+        static u64 rdtsc();
+
+        struct SubmitStats {
+            static constexpr u32 SLOTS = 8;
+            u64 meshCommands = 0, drawCommands = 0, terrainDraws = 0;
+            u64 pipelineLookups = 0, pipelineBinds = 0;
+            u64 vertexBinds = 0, indexBinds = 0, descriptorBinds = 0;
+            u64 batchedDraws = 0, batchFlushes = 0, indirectSubmits = 0, indexedDraws = 0, directDraws = 0;
+            u64 passBegins = 0, passEnds = 0, barrierCalls = 0;
+            u64 cycles[SLOTS] = {};
+            u64 calls[SLOTS] = {};
+            u64 frames = 0;
+            // commands per native opcode: where a frame's execute() time actually goes (the [prof] buckets only cover
+            // some of the opcodes, so a histogram is the only way to see thousands of small state calls)
+            u64 opcodes[256] = {};
+
+            void reset();
+        };
+
+        SubmitStats stats;
+        bool submitStats = false;
+
+        void reportSubmitStats();
+
+        // rdtsc scope for one call site; only when submitStats is on, so a normal run pays nothing
+        struct StatScope {
+            Renderer &renderer;
+            u32 slot;
+            u64 start;
+            StatScope(Renderer &renderer, u32 slot)
+                : renderer(renderer), slot(slot), start(renderer.submitStats ? rdtsc() : 0) {
+                if (renderer.submitStats) renderer.stats.calls[slot]++;
+            }
+            ~StatScope() {
+                if (renderer.submitStats) renderer.stats.cycles[slot] += rdtsc() - start;
+            }
+        };
+
+
         RenderState state;
         VertexLayouts layouts;
         std::unordered_set<class Texture *> textures;

@@ -248,6 +248,7 @@ namespace at {
     }
 
     void Renderer::executeNative(u32 code, const u8 *data, u32 bytes) {
+        if (submitStats) stats.opcodes[code & 255u]++;
         int bucket = prof::NATIVE + static_cast<int>(code) - static_cast<int>(op::FIRST_NATIVE);
         prof::Scope timed(bucket >= prof::NATIVE && bucket < prof::ZONE ? bucket : prof::NATIVE);
         if (prof::enabled) {
@@ -270,11 +271,13 @@ namespace at {
         switch (code) {
             case op::DRAW: {
                 auto command = load<op::Draw>(data);
+                if (submitStats) stats.drawCommands++;
                 draw(command.layout, command.mode, data + sizeof(op::Draw), command.count, command.vertexColour != 0);
                 break;
             }
             case op::DRAW_MESH: {
                 auto command = load<op::DrawMesh>(data);
+                if (submitStats) stats.meshCommands++;
                 drawMesh(reinterpret_cast<Mesh *>(command.mesh), command.mode, command.vertexColour != 0);
                 break;
             }
@@ -425,6 +428,7 @@ namespace at {
                 break;
             case op::TERRAIN_DRAW: {
                 u32 layer = load<op::Flag>(data).value & 3;
+                if (submitStats) stats.terrainDraws++;
                 terrain->setDrawn(layer, terrain->draw(layer));
                 break;
             }
@@ -441,6 +445,7 @@ namespace at {
         auto p = [&](int slot) { return load<u64>(cursor + 4 + slot * 4); };
         while (cursor < end) {
             u32 code = load<u32>(cursor);
+            if (submitStats) stats.opcodes[code & 255u]++;
             u32 slots = 0;
             switch (code) {
                 case op::ENABLE: s.setCapability(i(0), true);
