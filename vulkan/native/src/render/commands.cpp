@@ -189,6 +189,8 @@ namespace at {
     namespace {
         u64 chunkCycles, chunkLoopCycles;
         u32 chunkCount;
+        // immediate draws (op::DRAW): how many commands, how many vertices, and where the time goes per vertex/command
+        u64 drawCycles, drawVertices, drawCommands;
         bool chunkProbe = std::getenv("ASTATINE_SUBMIT_STATS") != nullptr;
         double tscGHz = 0.0;
 
@@ -212,6 +214,29 @@ namespace at {
             if (++chunkCount < 2000) return;
             const double ghz = calibrateTsc();
             const double perChunk = 1.0 / static_cast<double>(chunkCount);
+            {
+                // how expensive is one prof::now()? every native bucket pays two of them, so this calibrates the
+                // whole [prof] report -- measured once, with rdtsc around 2000 calls.
+                static double nowCost = -1.0;
+                if (nowCost < 0.0) {
+                    const u64 start = Renderer::rdtsc();
+                    u64 sink = 0;
+                    for (int i = 0; i < 2000; i++) sink += prof::now();
+                    const u64 cycles = Renderer::rdtsc() - start;
+                    nowCost = static_cast<double>(cycles) / 2000.0 / ghz;
+                    if (sink == 0) log::info("[chunk] prof::now() sink guard");
+                    log::info("[chunk] prof::now() costs %.0f ns/call (every native bucket pays two)", nowCost);
+                }
+            }
+            if (drawCommands != 0) {
+                log::info("[chunk] immediate DRAW /frame: cmds=%.1f verts=%.0f time=%.1fus | %.1f ns/vert %.0f ns/cmd",
+                          static_cast<double>(drawCommands) / static_cast<double>(chunkCount),
+                          static_cast<double>(drawVertices) / static_cast<double>(chunkCount),
+                          static_cast<double>(drawCycles) / static_cast<double>(chunkCount) / ghz / 1000.0,
+                          static_cast<double>(drawCycles) / static_cast<double>(drawVertices) / ghz,
+                          static_cast<double>(drawCycles) / static_cast<double>(drawCommands) / ghz);
+            }
+            drawCycles = drawVertices = drawCommands = 0;
             log::info("[chunk] /chunk: total=%.1fus loop=%.1fus | total=%.0f ticks loop=%.0f ticks | tsc=%.2fGHz "
                       "(chunks=%u)",
                       static_cast<double>(chunkCycles) * perChunk / ghz / 1000.0,
@@ -317,7 +342,17 @@ namespace at {
             case op::DRAW: {
                 auto command = load<op::Draw>(data);
                 if (submitStats) stats.drawCommands++;
-                draw(command.layout, command.mode, data + sizeof(op::Draw), command.count, command.vertexColour != 0);
+                if (chunkProbe) {
+                    const u64 start = Renderer::rdtsc();
+                    draw(command.layout, command.mode, data + sizeof(op::Draw), command.count,
+                         command.vertexColour != 0);
+                    drawCycles += Renderer::rdtsc() - start;
+                    drawVertices += command.count;
+                    drawCommands++;
+                } else {
+                    draw(command.layout, command.mode, data + sizeof(op::Draw), command.count,
+                         command.vertexColour != 0);
+                }
                 break;
             }
             case op::DRAW_MESH: {
