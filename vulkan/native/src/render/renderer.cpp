@@ -89,6 +89,11 @@ namespace at {
     static u64 recordingCycles;
     static u64 recordingFrames;
 
+    // luka: [probe] how often the environment block is rewritten per frame, and where its time goes (ring allocate,
+    // the uniform writes incl. matrix math, the mod's program block). 5 rdtsc points per rewrite.
+    static u64 envAllocCycles, envWriteCycles, envProgramCycles;
+    static u32 envRewrites;
+
     const Instance &Renderer::vulkan() {
         return *at::vulkanInstance;
     }
@@ -1571,6 +1576,16 @@ namespace at {
         if (recordingFrames != 0) {
             // rdtsc per frame, converted with a calibrated rate (the CPU does not run at its nominal clock here)
             const double ghz = 2.42;
+            if (envRewrites != 0) {
+                const double perRewrite = 1.0 / static_cast<double>(envRewrites);
+                log::info("[submit] environment: %.1f rewrites/frame (per rewrite: alloc=%.2fus write=%.2fus program=%.2fus)",
+                          static_cast<double>(envRewrites) * perFrame,
+                          static_cast<double>(envAllocCycles) * perRewrite / 2420.0,
+                          static_cast<double>(envWriteCycles) * perRewrite / 2420.0,
+                          static_cast<double>(envProgramCycles) * perRewrite / 2420.0);
+            }
+            envAllocCycles = envWriteCycles = envProgramCycles = 0;
+            envRewrites = 0;
             log::info("[submit] frame start (fence wait + reset + vkBeginCommandBuffer x2): %.1f us/frame",
                       static_cast<double>(recordingCycles) / static_cast<double>(recordingFrames) / ghz / 1000.0);
             recordingCycles = 0;
@@ -1951,9 +1966,19 @@ namespace at {
         if (state.dirty & RenderState::TEXTURES) resolveTextures();
         if (state.dirty & RenderState::ENVIRONMENT) {
             EnvironmentBlock *block;
+            const u64 envStart = submitStats ? rdtsc() : 0;
             currentEnvironment = allocateEnvironment(block, programBlocks());
+            const u64 envAllocated = submitStats ? rdtsc() : 0;
             writeEnvironment(block, !externalPass && target->pass.flipY());
+            const u64 envWritten = submitStats ? rdtsc() : 0;
             writeProgramData(block, !externalPass && target->pass.flipY());
+            if (submitStats) {
+                const u64 envDone = rdtsc();
+                envAllocCycles += envAllocated - envStart;
+                envWriteCycles += envWritten - envAllocated;
+                envProgramCycles += envDone - envWritten;
+                envRewrites++;
+            }
             recordIndex = -1;
             state.dirty &= ~RenderState::ENVIRONMENT;
         }
