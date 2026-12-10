@@ -33,6 +33,7 @@ public class OptimizationsMod extends AbstractNamedMod {
      */
     public static int HUD_UPDATE_TICKS = 1;
 
+    public Setting renderScaleToggle;
     public Setting renderScale;
     public Setting pixelated;
     public Setting terrainEarlyZ;
@@ -44,13 +45,16 @@ public class OptimizationsMod extends AbstractNamedMod {
     public OptimizationsMod() {
         super("Optimizations");
         this.setCategories(ModCategory.MISC);
-        this.renderScale = new Setting(this, "Render Scale")
-            .setDescription("Draws the 3D world at this percentage and stretches it up. HUD, text and the first-person hand stay at full resolution. 100% = off.")
-            .changeValue((float) Math.max(25, Math.min(100, Integer.getInteger("cb.renderScale", 100))))
+        this.renderScaleToggle = new Setting(this, "Render Scale")
+            .setDescription("Draws the 3D world at a lower resolution and stretches it up. HUD, text and the first-person hand stay at full resolution. Only helps when the GPU is the bottleneck - on a fast card it costs frames instead.")
+            .changeValue(Boolean.getBoolean("cb.renderScale.enabled"));
+        this.renderScale = new Setting(this, "Render Scale Amount")
+            .setDescription("Percentage used when Render Scale is on. 75% is barely visible, 50% is clearly softer but much cheaper, 25% is blurry.")
+            .changeValue((float) Math.max(25, Math.min(100, Integer.getInteger("cb.renderScale", 75))))
             .setRange(25.0F, 100.0F)
             .setUnit("%");
-        this.pixelated = new Setting(this, "Pixelated Scale")
-            .setDescription("Nearest upscale instead of linear. Crisp pixels, visible steps. Only matters below 100%.")
+        this.pixelated = new Setting(this, "Pixelated Upscale")
+            .setDescription("How the low-resolution world is stretched back up. Off = bilinear (smooth, default). On = nearest (crisp pixels, visible steps). Only matters when Render Scale is on.")
             .changeValue(Boolean.getBoolean("cb.renderScale.nearest"));
         this.terrainEarlyZ = new Setting(this, "Terrain Early-Z")
             .setDescription("Draws the solid terrain layer without the alpha test so the GPU can reject hidden pixels before shading. Turn off if a resource pack shows transparent blocks wrong.")
@@ -76,7 +80,8 @@ public class OptimizationsMod extends AbstractNamedMod {
 
     /** 把设置写回渲染器。每个 tick 调一次，值没变时各 setter 是空操作。 */
     public void apply() {
-        RenderScale.set(Math.round(this.renderScale.getFloatValue()), this.pixelated.getBooleanValue());
+        RenderScale.set(this.renderScaleToggle.getBooleanValue() ? Math.round(this.renderScale.getFloatValue()) : 100,
+            this.pixelated.getBooleanValue());
         RenderGlobal.TERRAIN_EARLY_Z = this.terrainEarlyZ.getBooleanValue();
         TileEntityBeaconRenderer.BAKEPLUS_STATIC_BEAM = this.staticBeaconBeam.getBooleanValue();
         RenderEndPortal.BAKEPLUS_STATIC_PORTAL = this.staticEndPortal.getBooleanValue();
