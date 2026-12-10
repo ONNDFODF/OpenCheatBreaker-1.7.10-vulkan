@@ -192,8 +192,6 @@ namespace at {
 
         void renderScaleEnd();
 
-        // luka: one log line per distinct render scale state, see renderer.cpp
-        void reportRenderScale(const char *state, u32 percent, u32 width, u32 height, const Framebuffer *picture);
 
         void flush();
 

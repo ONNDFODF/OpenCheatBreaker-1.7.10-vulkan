@@ -83,17 +83,6 @@ namespace at {
 
     static PipelineMemo pipelineMemo;
 
-    // luka: [probe] how much of a chunk goes into starting the frame (fence wait for the previous frame, the two
-    // command buffers, the ring resets). It runs inside the chunk but its fence wait is reported as its own bucket, so
-    // without this the two do not add up. 2 rdtsc points per frame.
-    static u64 recordingCycles;
-    static u64 recordingFrames;
-
-    // luka: [probe] how often the environment block is rewritten per frame, and where its time goes (ring allocate,
-    // the uniform writes incl. matrix math, the mod's program block). 5 rdtsc points per rewrite.
-    static u64 envAllocCycles, envWriteCycles, envProgramCycles;
-    static u32 envRewrites;
-
     const Instance &Renderer::vulkan() {
         return *at::vulkanInstance;
     }
@@ -492,40 +481,13 @@ namespace at {
         }
         // luka: a run's log has to say whether the world was really drawn smaller, and why not when it was not -- a
         // silent no-op here is indistinguishable from "render scale does nothing" in a screenshot
-        if (off || (width == picture->width() && height == picture->height())) {
-            reportRenderScale("off", percent, off ? 0 : width, off ? 0 : height, picture);
-            return;
-        }
+        if (off || (width == picture->width() && height == picture->height())) return;
         // the world goes where the game bound before it: not the main picture (framebuffers switched off) = no scale
-        if (requested != picture) {
-            reportRenderScale("the game is not drawing into that picture", percent, width, height, picture);
-            return;
-        }
+        if (requested != picture) return;
         if (!scaleTarget) scaleTarget = createFramebuffer(width, height, true);
         scaleSource = picture;
         scaleNearest = nearest && percent < 100;
-        reportRenderScale("on", percent, width, height, picture);
         switchTarget(scaleTarget);
-    }
-
-    // Only when the answer changes: the numbers a screenshot cannot show (whether the world pass went into the small
-    // picture at all, and at which size) and the reason when it did not.
-    void Renderer::reportRenderScale(const char *state, u32 percent, u32 width, u32 height, const Framebuffer *picture) {        static const char *lastState = nullptr;
-        static u32 lastPercent = ~0u, lastWidth = ~0u, lastHeight = ~0u, lastPictureWidth = ~0u, lastPictureHeight = ~0u;
-        u32 pictureWidth = picture ? picture->width() : 0, pictureHeight = picture ? picture->height() : 0;
-        if (state == lastState && percent == lastPercent && width == lastWidth && height == lastHeight &&
-            pictureWidth == lastPictureWidth && pictureHeight == lastPictureHeight) return;
-        lastState = state;
-        lastPercent = percent;
-        lastWidth = width;
-        lastHeight = height;
-        lastPictureWidth = pictureWidth;
-        lastPictureHeight = pictureHeight;
-        if (width == 0) log::info("[render-scale] %s (%u%%): the world draws into the picture as is, %ux%u",
-                                  state, percent, pictureWidth, pictureHeight);
-        else
-            log::info("[render-scale] %s (%u%%): the world draws into %ux%u and is stretched over %ux%u", state,
-                      percent, width, height, pictureWidth, pictureHeight);
     }
 
     void Renderer::renderScaleEnd() {
@@ -712,15 +674,7 @@ namespace at {
         if ((mask & gl::DEPTH_BUFFER_BIT) && state.depthMaskValue && target->hasDepth())
             attachments |= CLEAR_DEPTH;
         // [debug] HUD 的 glClear(GL_DEPTH_BUFFER_BIT) 有没有被吞掉
-        if (mask & gl::DEPTH_BUFFER_BIT) {
-            static u32 dropped = 0, deferred = 0;
-            if (!state.depthMaskValue && ++dropped <= 6)
-                log::warn("depth clear DROPPED: depthMask=false (hasDepth=%d)", target->hasDepth() ? 1 : 0);
-            else if (attachments & CLEAR_DEPTH) {
-                if (!passActive && ++deferred <= 6) log::warn("depth clear DEFERRED to next pass start");
-            }
-        }
-        if (attachments != 0) {
+                if (attachments != 0) {
             std::memcpy(clearColorValue, state.clearColorValue, sizeof(clearColorValue));
             clearDepthValue = state.clearDepthValue;
             // vkCmdClearAttachments is an internal draw on MoltenVK that clobbers the bindings we cache, so restart the pass
@@ -1573,24 +1527,6 @@ namespace at {
             top += part;
         }
         log::info("[submit] commands=%.1f/frame, top opcodes:%s", per(total), top.c_str());
-        if (recordingFrames != 0) {
-            // rdtsc per frame, converted with a calibrated rate (the CPU does not run at its nominal clock here)
-            const double ghz = 2.42;
-            if (envRewrites != 0) {
-                const double perRewrite = 1.0 / static_cast<double>(envRewrites);
-                log::info("[submit] environment: %.1f rewrites/frame (per rewrite: alloc=%.2fus write=%.2fus program=%.2fus)",
-                          static_cast<double>(envRewrites) * perFrame,
-                          static_cast<double>(envAllocCycles) * perRewrite / 2420.0,
-                          static_cast<double>(envWriteCycles) * perRewrite / 2420.0,
-                          static_cast<double>(envProgramCycles) * perRewrite / 2420.0);
-            }
-            envAllocCycles = envWriteCycles = envProgramCycles = 0;
-            envRewrites = 0;
-            log::info("[submit] frame start (fence wait + reset + vkBeginCommandBuffer x2): %.1f us/frame",
-                      static_cast<double>(recordingCycles) / static_cast<double>(recordingFrames) / ghz / 1000.0);
-            recordingCycles = 0;
-            recordingFrames = 0;
-        }
         stats.reset();
     }
 
@@ -1643,7 +1579,6 @@ namespace at {
     }
 
     void Renderer::beginRecording() {
-        const u64 recordingStart = submitStats ? rdtsc() : 0;
         frame = frames[frameIndex].get();
         {
             prof::Scope timed(prof::FENCE_WAIT);
@@ -1698,10 +1633,6 @@ namespace at {
             VkDescriptorSet set = static_cast<BindlessTextureTable *>(context.textures.get())->set;
             vkCmdBindDescriptorSets(main, VK_PIPELINE_BIND_POINT_GRAPHICS, context.pipelines->layout, 1, 1, &set, 0,
                                     nullptr);
-        }
-        if (submitStats) {
-            recordingCycles += rdtsc() - recordingStart;
-            recordingFrames++;
         }
     }
 
@@ -1966,19 +1897,9 @@ namespace at {
         if (state.dirty & RenderState::TEXTURES) resolveTextures();
         if (state.dirty & RenderState::ENVIRONMENT) {
             EnvironmentBlock *block;
-            const u64 envStart = submitStats ? rdtsc() : 0;
             currentEnvironment = allocateEnvironment(block, programBlocks());
-            const u64 envAllocated = submitStats ? rdtsc() : 0;
             writeEnvironment(block, !externalPass && target->pass.flipY());
-            const u64 envWritten = submitStats ? rdtsc() : 0;
             writeProgramData(block, !externalPass && target->pass.flipY());
-            if (submitStats) {
-                const u64 envDone = rdtsc();
-                envAllocCycles += envAllocated - envStart;
-                envWriteCycles += envWritten - envAllocated;
-                envProgramCycles += envDone - envWritten;
-                envRewrites++;
-            }
             recordIndex = -1;
             state.dirty &= ~RenderState::ENVIRONMENT;
         }

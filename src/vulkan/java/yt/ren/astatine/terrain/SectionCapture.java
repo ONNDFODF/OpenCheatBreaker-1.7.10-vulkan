@@ -69,7 +69,6 @@ public final class SectionCapture implements CaptureSink {
 	public boolean active;
 
 	/** 诊断：capture 入口发现 active 已经是 true 的次数（= 上一次捕获没复位）。 */
-	public int leaked;
 
 	/** 上一次 {@link #run} 扫到的非空气方块数（探针用，判"空 section"）。 */
 	private int lastNonAir;
@@ -123,8 +122,6 @@ public final class SectionCapture implements CaptureSink {
 		// （云、粒子、HUD 文字、font renderer 的 display list）都会被 append() 吞进区块 sink，
 		// 表现就是"云闪 / 歌词时有时无"。这里兜一次并记账。
 		if (active) {
-			leaked++;
-			if (leaked <= 3) System.out.println("[terrain] SectionCapture.active leaked, resetting before " + x + "," + y + "," + z);
 			active = false;
 		}
 		List<TileEntity> entities = new ArrayList<TileEntity>();
@@ -243,7 +240,6 @@ public final class SectionCapture implements CaptureSink {
 			try {
 				tessellator.draw();
 			} catch (Throwable error) {
-				leaked++;
 			} finally {
 				active = false;
 				tessellator.setTranslation(0.0, 0.0, 0.0);

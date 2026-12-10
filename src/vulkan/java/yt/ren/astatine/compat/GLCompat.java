@@ -1367,27 +1367,9 @@ public final class GLCompat {
 		if (frame.andExecute) glCallList(frame.id);
 	}
 
-	/**
-	 * luka: 量一下 {@code glCallList} 重放时"相邻两条 draw 状态完全相同"的比例。
-	 *
-	 * <p>合并 draw 的前提是状态一致 + 几何在同一个 pool 里相邻，而 {@code Native.drawMesh} 只收一个 mesh 句柄
-	 * （firstVertex/count 从 Mesh 结构体里读），Java 侧没法把两段几何交给一次提交。所以这里先只统计上界：
-	 * 如果可合并的邻居很少，为它加 native 的 range 接口就不值得。
-	 */
-	private static long listCalls, listDraws, listMergeable, listMerged;
-
-	public static void reportListMerge(long frames) {
-		if (listDraws == 0 || frames == 0) return;
-		System.out.println("[glcompat] glCallList /frame: calls=" + (listCalls / frames) + " draws="
-			+ (listDraws / frames) + " stateEqualNeighbours=" + (listMergeable / frames) + " mergedInto="
-			+ (listMerged / frames));
-		listCalls = listDraws = listMergeable = listMerged = 0;
-	}
-
 	public static void glCallList(int list) {
 		List<ListDraw> draws = LISTS.get(list);
 		if (draws == null) return;
-		listCalls++;
 		boolean pack = Shaderpacks.isWorldActive();
 		// luka: 重放时把"状态完全相同 + 同一 pool 内顶点范围紧接"的连续若干条合成一次 DRAW_MESH_RANGE。
 		// 判断交给 native（Native.meshMerge 拿得到 pool/layout/firstVertex），Java 只看它返回的合并顶点数。
@@ -1400,7 +1382,6 @@ public final class GLCompat {
 			// 只有列表自己设过颜色时才恢复（见 ListDraw）。调用方在 glCallList 之前设的颜色必须留着 ——
 			// HitAfterimage / HitColor 就是那种写法，无条件覆盖会把它们冲成纯白。
 			if (draw.hasColor) GL.color(draw.red, draw.green, draw.blue, draw.alpha);
-			listDraws++;
 			if (pending != null) {
 				boolean sameState = pending.mode == draw.mode && pending.vertexColour == draw.vertexColour
 					&& pending.hasColor == draw.hasColor
@@ -1408,12 +1389,10 @@ public final class GLCompat {
 						|| (pending.red == draw.red && pending.green == draw.green && pending.blue == draw.blue
 							&& pending.alpha == draw.alpha));
 				if (sameState && !pack) {
-					listMergeable++;
 					long merged = Native.meshMerge(pending.mesh, pendingLast.mesh, draw.mesh);
 					if (merged > 0L) {
 						pendingCount = (int) merged;
 						pendingLast = draw;
-						listMerged++;
 						continue;
 					}
 				}

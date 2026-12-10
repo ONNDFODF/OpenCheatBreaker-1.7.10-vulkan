@@ -183,79 +183,11 @@ namespace at {
         rethrow();
     }
 
-    // luka: [probe] coarse per-frame split of one command chunk (ASTATINE_SUBMIT_STATS=1). Three rdtsc points per
-    // chunk -- enough to see the pieces, few enough that measuring does not distort what is measured. Lives here so the
-    // probe needs no header change (this build does not track header dependencies, see the ninja note).
-    namespace {
-        u64 chunkCycles, chunkLoopCycles;
-        u32 chunkCount;
-        // immediate draws (op::DRAW): how many commands, how many vertices, and where the time goes per vertex/command
-        u64 drawCycles, drawVertices, drawCommands;
-        bool chunkProbe = std::getenv("ASTATINE_SUBMIT_STATS") != nullptr;
-        double tscGHz = 0.0;
-
-        double calibrateTsc() {
-            if (tscGHz > 0.0) return tscGHz;
-            const auto start = std::chrono::steady_clock::now();
-            const u64 begin = Renderer::rdtsc();
-            while (std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start)
-                       .count() < 20000) {
-            }
-            const u64 end = Renderer::rdtsc();
-            const auto nanos =
-                std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start).count();
-            tscGHz = nanos > 0 ? static_cast<double>(end - begin) / static_cast<double>(nanos) : 3.0;
-            return tscGHz;
-        }
-
-        void chunkProbeDone(u64 t0, u64 t1, u64 t2) {
-            chunkCycles += t2 - t0;
-            chunkLoopCycles += t2 - t1;
-            if (++chunkCount < 2000) return;
-            const double ghz = calibrateTsc();
-            const double perChunk = 1.0 / static_cast<double>(chunkCount);
-            {
-                // how expensive is one prof::now()? every native bucket pays two of them, so this calibrates the
-                // whole [prof] report -- measured once, with rdtsc around 2000 calls.
-                static double nowCost = -1.0;
-                if (nowCost < 0.0) {
-                    const u64 start = Renderer::rdtsc();
-                    u64 sink = 0;
-                    for (int i = 0; i < 2000; i++) sink += prof::now();
-                    const u64 cycles = Renderer::rdtsc() - start;
-                    nowCost = static_cast<double>(cycles) / 2000.0 / ghz;
-                    if (sink == 0) log::info("[chunk] prof::now() sink guard");
-                    log::info("[chunk] prof::now() costs %.0f ns/call (every native bucket pays two)", nowCost);
-                }
-            }
-            if (drawCommands != 0) {
-                log::info("[chunk] immediate DRAW /frame: cmds=%.1f verts=%.0f time=%.1fus | %.1f ns/vert %.0f ns/cmd",
-                          static_cast<double>(drawCommands) / static_cast<double>(chunkCount),
-                          static_cast<double>(drawVertices) / static_cast<double>(chunkCount),
-                          static_cast<double>(drawCycles) / static_cast<double>(chunkCount) / ghz / 1000.0,
-                          static_cast<double>(drawCycles) / static_cast<double>(drawVertices) / ghz,
-                          static_cast<double>(drawCycles) / static_cast<double>(drawCommands) / ghz);
-            }
-            drawCycles = drawVertices = drawCommands = 0;
-            log::info("[chunk] /chunk: total=%.1fus loop=%.1fus | total=%.0f ticks loop=%.0f ticks | tsc=%.2fGHz "
-                      "(chunks=%u)",
-                      static_cast<double>(chunkCycles) * perChunk / ghz / 1000.0,
-                      static_cast<double>(chunkLoopCycles) * perChunk / ghz / 1000.0,
-                      static_cast<double>(chunkCycles) * perChunk,
-                      static_cast<double>(chunkLoopCycles) * perChunk, ghz, chunkCount);
-            chunkCycles = chunkLoopCycles = 0;
-            chunkCount = 0;
-        }
-    } // namespace
-
     void Renderer::executeChunk(const Chunk &chunk) {
-        const u64 t0 = chunkProbe ? Renderer::rdtsc() : 0;
         u32 used = load<u32>(chunk.data);
         if (used == 0) return;
         store<u32>(chunk.data, 0);
-        const u64 t1 = chunkProbe ? Renderer::rdtsc() : 0;
         execute(chunk.data + op::HEADER, chunk.data + op::HEADER + used);
-        if (chunkProbe) chunkProbeDone(t0, t1, Renderer::rdtsc());
     }
 
     void Renderer::publish() {
@@ -342,17 +274,7 @@ namespace at {
             case op::DRAW: {
                 auto command = load<op::Draw>(data);
                 if (submitStats) stats.drawCommands++;
-                if (chunkProbe) {
-                    const u64 start = Renderer::rdtsc();
-                    draw(command.layout, command.mode, data + sizeof(op::Draw), command.count,
-                         command.vertexColour != 0);
-                    drawCycles += Renderer::rdtsc() - start;
-                    drawVertices += command.count;
-                    drawCommands++;
-                } else {
-                    draw(command.layout, command.mode, data + sizeof(op::Draw), command.count,
-                         command.vertexColour != 0);
-                }
+                draw(command.layout, command.mode, data + sizeof(op::Draw), command.count, command.vertexColour != 0);
                 break;
             }
             case op::DRAW_MESH: {
