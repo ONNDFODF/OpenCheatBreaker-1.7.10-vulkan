@@ -290,6 +290,20 @@ AT_EXPORT(void, drawMesh)(JNIEnv *env, jclass, jlong mesh, jint mode, jint verte
     });
 }
 
+// luka: one display-list run as a single draw (see GLCompat.glCallList / op::DRAW_MESH_RANGE)
+// luka: one display-list run as a single draw: the range always starts where its first mesh starts (merging only ever
+// extends forward), so only the total vertex count comes from Java.
+AT_EXPORT(void, drawMeshRange)(JNIEnv *env, jclass, jlong mesh, jint mode, jint vertexColour, jint count) {
+    jvm::handled(env, [&] {
+        const Mesh *resource = pointer<Mesh>(mesh);
+        if (!resource || count <= 0) return;
+        Renderer::get().command(op::DRAW_MESH_RANGE,
+                                op::DrawMeshRange{static_cast<u64>(mesh), mode,
+                                                  static_cast<u32>(vertexColour != 0), resource->firstVertex,
+                                                  static_cast<u32>(count)});
+    });
+}
+
 AT_EXPORT(jlong, uploadMesh)(JNIEnv *env
                              ,
                              jclass,
@@ -422,6 +436,24 @@ AT_EXPORT(void, copyFromTarget)(JNIEnv *env, jclass, jint level, jint destinatio
                                     static_cast<u32>(level), destinationX, destinationY, x, y,
                                     static_cast<u32>(width), static_cast<u32>(height), 0
                                 });
+    });
+}
+
+// luka: merged vertex count when the second mesh continues the first in the same pool (and layout), or -1
+// when it does not. The display-list replay merges runs of meshes into one DRAW_MESH_RANGE; only adjacent ranges may
+// be merged, because a single draw cannot skip over geometry that belongs to somebody else.
+AT_EXPORT(jlong, meshMerge)(JNIEnv *env, jclass, jlong first, jlong previous, jlong next) {
+    return jvm::handled(env, [&]() -> jlong {
+        const auto *run = pointer<Mesh>(first);
+        const auto *before = pointer<Mesh>(previous);
+        const auto *after = pointer<Mesh>(next);
+        if (!run || !before || !after || run->pool != after->pool || run->layout != after->layout) return -1;
+        if (before->pool != after->pool || before->layout != after->layout) return -1;
+        // the next mesh must continue exactly where the previous one ended
+        if (before->firstVertex + before->count != after->firstVertex) return -1;
+        // merging is only safe on whole quads: a run that ends mid-primitive would join two half quads
+        if (before->count % 4 != 0 || after->count % 4 != 0) return -1;
+        return static_cast<jlong>(after->firstVertex + after->count - run->firstVertex);
     });
 }
 

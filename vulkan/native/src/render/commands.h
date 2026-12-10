@@ -88,6 +88,7 @@ namespace at::op {
         FRAMEBUFFER_COPY = 134, // luka: glBlitFramebuffer
         RENDER_SCALE_BEGIN = 135, // luka: render scale (Renderer::renderScaleBegin)
         RENDER_SCALE_END = 136,
+        DRAW_MESH_RANGE = 137, // luka: drawMesh with an explicit vertex range (display-list merge)
     };
 
     constexpr u32 HEADER = 16;
@@ -99,6 +100,15 @@ namespace at::op {
         u32 count;
         u32 bytes;
         u32 vertexColour;
+    };
+
+    // luka: a run of display-list meshes merged into one command; firstVertex/count override the mesh's own range
+    struct DrawMeshRange {
+        u64 mesh;
+        i32 mode;
+        u32 vertexColour;
+        u32 firstVertex;
+        u32 count;
     };
 
     struct DrawMesh {

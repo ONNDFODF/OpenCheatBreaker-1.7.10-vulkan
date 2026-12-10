@@ -138,6 +138,9 @@ namespace at {
 
         void drawMesh(const Mesh *mesh, i32 mode, bool vertexColour);
 
+        // luka: the same draw over an explicit vertex range of that mesh, so contiguous display-list meshes merge
+        void drawMeshRange(const Mesh *mesh, i32 mode, bool vertexColour, u32 firstVertex, u32 count);
+
         Mesh *uploadMesh(u32 layout, const u8 *source, u32 count);
 
         void releaseMesh(Mesh *mesh);

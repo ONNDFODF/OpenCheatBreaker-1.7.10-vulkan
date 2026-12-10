@@ -326,6 +326,13 @@ namespace at {
                 drawMesh(reinterpret_cast<Mesh *>(command.mesh), command.mode, command.vertexColour != 0);
                 break;
             }
+            case op::DRAW_MESH_RANGE: {
+                auto command = load<op::DrawMeshRange>(data);
+                if (submitStats) stats.meshCommands++;
+                drawMeshRange(reinterpret_cast<Mesh *>(command.mesh), command.mode, command.vertexColour != 0,
+                              command.firstVertex, command.count);
+                break;
+            }
             case op::TEXTURE_ALLOCATE: {
                 auto command = load<op::TextureAllocate>(data);
                 Texture *target = command.texture ? reinterpret_cast<Texture *>(command.texture) : state.activeBoundTexture();

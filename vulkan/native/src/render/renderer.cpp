@@ -846,10 +846,16 @@ namespace at {
     }
 
     void Renderer::drawMesh(const Mesh *mesh, i32 mode, bool vertexColour) {
+        drawMeshRange(mesh, mode, vertexColour, mesh->firstVertex, mesh->count);
+    }
+
+    // luka: the same draw with the vertex range given explicitly. A run of display-list meshes that sit in the same pool
+    // next to each other can then be sent as one command (Java: GLCompat.glCallList + Native.meshMerge).
+    void Renderer::drawMeshRange(const Mesh *mesh, i32 mode, bool vertexColour, u32 firstVertex, u32 count) {
         StatScope scope(*this, 6);
         bool flat = state.flatShading;
         drawVertexColour = vertexColour;
-        if (!plan.plan(mode, mesh->count, flat, contextValue->device->triangleFans)) return;
+        if (!plan.plan(mode, count, flat, contextValue->device->triangleFans)) return;
         u64 indexBytes = plan.indexing == PrimitivePlan::GENERATED ? u64(plan.indexCount) * 4 : 0;
         if (plan.indexing != PrimitivePlan::QUADS) {
             if (!prepare(indexBytes)) return;
@@ -860,7 +866,7 @@ namespace at {
             u32 drawRecord = record();
             meshTint = false;
             bindMesh(mesh->pool);
-            issue(drawRecord, mesh->firstVertex, stream->handle(), indices);
+            issue(drawRecord, firstVertex, stream->handle(), indices);
             return;
         }
         ensureRecording();
@@ -870,11 +876,11 @@ namespace at {
             const GeometryPool *pool = mesh->pool;
             if (pool->positions) {
                 capture(*mesh->layout, plan.topology, pool->positions->handle, 0,
-                        pool->attributes ? pool->attributes->handle : VK_NULL_HANDLE, 0, mesh->firstVertex,
+                        pool->attributes ? pool->attributes->handle : VK_NULL_HANDLE, 0, firstVertex,
                         plan.vertexCount, flat);
             } else {
                 capture(*mesh->layout, plan.topology, pool->attributes->handle, 0, VK_NULL_HANDLE, 0,
-                        mesh->firstVertex, plan.vertexCount, flat);
+                        firstVertex, plan.vertexCount, flat);
             }
             return;
         }
@@ -893,7 +899,7 @@ namespace at {
             u32 run = std::min(MAX_QUADS, quads - quad);
             if (batchCount == BATCH_SIZE) flushBatch();
             batchIndexCounts[batchCount] = run * 6;
-            batchVertexOffsets[batchCount] = mesh->firstVertex + quad * 4;
+            batchVertexOffsets[batchCount] = firstVertex + quad * 4;
             batchRecords[batchCount] = drawRecord;
             batchCount++;
             quad += run;

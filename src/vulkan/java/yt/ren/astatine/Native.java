@@ -42,6 +42,12 @@ public final class Native {
     public static native int registerLayout(long elements, int count, int vertexSize);
     public static native void draw(int layout, int mode, long source, int count, boolean vertexColour);
     public static native void drawMesh(long mesh, int mode, boolean vertexColour);
+
+    /** luka: 从 mesh 自己的起点一次提交 count 个顶点（display list 合并用）。 */
+    public static native void drawMeshRange(long mesh, int mode, boolean vertexColour, int count);
+
+    /** luka: previous 与 next 同 pool 相邻时返回「从 first 起算」的合并顶点数，否则 -1。 */
+    public static native long meshMerge(long first, long previous, long next);
     public static native long uploadMesh(int layout, long source, int count);
     public static native long textureCreate();
     public static native void textureAllocate(long texture, int width, int height, int levels);

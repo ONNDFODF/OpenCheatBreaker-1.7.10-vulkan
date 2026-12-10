@@ -1374,13 +1374,14 @@ public final class GLCompat {
 	 * （firstVertex/count 从 Mesh 结构体里读），Java 侧没法把两段几何交给一次提交。所以这里先只统计上界：
 	 * 如果可合并的邻居很少，为它加 native 的 range 接口就不值得。
 	 */
-	private static long listCalls, listDraws, listMergeable;
+	private static long listCalls, listDraws, listMergeable, listMerged;
 
 	public static void reportListMerge(long frames) {
 		if (listDraws == 0 || frames == 0) return;
 		System.out.println("[glcompat] glCallList /frame: calls=" + (listCalls / frames) + " draws="
-			+ (listDraws / frames) + " stateEqualNeighbours=" + (listMergeable / frames));
-		listCalls = listDraws = listMergeable = 0;
+			+ (listDraws / frames) + " stateEqualNeighbours=" + (listMergeable / frames) + " mergedInto="
+			+ (listMerged / frames));
+		listCalls = listDraws = listMergeable = listMerged = 0;
 	}
 
 	public static void glCallList(int list) {
@@ -1388,28 +1389,59 @@ public final class GLCompat {
 		if (draws == null) return;
 		listCalls++;
 		boolean pack = Shaderpacks.isWorldActive();
+		// luka: 重放时把"状态完全相同 + 同一 pool 内顶点范围紧接"的连续若干条合成一次 DRAW_MESH_RANGE。
+		// 判断交给 native（Native.meshMerge 拿得到 pool/layout/firstVertex），Java 只看它返回的合并顶点数。
+		// 顺序不变：合并只吞掉相邻的 draw，任何一条不满足就先把前一段提交掉。
+		ListDraw pending = null;
+		ListDraw pendingLast = null;
+		int pendingCount = 0;
 		for (int i = 0, n = draws.size(); i < n; i++) {
 			ListDraw draw = draws.get(i);
 			// 只有列表自己设过颜色时才恢复（见 ListDraw）。调用方在 glCallList 之前设的颜色必须留着 ——
 			// HitAfterimage / HitColor 就是那种写法，无条件覆盖会把它们冲成纯白。
 			if (draw.hasColor) GL.color(draw.red, draw.green, draw.blue, draw.alpha);
 			listDraws++;
-			if (i > 0) {
-				ListDraw previous = draws.get(i - 1);
-				if (previous.mode == draw.mode && previous.vertexColour == draw.vertexColour
-					&& previous.hasColor == draw.hasColor
+			if (pending != null) {
+				boolean sameState = pending.mode == draw.mode && pending.vertexColour == draw.vertexColour
+					&& pending.hasColor == draw.hasColor
 					&& (!draw.hasColor
-						|| (previous.red == draw.red && previous.green == draw.green && previous.blue == draw.blue
-							&& previous.alpha == draw.alpha))) {
+						|| (pending.red == draw.red && pending.green == draw.green && pending.blue == draw.blue
+							&& pending.alpha == draw.alpha));
+				if (sameState && !pack) {
 					listMergeable++;
+					long merged = Native.meshMerge(pending.mesh, pendingLast.mesh, draw.mesh);
+					if (merged > 0L) {
+						pendingCount = (int) merged;
+						pendingLast = draw;
+						listMerged++;
+						continue;
+					}
 				}
+				submitRun(pending, pendingCount, pack);
 			}
-			if (pack) {
-				WorldDraws.drawMesh(draw.mesh, draw.mode, draw.vertexColour); // luka: shader pack world pass
-			} else {
-				Native.drawMesh(draw.mesh, draw.mode, draw.vertexColour);
-			}
+			pending = draw;
+			pendingLast = draw;
+			pendingCount = 0;
 		}
+		if (pending != null) submitRun(pending, pendingCount, pack);
+	}
+
+	/** 一次提交 pending 起的连续范围；{@code mergedCount} 为 0 表示只有它自己。 */
+	private static void submitRun(ListDraw first, int mergedCount, boolean pack) {
+		if (mergedCount <= 0) {
+			if (pack) {
+				WorldDraws.drawMesh(first.mesh, first.mode, first.vertexColour); // luka: shader pack world pass
+			} else {
+				Native.drawMesh(first.mesh, first.mode, first.vertexColour);
+			}
+			return;
+		}
+		if (pack) {
+			// shader pack 的 world pass 还没有 range 入口，退回逐条提交，行为保持不变
+			WorldDraws.drawMesh(first.mesh, first.mode, first.vertexColour);
+			return;
+		}
+		Native.drawMeshRange(first.mesh, first.mode, first.vertexColour, mergedCount);
 	}
 
 	public static void glDeleteLists(int list, int range) {
