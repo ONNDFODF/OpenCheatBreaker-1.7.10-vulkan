@@ -446,6 +446,25 @@ public final class GLCompat {
 		mainFramebuffer = 0L;
 		nextFramebuffer = 1;
 		nextRenderbuffer = 1;
+		// luka: Native.initialize() 重建了整个 Renderer，GeometryArena 里每个 ListDraw.mesh 都成了野指针。
+		// 留着比清掉更糟：glCallList 照样查得到记录、照样 drawMesh(死句柄)，静默什么都不画；而 ModelRenderer
+		// 的 compiled 还是 true，不会重新编译 —— 表现就是"物体凭空消失"（箱子这类长期存活的模型最典型）。
+		LISTS.clear();
+		COMPILING.clear();
+		nextList = 1;              // 新旧 id 空间不能重叠，否则会拿到"看起来有效但属于别的 list"的记录
+		modelRebuildPending = true;
+	}
+
+	/**
+	 * 渲染器重建后，长期存活的模型（箱子/告示牌这类 TileEntitySpecialRenderer 的字段）还挂着 compiled=true 和
+	 * 已经失效的 list id，只能由上层触发一次重编译。游戏线程每帧读一次这个标志，零成本。
+	 */
+	private static boolean modelRebuildPending;
+
+	public static boolean consumeModelRebuild() {
+		if (!modelRebuildPending) return false;
+		modelRebuildPending = false;
+		return true;
 	}
 
 	/** Gives a renderer framebuffer an OpenGL-style id so mods can save and restore it. */

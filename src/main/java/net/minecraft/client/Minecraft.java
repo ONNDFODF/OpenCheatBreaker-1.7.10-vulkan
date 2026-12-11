@@ -916,6 +916,12 @@ public class Minecraft implements IPlayerUsage {
             this.refreshResources();
         }
 
+        // luka: 渲染器被重建过（窗口/surface 重建，例如 OptiFine 抗锯齿或全屏切换）→ 所有 display list 的 mesh
+        // 句柄都失效了。重载一次资源会让模型重新编译（compiled=false），这也是切材质包能救回来的同一条路径。
+        if (yt.ren.astatine.compat.GLCompat.consumeModelRebuild()) {
+            this.refreshResources();
+        }
+
         long nanoTime = System.nanoTime();
         this.mcProfiler.startSection("tick");
 
