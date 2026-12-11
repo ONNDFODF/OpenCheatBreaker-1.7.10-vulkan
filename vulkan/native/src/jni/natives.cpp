@@ -451,6 +451,11 @@ AT_EXPORT(jlong, meshMerge)(JNIEnv *env, jclass, jlong first, jlong previous, jl
         if (before->pool != after->pool || before->layout != after->layout) return -1;
         // the next mesh must continue exactly where the previous one ended
         if (before->firstVertex + before->count != after->firstVertex) return -1;
+        // and it must not sit inside the run we already cover: that would be the same geometry referenced twice, and
+        // merging it would draw it once (a range that overlaps is never a continuation)
+        if (after->firstVertex < run->firstVertex + run->count && after->firstVertex >= run->firstVertex) {
+            if (after->firstVertex + after->count <= run->firstVertex + run->count) return -1;
+        }
         // merging is only safe on whole quads: a run that ends mid-primitive would join two half quads
         if (before->count % 4 != 0 || after->count % 4 != 0) return -1;
         return static_cast<jlong>(after->firstVertex + after->count - run->firstVertex);

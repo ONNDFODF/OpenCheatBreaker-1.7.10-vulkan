@@ -488,12 +488,26 @@ public final class GL {
         op(ACTIVE_TEXTURE, unit);
     }
 
+    /**
+     * luka: 纹理句柄是 native 的 Texture*，纹理销毁后在同一个地址重新分配时句柄值会**完全相同**。所以"绑过这个句柄"
+     * 这个影子必须带一个 epoch：创建/销毁纹理时 epoch++，影子对不上就重新发 BIND_TEXTURE。少了它，切资源包
+     * （全部纹理销毁 + 重建）之后箱子之类的物体会渲染一次就再也不出现 —— 采样器还指着已经释放掉的纹理。
+     */
+    private static long textureEpoch;
+    private static final long[] boundEpochs = new long[8];
+
+    /** 纹理创建/销毁时调；让所有"这个 unit 已经绑过 X"的影子失效。 */
+    public static void textureChanged() {
+        textureEpoch++;
+    }
+
     public static void bindTexture(long texture) {
-        if (boundTextures[unit] == texture) {
+        if (boundTextures[unit] == texture && boundEpochs[unit] == textureEpoch) {
             return;
         }
         DrawState.bindTexture(texture);
         boundTextures[unit] = texture;
+        boundEpochs[unit] = textureEpoch;
         op(BIND_TEXTURE, texture);
     }
 
@@ -629,7 +643,10 @@ public final class GL {
         if ((mask & CURRENT_BIT) != 0) color(saved.color[0], saved.color[1], saved.color[2], saved.color[3]);
         if ((mask & TEXTURE_BIT) != 0) {
             for (int index = 0; index < boundTextures.length; index++) {
-                if (boundTextures[index] == saved.textures[index]) continue;
+                if (boundTextures[index] == saved.textures[index]) {
+                    boundEpochs[index] = textureEpoch;
+                    continue;
+                }
                 activeTexture(index);
                 bindTexture(saved.textures[index]);
             }

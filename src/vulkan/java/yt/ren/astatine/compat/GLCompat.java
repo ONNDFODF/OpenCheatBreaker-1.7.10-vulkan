@@ -477,6 +477,7 @@ public final class GLCompat {
 	public static int glGenTextures() {
 		int name = TextureNames.allocate();
 		TextureNames.put(name, Native.textureCreate());
+		GL.textureChanged(); // luka: 新纹理可能落在刚释放的地址上，和影子里的旧句柄值相同
 		return name;
 	}
 
@@ -486,6 +487,7 @@ public final class GLCompat {
 			if (TextureNames.has(name)) Native.textureDetach(TextureNames.handle(name));
 		}
 		TextureNames.remove(name);
+		GL.textureChanged(); // luka: 句柄可能在同一个地址被重新分配，绑定影子必须失效
 	}
 
 	/**
@@ -1367,10 +1369,31 @@ public final class GLCompat {
 		if (frame.andExecute) glCallList(frame.id);
 	}
 
+	/** 排查用门闩：{@code -Dastatine.nomerge=true} 时退回逐条提交（默认开启合并）。 */
+	private static final boolean MERGE_ENABLED = !Boolean.getBoolean("astatine.nomerge");
+	/** 排查用探针：{@code -Dastatine.trace.lists=true} 时每次 glCallList 打一行。 */
+	private static final boolean TRACE_LISTS = Boolean.getBoolean("astatine.trace.lists");
+	private static int traceLists;
+
 	public static void glCallList(int list) {
 		List<ListDraw> draws = LISTS.get(list);
 		if (draws == null) return;
 		boolean pack = Shaderpacks.isWorldActive();
+		if (!MERGE_ENABLED) {
+			for (int i = 0, n = draws.size(); i < n; i++) {
+				ListDraw draw = draws.get(i);
+				if (draw.hasColor) GL.color(draw.red, draw.green, draw.blue, draw.alpha);
+				if (pack) {
+					WorldDraws.drawMesh(draw.mesh, draw.mode, draw.vertexColour);
+				} else {
+					Native.drawMesh(draw.mesh, draw.mode, draw.vertexColour);
+				}
+			}
+			return;
+		}
+		if (TRACE_LISTS && traceLists++ < 200) {
+			System.out.println("[list] id=" + list + " draws=" + draws.size() + " pack=" + pack);
+		}
 		// luka: 重放时把"状态完全相同 + 同一 pool 内顶点范围紧接"的连续若干条合成一次 DRAW_MESH_RANGE。
 		// 判断交给 native（Native.meshMerge 拿得到 pool/layout/firstVertex），Java 只看它返回的合并顶点数。
 		// 顺序不变：合并只吞掉相邻的 draw，任何一条不满足就先把前一段提交掉。
