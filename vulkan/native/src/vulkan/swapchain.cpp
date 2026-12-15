@@ -120,13 +120,6 @@ namespace at {
         info.preTransform = capabilities.currentTransform;
         info.compositeAlpha = compositeAlpha;
         info.presentMode = choosePresentMode(vsync);
-        // one line so a 60 fps lock can be attributed: FIFO means vsync was asked for (or the driver offers neither
-        // IMMEDIATE nor MAILBOX); IMMEDIATE/MAILBOX means the cap is not the swapchain.
-        std::fprintf(stdout, "[swapchain] present mode %s (vsync %s)\n",
-                     info.presentMode == VK_PRESENT_MODE_FIFO_KHR ? "FIFO (display sync)"
-                     : info.presentMode == VK_PRESENT_MODE_MAILBOX_KHR ? "MAILBOX" : "IMMEDIATE",
-                     vsync ? "on" : "off");
-        std::fflush(stdout);
         fifo = info.presentMode == VK_PRESENT_MODE_FIFO_KHR;
         // luka: VkSurfaceFullScreenExclusiveInfoEXT with DISALLOWED (declared here: the Win32 Vulkan header is not used)
         struct FullScreenExclusiveInfo {

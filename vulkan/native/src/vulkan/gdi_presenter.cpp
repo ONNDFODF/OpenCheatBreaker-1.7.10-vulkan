@@ -105,11 +105,6 @@ namespace at {
             return false;
         }
         blit(index);
-        static std::atomic<u32> blits{0};
-        u32 count = blits.fetch_add(1);
-        if (count < 3 || count % 600 == 0) {
-            log::info("GDI present #%u: image %u, %ux%u", count, index, width, height);
-        }
         return true;
     }
 
@@ -156,27 +151,11 @@ namespace at {
             log::warn("GDI blit: GetDC failed for window %p", window);
             return;
         }
-        // 探针：确认读回的内容不是全 0（若全 0 说明渲染侧没画东西，而不是贴图失败）
-        static std::atomic<u32> samples{0};
-        if (samples.fetch_add(1) < 3) {
-            const u8 *pixels = staging->mapped();
-            const u32 center = (height / 2) * width * 4u + (width / 2) * 4u;
-            log::info("GDI blit sample #%u: corner=%02x%02x%02x%02x center=%02x%02x%02x%02x", samples.load(),
-                      pixels[0], pixels[1], pixels[2], pixels[3], pixels[center], pixels[center + 1],
-                      pixels[center + 2], pixels[center + 3]);
-        }
-        int lines = StretchDIBits(dc, 0, 0, static_cast<int>(width), static_cast<int>(height), 0, 0,
-                                  static_cast<int>(width), static_cast<int>(height), staging->mapped(), &info,
-                                  DIB_RGB_COLORS, SRCCOPY);
+        (void)StretchDIBits(dc, 0, 0, static_cast<int>(width), static_cast<int>(height), 0, 0,
+                            static_cast<int>(width), static_cast<int>(height), staging->mapped(), &info,
+                            DIB_RGB_COLORS, SRCCOPY);
         // GDI 是批处理的：不 flush 的话调用返回了、像素也可能还没进 DC 的可见表面
         GdiFlush();
-        static std::atomic<u32> stretches{0};
-        u32 probe = stretches.fetch_add(1);
-        if (probe < 3) {
-            COLORREF screen = GetPixel(dc, static_cast<int>(width) / 2, static_cast<int>(height) / 2);
-            log::info("StretchDIBits=%d (want %u); GetPixel(centre)=0x%06lx", lines, height,
-                      static_cast<unsigned long>(screen));
-        }
         ReleaseDC(static_cast<HWND>(window), dc);
 #endif
     }

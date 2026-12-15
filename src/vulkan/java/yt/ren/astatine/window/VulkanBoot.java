@@ -113,7 +113,7 @@ public final class VulkanBoot {
 		// native 的 SurfaceTarget::vsync 一直停在构造时的默认值上。
 		// 现在转发给 pylon 的 Display：Display.setVSyncEnabled -> GpuSurface.setVSyncEnabled
 		// -> VulkanSurface.setVSyncEnabled -> Native.setVsync -> SurfaceTarget::setVsync
-		// -> presenter 以新的 present mode 重建 swapchain（日志里会重新打一行 [swapchain] present mode）。
+		// -> presenter 以新的 present mode 重建 swapchain。
 		if (initialized) {
 			Native.setVsync(enabled);
 			return;

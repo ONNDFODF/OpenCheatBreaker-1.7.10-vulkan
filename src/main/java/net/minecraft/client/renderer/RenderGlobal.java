@@ -764,6 +764,41 @@ public class RenderGlobal implements IWorldAccess {
             this.loadRenderers();
         }
 
+        // native 地形渲染取代了 vanilla 的 sortAndRender，但把相机跟随重排 worldRenderers 网格也一起删掉了。
+        // 初次进世界时 loadWorld() 在创建玩家之前就调用 loadRenderers()，renderViewEntity/thePlayer 还是 null，
+        // 所以网格一直停在 0..(side*16) 的假坐标。之后区块更新按玩家真实坐标取模落到这些假坐标的 WorldRenderer 上，
+        // WorldRenderer.updateRenderer 扫描的是错误区块，tileEntities 永远收集不到方块实体（切材质包/切区块加载
+        // 模式会因玩家已存在而重新 loadRenderers，暂时把网格摆正，所以看起来像“重载一下就修好”）。
+        // 这里恢复 vanilla/OptiFine 的相机跟随逻辑；没有它，玩家走出初始网格后新加载的方块实体同样会漏掉。
+        boolean cameraMoved = this.prevChunkSortX != entity.chunkCoordX || this.prevChunkSortY != entity.chunkCoordY
+            || this.prevChunkSortZ != entity.chunkCoordZ;
+        if (!cameraMoved) {
+            double dx = entity.posX - this.prevSortX;
+            double dy = entity.posY - this.prevSortY;
+            double dz = entity.posZ - this.prevSortZ;
+            cameraMoved = dx * dx + dy * dy + dz * dz > 16.0;
+        }
+        if (cameraMoved) {
+            this.prevChunkSortX = entity.chunkCoordX;
+            this.prevChunkSortY = entity.chunkCoordY;
+            this.prevChunkSortZ = entity.chunkCoordZ;
+            this.prevSortX = entity.posX;
+            this.prevSortY = entity.posY;
+            this.prevSortZ = entity.posZ;
+            int keepDistance = this.effectivePreloadedChunks * 16;
+            double dx = entity.posX - this.prevReposX;
+            double dy = entity.posY - this.prevReposY;
+            double dz = entity.posZ - this.prevReposZ;
+            if (dx * dx + dy * dy + dz * dz > keepDistance * keepDistance + 16.0) {
+                this.prevReposX = entity.posX;
+                this.prevReposY = entity.posY;
+                this.prevReposZ = entity.posZ;
+                this.markRenderersForNewPosition(
+                    MathHelper.floor_double(entity.posX), MathHelper.floor_double(entity.posY), MathHelper.floor_double(entity.posZ)
+                );
+            }
+        }
+
         // Vulkan 后端：地形几何由 native 的多线程 mesher 建、由 native 画。
         // Java 侧只做两件事：把相机交给 native（setup），然后按 native 排好的清单抓区块几何
         // （TerrainRenderer.schedule → SectionCapture）。vanilla 那套 RenderChunk + display list

@@ -92,14 +92,8 @@ namespace at {
     Context::~Context() = default;
 
     void Renderer::initialize(const WindowSystem &system, bool validation, std::string cacheFile) {
-        // A driver that fail-fasts (0xC0000409) kills the process without flushing stdout, so every breadcrumb below
-        // has to be on disk the moment it is written.
+        // Keep stdout unbuffered: a fail-fast driver error can kill the process before buffered output is flushed.
         std::setvbuf(stdout, nullptr, _IONBF, 0);
-        std::fprintf(stdout, "[astatine] BUILD 2026-12-09T1700 mipmap-levels\n");
-        std::fflush(stdout);
-        std::fprintf(stdout, "[astatine] initialize: surface=%s nativeWindow=%p\n",
-                     system.createSurface ? "sdl" : "self", system.nativeWindow);
-        std::fflush(stdout);
         // A window rebuild (OptiFine's antialiasing does Display.destroy() + create()) calls initialize again. Tearing the
 // old renderer down here instead of failing keeps that path alive: the previous behaviour was a hard failure on the
 // second initialize, which on a driver that had also leaked the surface looked like a black window and a dead process.
@@ -870,17 +864,33 @@ namespace at {
         Mesh *mesh = contextValue->geometry->allocate(layout, count);
         u64 positionBytes = layout.positionBytes(count);
         u64 attributeBytes = layout.attributeBytes(count);
-        VkBuffer buffer;
-        u64 offset;
-        u8 *address = stage(positionBytes + attributeBytes, buffer, offset);
+        u64 bytes = positionBytes + attributeBytes;
+        if (bytes == 0) return mesh;
+        /*
+         * luka: the staging copy used to come out of the shared stream ring (stage()), which is the same ring the
+         * frame keeps writing vertices and indices into, and which flush() resets. A vkCmdCopyBuffer is only recorded
+         * here -- it runs when the frame is submitted -- so if that region is written again before the submit, the
+         * copy reads the newer bytes and the display list is compiled from garbage. A list compiled on a loaded frame
+         * (the first frame of a world: terrain uploads, chunk draws, a flush in the middle of the compile) therefore
+         * came out wrong while the same list compiled right after a resource reload did not -- exactly the "chest is
+         * missing until something recompiles it" report. A private host-visible buffer per upload removes the shared
+         * state entirely; these buffers only exist while a display list is being compiled and are freed with the
+         * frame they belong to.
+         */
+        Context &context = *contextValue;
+        auto *staging = new GpuBuffer(*context.device, *context.allocator, bytes, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        defer([staging] { delete staging; });
+        u8 *address = staging->mapped();
+        VkBuffer buffer = staging->handle;
         layout.write(source, address, address + positionBytes, count, count % 4 == 0 ? 4 : 0);
         GeometryPool *pool = mesh->pool;
         if (pool->positions && positionBytes > 0) {
-            VkBufferCopy region{.srcOffset = offset, .dstOffset = static_cast<u64>(mesh->firstVertex) * VertexLayout::POSITION_SIZE, .size = positionBytes};
+            VkBufferCopy region{.srcOffset = 0, .dstOffset = static_cast<u64>(mesh->firstVertex) * VertexLayout::POSITION_SIZE, .size = positionBytes};
             vkCmdCopyBuffer(setup, buffer, pool->positions->handle, 1, &region);
         }
         if (pool->attributes && attributeBytes > 0) {
-            VkBufferCopy region{offset + positionBytes, u64(mesh->firstVertex) * pool->attributeStride, attributeBytes};
+            VkBufferCopy region{.srcOffset = positionBytes, .dstOffset = u64(mesh->firstVertex) * pool->attributeStride, .size = attributeBytes};
             vkCmdCopyBuffer(setup, buffer, pool->attributes->handle, 1, &region);
         }
         setupTransfers = true;
@@ -903,9 +913,6 @@ namespace at {
         u32 allowed = 1;
         for (u32 extent = std::max(w, h); extent > 1; extent >>= 1) allowed++;
         u32 used = std::clamp(std::max(levels, 1u), 1u, allowed);
-        if (used != levels)
-            std::fprintf(stdout, "[astatine] texture %ux%u: %u mip levels clamped to %u\n", w, h, levels, used);
-        std::fflush(stdout);
         auto *image = new GpuImage(*context.device, *context.allocator, w, h,
                                    used,
                                    VK_FORMAT_B8G8R8A8_UNORM, VK_IMAGE_ASPECT_COLOR_BIT,
@@ -937,12 +944,12 @@ namespace at {
         // and the image is clamped to the legal count). Uploading into a level that does not exist is
         // VUID-vkCmdCopyBufferToImage-imageSubresource-07971 territory; drop it instead of handing the driver a bad range.
         if (level >= texture->image->levels) {
+            static const bool trace = std::getenv("ASTATINE_TRACE") != nullptr;
             static bool warned = false;
-            if (!warned) {
+            if (trace && !warned) {
                 warned = true;
-                std::fprintf(stdout, "[astatine] dropped an upload to mip level %u of a %u level texture\n", level,
-                             texture->image->levels);
-                std::fflush(stdout);
+                log::warn("[texture] dropped an upload to mip level %u of a %u level texture", level,
+                          texture->image->levels);
             }
             return;
         }
@@ -1444,10 +1451,6 @@ namespace at {
     }
 
     void Renderer::present() {
-        {
-            static unsigned presents = 0;
-            if (presents < 3) std::fprintf(stdout, "[astatine] present() enter #%u target=%p\n", ++presents, static_cast<void *>(target));
-        }
         renderScaleEnd(); // luka: a world pass that never finished (it threw)
         ensureRecording();
         if (externalPass && std::getenv("ASTATINE_PASS_DEBUG")) log::warn("present while a shader pack pass is open");

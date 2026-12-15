@@ -67,7 +67,6 @@ public final class VulkanSurface implements GpuSurface {
 			getInstanceProcAddr, windowSize, hwnd, Boolean.getBoolean("astatine.validation"), cache);
 		GL.attach();
 		ready = true;
-		System.out.println("[astatine] Vulkan surface attached via " + (sdlSurface ? "SDL" : "our own vkCreateWin32SurfaceKHR") + " (hwnd=0x" + Long.toHexString(hwnd) + ")");
 		yt.ren.astatine.input.WindowFocus.attach(window);
 		return window;
 	}
