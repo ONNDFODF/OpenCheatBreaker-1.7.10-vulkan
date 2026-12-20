@@ -212,6 +212,14 @@ AT_EXPORT(jlong, presentedFrames)(JNIEnv *env, jclass) {
     return jvm::handled(env, [&]() -> jlong { return static_cast<jlong>(Renderer::get().presentedFrames()); });
 }
 
+// 真正拿到 swapchain image 并调用 present 的帧数；游戏内 FPS 读它，才和外置工具统计的 Present 帧率一致。
+AT_EXPORT(jlong, shownFrames)(JNIEnv *env, jclass) {
+    return jvm::handled(env, [&]() -> jlong {
+        if (!Renderer::ready()) return 0;
+        return static_cast<jlong>(Renderer::get().shownFrames());
+    });
+}
+
 AT_EXPORT(jint, framesInFlight)(JNIEnv *, jclass) {
     return static_cast<jint>(Renderer::FRAMES);
 }

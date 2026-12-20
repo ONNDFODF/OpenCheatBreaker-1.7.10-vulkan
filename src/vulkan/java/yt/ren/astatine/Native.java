@@ -26,6 +26,8 @@ public final class Native {
     public static native void renderThread(boolean enabled);
     public static native void irisDrawState(int stage, int flags);
     public static native long presentedFrames();
+    /** 实际拿到窗口 image 并提交 present 的累计帧数（被 PRESENT_DEFER 跳过 present 的帧不计入）。 */
+    public static native long shownFrames();
     public static native int framesInFlight();
     public static native long[] vulkanHandles();
     public static native String[] vulkanInstanceExtensions();

@@ -261,13 +261,15 @@ namespace at {
         }
         if (surface == VK_NULL_HANDLE) return std::make_unique<OffscreenPresenter>(device, allocator); // luka: headless
 #ifdef _WIN32
-        // The plain Vulkan swapchain is the default. ASTATINE_PRESENTER=dxgi presents through a DXGI flip swapchain
-        // instead, which is what Windows needs to give a borderless window its own overlay plane. That path used to
-        // copy every frame and cost a fixed ~0.8 ms (a cap of ~1,250 FPS on an RTX 3070). It now draws straight into
-        // the back buffers and presents on its own thread; what is left is the DXGI Present call itself (~0.27 ms on
-        // that thread), a cap of ~2,900 FPS against ~5,000 for the plain swapchain on the same scene.
+        // The DXGI flip swapchain is the default on Windows: A/B measurements on an RTX 5050 Laptop (1280x720, vsync
+        // off) gave ~1,530-1,980 real presents/s for the plain Vulkan swapchain against ~3,030-3,950/s for DXGI with
+        // 6-14 back buffers. DXGI draws straight into its back buffers and presents on its own thread. The plain
+        // Vulkan swapchain stays available: ASTATINE_PRESENTER=vulkan (or swapchain). ASTATINE_PRESENTER=dxgi forces
+        // DXGI when the fallback below would otherwise be chosen.
         const char *presenterChoice = std::getenv("ASTATINE_PRESENTER");
-        bool useDxgi = presenterChoice && std::strcmp(presenterChoice, "dxgi") == 0;
+        const bool dxgiDisabled = presenterChoice && (std::strcmp(presenterChoice, "vulkan") == 0 ||
+                                                      std::strcmp(presenterChoice, "swapchain") == 0);
+        bool useDxgi = !dxgiDisabled;
         if (useDxgi && device.interop && system.nativeWindow) {
             int width = 0, height = 0;
             system.windowSize(system.window, &width, &height);
@@ -1482,6 +1484,7 @@ namespace at {
         if (acquired) {
             prof::Scope timed(prof::QUEUE_PRESENT);
             surface->present();
+            shownFrameCount.fetch_add(1, std::memory_order_relaxed);
             prof::presented();
             lastShown = prof::now();
         }

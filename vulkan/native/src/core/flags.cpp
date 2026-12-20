@@ -43,6 +43,8 @@ namespace at::flags {
                     return v ? std::max(std::atoi(v), 1) : 1;
                 }
                 case PRESENT_DEFER: {
+                    // 默认开启：window image 还没空出来时，这一帧画出但不 present，屏幕由下一张更新的帧接管。
+                    // ASTATINE_PRESENT_DEFER=0 可强制每帧等 image 空出来再 present（游戏内 FPS 的统计另见 shownFrames）。
                     const char *v = env("ASTATINE_PRESENT_DEFER");
                     return v && std::strcmp(v, "0") == 0 ? 0 : 1;
                 }

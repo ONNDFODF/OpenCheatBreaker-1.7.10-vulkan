@@ -1,6 +1,7 @@
 #include "vulkan/swapchain.h"
 
 #include <cstdlib>
+#include <cstring>
 
 #include "core/error.h"
 #include "core/log.h"
@@ -95,8 +96,13 @@ namespace at {
         }
 
         u32 imageCount = capabilities.minImageCount + 1;
+        if (const char *wanted = std::getenv("ASTATINE_SWAPCHAIN_IMAGES")) {
+            const int parsed = std::atoi(wanted);
+            if (parsed > 0) imageCount = static_cast<u32>(parsed);
+        }
         if (capabilities.maxImageCount > 0 && imageCount > capabilities.maxImageCount)
             imageCount = capabilities.maxImageCount;
+        if (imageCount < capabilities.minImageCount) imageCount = capabilities.minImageCount;
         VkCompositeAlphaFlagBitsKHR compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
         if (!(capabilities.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)) {
             u32 supported = capabilities.supportedCompositeAlpha;
@@ -181,6 +187,8 @@ namespace at {
                 throw VulkanError(viewResult, "vkCreateImageView");
             }
         }
+        log::info("[swapchain] created %ux%u: %u images, present mode %d, vsync %d", width, height, count,
+                  static_cast<int>(info.presentMode), vsync ? 1 : 0);
         return true;
     }
 
@@ -230,7 +238,7 @@ namespace at {
      * frame whose image is not free yet is drawn but not shown: the image is kept for the next frame, which is newer.
      * What reaches the screen is always the newest finished frame, as with MAILBOX; nothing waits longer than before.
      * VSync (FIFO) keeps the old path, where waiting for the image is the pacing. ASTATINE_PRESENT_DEFER=0 (live flag
-     * PRESENT_DEFER, SurfaceTarget::acquire) = the old path.
+     * PRESENT_DEFER, SurfaceTarget::acquire) = the old path (waits for an image and presents every frame).
      */
     int Swapchain::acquireOrDefer(VkSemaphore semaphore, bool mayDefer, bool &notReady) {
         notReady = false;
@@ -338,6 +346,23 @@ namespace at {
         vkGetPhysicalDeviceSurfacePresentModesKHR(device.physical, surface, &count, nullptr);
         std::vector<VkPresentModeKHR> modes(count);
         vkGetPhysicalDeviceSurfacePresentModesKHR(device.physical, surface, &count, modes.data());
+        if (const char *name = std::getenv("ASTATINE_PRESENT_MODE"); name && *name) {
+            VkPresentModeKHR wanted = VK_PRESENT_MODE_FIFO_KHR;
+            bool recognised = true;
+            if (std::strcmp(name, "immediate") == 0) wanted = VK_PRESENT_MODE_IMMEDIATE_KHR;
+            else if (std::strcmp(name, "mailbox") == 0) wanted = VK_PRESENT_MODE_MAILBOX_KHR;
+            else if (std::strcmp(name, "fifo") == 0) wanted = VK_PRESENT_MODE_FIFO_KHR;
+            else recognised = false;
+            bool presentInModes = false;
+            for (VkPresentModeKHR mode: modes) {
+                if (mode == wanted) presentInModes = true;
+            }
+            if (recognised && presentInModes) {
+                log::info("[swapchain] present mode '%s' chosen by ASTATINE_PRESENT_MODE", name);
+                return wanted;
+            }
+            log::warn("[swapchain] ASTATINE_PRESENT_MODE='%s' is unavailable; choosing the default mode", name);
+        }
         for (VkPresentModeKHR preferred: {VK_PRESENT_MODE_IMMEDIATE_KHR, VK_PRESENT_MODE_MAILBOX_KHR}) {
             for (VkPresentModeKHR mode: modes) {
                 if (mode == preferred) return preferred;

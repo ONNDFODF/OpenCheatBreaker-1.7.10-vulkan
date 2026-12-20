@@ -290,6 +290,8 @@ public class Minecraft implements IPlayerUsage {
     public int displayHeight;
     public int tempDisplayWidth;
     public int fpsCounter;
+    // 原生实际 present 帧数快照；用它累计 fpsCounter，HUD 的 FPS 才和外置工具统计的 Present 帧率一致。
+    private long fpsShownSnapshot;
     public int tempDisplayHeight;
     public boolean fullscreen;
     public boolean jvm64bit;
@@ -1003,7 +1005,13 @@ public class Minecraft implements IPlayerUsage {
         if (this.gameSettings.showDebugInfo) {
             this.checkGLError("Post render");
         }
-        this.fpsCounter++;
+        long shownFrames = yt.ren.astatine.Native.shownFrames();
+        if (shownFrames < this.fpsShownSnapshot) {
+            // 渲染器重建（切全屏 / OptiFine 抗锯齿）后原生计数从 0 开始，丢掉负增量
+            this.fpsShownSnapshot = shownFrames;
+        }
+        this.fpsCounter += (int)(shownFrames - this.fpsShownSnapshot);
+        this.fpsShownSnapshot = shownFrames;
         this.isGamePaused = this.isSingleplayer() && this.currentScreen != null && this.currentScreen.doesGuiPauseGame() && !this.theIntegratedServer.getPublic();
         long nanoTime2 = System.nanoTime();
         this.stream.addFrame(nanoTime2 - this.longValue);

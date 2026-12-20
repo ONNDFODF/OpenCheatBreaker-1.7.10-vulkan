@@ -27,10 +27,11 @@ using Microsoft::WRL::ComPtr;
 
 namespace at {
     // Back buffers of the swapchain. A frame drawn straight into a back buffer has to wait until that buffer has
-    // left the screen, which is BUFFER_COUNT - 1 presents back. With three frames in flight, six buffers mean that
-    // present is always long done (measured: 3 buffers 2,300 FPS, 5 or more 2,750 to 2,900).
-    // ASTATINE_DXGI_BUFFERS (2 to 8) changes it, to measure.
-    static u32 BUFFER_COUNT = 6;
+    // left the screen, which is BUFFER_COUNT - 1 presents back. Measured real present rate on an RTX 5050 Laptop
+    // (1280x720, vsync off, drawing straight into the back buffers): 6 buffers 3,032/s, 8 -> 3,472/s, 10 -> 3,651/s,
+    // 14 -> 3,949/s; 16 is rejected by CreateSwapChainForHwnd here (0x80070057). Default to the best measured value.
+    // ASTATINE_DXGI_BUFFERS (2 to 16) overrides it for A/B measurements.
+    static u32 BUFFER_COUNT = 14;
     static constexpr u32 MAX_LATENCY = 2;
 
     static void hr(HRESULT result, const char *action) {
@@ -308,7 +309,7 @@ namespace at {
         State &s = *state;
         if (const char *buffers = std::getenv("ASTATINE_DXGI_BUFFERS")) {
             int wanted = std::atoi(buffers);
-            if (wanted >= 2 && wanted <= 8) BUFFER_COUNT = static_cast<u32>(wanted);
+            if (wanted >= 2 && wanted <= 16) BUFFER_COUNT = static_cast<u32>(wanted);
         }
         s.window = static_cast<HWND>(window);
         s.getMemoryWin32HandleProperties = reinterpret_cast<PFN_vkGetMemoryWin32HandlePropertiesKHR>(
@@ -360,7 +361,12 @@ namespace at {
            "CreateSwapChainForHwnd");
         hr(swapchain1.As(&s.swapchain), "IDXGISwapChain3");
         s.factory->MakeWindowAssociation(s.window, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
-        hr(s.swapchain->SetMaximumFrameLatency(MAX_LATENCY), "SetMaximumFrameLatency");
+        u32 maxLatency = MAX_LATENCY;
+        if (const char *latency = std::getenv("ASTATINE_DXGI_LATENCY")) {
+            const int wanted = std::atoi(latency);
+            if (wanted >= 1 && wanted <= 16) maxLatency = static_cast<u32>(wanted);
+        }
+        hr(s.swapchain->SetMaximumFrameLatency(maxLatency), "SetMaximumFrameLatency");
         s.waitable = s.swapchain->GetFrameLatencyWaitableObject();
 
         create(desc.Width, desc.Height, true);
@@ -382,8 +388,8 @@ namespace at {
             if (probe) CloseHandle(probe);
         }
         if (s.threaded) s.thread = std::thread(presentLoop, std::ref(s));
-        log::info("DXGI presenter: %s, frame latency wait %s", s.threaded ? "own thread" : "render thread",
-                  s.alwaysWait ? "every frame" : "with vsync only");
+        log::info("DXGI presenter: %s, frame latency wait %s, max latency %u", s.threaded ? "own thread" : "render thread",
+                  s.alwaysWait ? "every frame" : "with vsync only", maxLatency);
     }
 
     DxgiPresenter::~DxgiPresenter() {

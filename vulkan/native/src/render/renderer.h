@@ -283,6 +283,12 @@ namespace at {
             return framesPresented;
         }
 
+        // 实际拿到窗口 image 并提交 present 的帧数（Renderer::present 的 acquired 分支里递增）。
+        // 与 presentedFrames() 的区别：被 PRESENT_DEFER 跳过 present 的帧不计入这里。
+        [[nodiscard]] u64 shownFrames() const {
+            return shownFrameCount.load(std::memory_order_relaxed);
+        }
+
 
         i32 terrainLayer = -1;
         // luka: set by Terrain::draw around bindState while it draws the greedy-meshed solid layer (key::TERRAIN_GREEDY)
@@ -523,6 +529,7 @@ namespace at {
         bool threaded = false;
         u64 framesSubmitted = 0;
         u64 framesPresented = 0;
+        std::atomic<u64> shownFrameCount{0};
         std::string threadError;
         std::thread renderThread;
 
